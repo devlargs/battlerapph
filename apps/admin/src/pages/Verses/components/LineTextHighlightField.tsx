@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MdDelete, MdLink } from 'react-icons/md';
-import { Button, Group, Popover, Text, Textarea } from '@mantine/core';
+import { MdDelete, MdErrorOutline, MdLink } from 'react-icons/md';
+import { Alert, Button, Group, Popover, Text, Textarea } from '@mantine/core';
 import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
+import { useVerseGroupNameOf } from '@/pages/Verses/hooks/useVerseGroupNameOf';
 import {
   createReferenceId,
+  findSameEmceeReference,
   formatReferenceSummary,
+  getMissingTargets,
+  isReferenceComplete,
+  listMissingTargets,
   REFERENCE_KIND_LABELS,
   REFERENCE_KINDS_BY_SCOPE,
   type EditableVerseReference,
@@ -29,6 +34,8 @@ type LineTextHighlightFieldProps = {
   rhymeSyllables?: EditableRhymeSyllable[];
   /** Every multi of the battle; set while highlighting text tags a multi. */
   multiTags?: EditableLineRhymeTag[];
+  /** Every reference of the battle. */
+  allReferences: EditableVerseReference[];
   lineReferences: EditableVerseReference[];
   highlightReferences: EditableVerseReference[];
   onTextChange: (text: string) => void;
@@ -45,6 +52,12 @@ type SelectionState = {
   end: number;
   text: string;
 };
+
+/** A chip of a reference that stops the save stands out from the finished ones. */
+const getChipLook = (reference: EditableVerseReference, color: string) =>
+  isReferenceComplete(reference)
+    ? { variant: 'light', color }
+    : { variant: 'filled', color: 'red', leftSection: <MdErrorOutline size={14} /> };
 
 function isInsideHighlightReferenceUi(target: HTMLElement, textInputId: string) {
   if (target.closest('[data-highlight-reference-popover]')) {
@@ -71,6 +84,7 @@ export function LineTextHighlightField({
   lines,
   rhymeSyllables,
   multiTags,
+  allReferences,
   lineReferences,
   highlightReferences,
   onTextChange,
@@ -86,6 +100,11 @@ export function LineTextHighlightField({
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [draftReference, setDraftReference] = useState<EditableVerseReference | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+
+  const verseGroupNameOf = useVerseGroupNameOf(verseGroups, [
+    ...lineReferences,
+    ...highlightReferences,
+  ]);
 
   const readSelection = useCallback(() => {
     const element = textareaRef.current;
@@ -186,8 +205,16 @@ export function LineTextHighlightField({
     return () => document.removeEventListener('mousedown', handleDocumentMouseDown);
   }, [closePopover, popoverOpened, textInputId]);
 
+  const sameEmceeReference = draftReference
+    ? findSameEmceeReference(allReferences, draftReference)
+    : undefined;
+  const sameEmceeLineIndex = lines.findIndex((item) => item.id === sameEmceeReference?.lineId);
+
+  const missingTargets = draftReference ? getMissingTargets(draftReference) : [];
+  const canSaveReference = !sameEmceeReference && missingTargets.length === 0;
+
   const handleSaveReference = () => {
-    if (!draftReference) {
+    if (!draftReference || !canSaveReference) {
       return;
     }
 
@@ -293,10 +320,25 @@ export function LineTextHighlightField({
                   lines={lines}
                   currentBattleId={currentBattleId}
                   embedDropdowns
+                  showsMissing={isEditing}
                   onChange={(patch) =>
                     setDraftReference((current) => (current ? { ...current, ...patch } : current))
                   }
                 />
+                {sameEmceeReference ? (
+                  <Alert color="red" variant="light" p="xs" mt="sm">
+                    <Text size="sm">
+                      This emcee was already referenced
+                      {sameEmceeLineIndex >= 0 ? ` on line ${sameEmceeLineIndex + 1}` : ''}. An
+                      emcee can only be referenced once per battle.
+                    </Text>
+                  </Alert>
+                ) : null}
+                {missingTargets.length > 0 ? (
+                  <Text size="xs" c={isEditing ? 'red' : 'dimmed'} mt="sm">
+                    No {listMissingTargets(missingTargets)} yet.
+                  </Text>
+                ) : null}
                 <Group gap="xs" mt="sm" grow>
                   {isEditing ? (
                     <Button
@@ -312,6 +354,7 @@ export function LineTextHighlightField({
                   <Button
                     size="xs"
                     leftSection={<MdLink size={14} />}
+                    disabled={!canSaveReference}
                     onClick={handleSaveReference}
                   >
                     {isEditing ? 'Save changes' : 'Add highlight reference'}
@@ -329,8 +372,7 @@ export function LineTextHighlightField({
             <Button
               key={reference.id}
               size="compact-xs"
-              variant="light"
-              color="orange"
+              {...getChipLook(reference, 'orange')}
               className={classes.lineReferenceChip}
               data-line-reference-chip
               onClick={(event) => {
@@ -346,10 +388,7 @@ export function LineTextHighlightField({
                     ? `Line ${String(index + 1).padStart(2, '0')}`
                     : `Line ${lineId}`;
                 },
-                groupLabel: (groupId) => {
-                  const group = verseGroups.find((item) => item.id === groupId);
-                  return group?.label || groupId.slice(0, 8);
-                },
+                groupLabel: verseGroupNameOf,
               })}
             </Button>
           ))}
@@ -368,13 +407,12 @@ export function LineTextHighlightField({
               <Button
                 key={reference.id}
                 size="compact-xs"
-                variant="light"
-                color="yellow"
+                {...getChipLook(reference, 'yellow')}
                 className={classes.highlightChip}
                 data-highlight-reference-chip
                 onClick={() => openEditPopover(reference)}
               >
-                {label} · {formatReferenceSummary(reference)}
+                {label} · {formatReferenceSummary(reference, { groupLabel: verseGroupNameOf })}
               </Button>
             );
           })}

@@ -1,0 +1,36 @@
+# Every 30 minutes, asks the `youtube` edge function to recount the YouTube
+# views and likes of this month's featured battle, which the home page shows.
+# Every other battle is recounted once a day by the database's own schedule.
+# GitHub runs schedules from `main` only.
+name: Update featured battle stats
+
+on:
+  schedule:
+    - cron: '7,37 * * * *' # every 30 minutes, at :07 and :37
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-featured-battle-stats
+
+jobs:
+  recount:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Recount the featured battle
+        env:
+          # Public: the website ships this address too.
+          SUPABASE_URL: https://wlgbcoihtxwrjbjujvls.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        # The answer is checked with jq because some curl versions exit 0 on an
+        # HTTP error when --retry is set.
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 60 --retry 2 \
+            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
+            -H "apikey: $SUPABASE_SECRET_KEY" \
+            -H 'Content-Type: application/json' \
+            -d '{"action":"featured"}' \
+            "$SUPABASE_URL/functions/v1/youtube" |
+            tee /dev/stderr | jq --exit-status '.success' > /dev/null

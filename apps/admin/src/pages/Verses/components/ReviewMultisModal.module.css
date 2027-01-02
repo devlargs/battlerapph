@@ -1,0 +1,138 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  max-height: min(60vh, 560px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.item {
+  padding: var(--mantine-spacing-xs) 4px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.item:first-child {
+  border-top: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--mantine-spacing-sm);
+  align-items: start;
+}
+
+.text {
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.item[data-left-out] .text {
+  color: var(--mantine-color-dimmed);
+}
+
+.syllable {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--rhyme-color) 28%, transparent);
+  box-shadow: inset 0 -2px var(--rhyme-color);
+  color: inherit;
+}
+
+.syllable[data-left-out] {
+  background: none;
+  box-shadow: inset 0 -1px var(--rhyme-color);
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+}
+
+/* Beside two buttons the details would be a few letters wide. */
+@media (max-width: 480px) {
+  .row > .actions,
+  .entry > .actions {
+    grid-column: 2;
+  }
+}
+
+/* One of several multis of a line, below the line's text. */
+.entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--mantine-spacing-xs);
+  align-items: start;
+  margin-top: 6px;
+}
+
+.entry[data-left-out] > :not(.actions) {
+  opacity: 0.75;
+}
+
+.phraseSyllable {
+  box-shadow: inset 0 -2px var(--rhyme-color);
+}
+
+.partner {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.partner:hover,
+.partner:focus-visible {
+  color: var(--mantine-color-text);
+}
+
+.partner:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+/* The multi pointed at and what it rhymes with; also when it is left out. */
+.item .syllable[data-highlighted] {
+  background: color-mix(in srgb, var(--rhyme-color) 55%, transparent);
+  box-shadow: inset 0 -2px var(--rhyme-color);
+  color: var(--mantine-color-text);
+  outline: 2px solid var(--mantine-color-text);
+}
+
+.item[data-highlighted] {
+  background: var(--mantine-color-default-hover);
+}
+
+.sounds {
+  font-family: var(--mantine-font-family-monospace);
+}
+
+.form {
+  margin-top: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-sm);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.line {
+  min-width: 0;
+}
+
+.preview {
+  padding: var(--mantine-spacing-xs);
+  border: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+}
+
+.previewLine + .previewLine {
+  margin-top: 6px;
+}

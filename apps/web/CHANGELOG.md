@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: when an emcee references a famous set of bars from a battle, like Mhot's "12 month bars", click its label while watching: your video pauses, that battle opens and plays right from those bars. Press Back to return to where you were
+- fix: the terms page now shows the day its text last changed
+
 ## [0.20.0] (2026-12-29)
 
 - fix: links to a battle's watch page, your account pages and missing pages now show a proper preview card when shared on Facebook, Messenger, Discord and other apps

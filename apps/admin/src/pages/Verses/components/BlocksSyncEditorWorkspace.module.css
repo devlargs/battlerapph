@@ -1,3 +1,66 @@
+/* Hallmark · component: editor toolbar · genre: utilitarian admin · theme: the console's Mantine theme
+ * states: default · hover · focus · active · disabled · loading · error · success (all Mantine's)
+ * pre-emit critique: P4 H4 E4 S4 R5 V3
+ */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.toolbarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+
+  /* Hides the divider of the first group on each line, but not its focus ring. */
+  clip-path: inset(-4px);
+}
+
+.toolbarGroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+  margin-left: -13px;
+}
+
+.toolbarGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+.toolbarGroup:empty {
+  display: none;
+}
+
+.toolbarGroup[data-tight] {
+  gap: 2px;
+}
+
+.toolbarEnd {
+  display: flex;
+  flex: 0 1 300px;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.toolbarSearch {
+  flex: 1;
+  min-width: 0;
+}
+
 /* The browser keeps extending the first line's text highlight during a line drag. */
 .list[data-selecting-lines] textarea::selection {
   background: transparent;
@@ -16,7 +79,8 @@
 }
 
 /* A narrow editor scrolls the bar sideways instead of cutting off the labels. */
-.selectionBar button {
+.selectionBar button,
+.selectionStatus {
   flex-shrink: 0;
 }
 

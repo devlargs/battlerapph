@@ -61,6 +61,12 @@ export const REFERENCE_KIND_LABELS: Record<VerseReference['kind'], string> = {
   external: 'External',
 }
 
+const VERSE_GROUP_KINDS: ReadonlySet<VerseReference['kind']> = new Set([
+  'line-verse-group',
+  'highlight-verse-group',
+  'verse-group-parody',
+])
+
 export function normalizeReferenceScope(scope: string): VerseReference['scope'] {
   return SCOPE_FROM_API[scope] ?? (scope as VerseReference['scope'])
 }
@@ -175,7 +181,7 @@ function battleWatchHref(
     return base
   }
 
-  return `${base}?t=${Math.floor(timestamp)}`
+  return `${base}?t=${Number(timestamp.toFixed(2))}`
 }
 
 function resolveReferenceLinkBattleId(
@@ -220,33 +226,38 @@ function resolveReferenceWatchTimestamp(
   return localTimestamp
 }
 
-function resolveVerseGroupWatchHref(
+export type VerseGroupTarget = {
+  groupId: string
+  /** Slug or id of the battle the group is in. */
+  battleKey: string
+  isSameBattle: boolean
+  /** When the group's first shown line is said. */
+  timestamp?: number
+}
+
+/** Where a reference to a verse group leads; null when there is nothing to open. */
+export function resolveVerseGroupTarget(
   reference: VerseReference,
   context: ReferenceDisplayContext,
-): string | null {
-  if (!reference.targetVerseGroupId) {
-    return null
-  }
-
+): VerseGroupTarget | null {
+  const groupId = reference.targetVerseGroupId
   const battleKey = resolveReferenceWatchBattleKey(reference, context)
-  if (!battleKey) {
+  if (!VERSE_GROUP_KINDS.has(reference.kind) || !groupId || !battleKey) {
     return null
   }
 
-  const linkBattleId = resolveReferenceLinkBattleId(reference, context)
-  const isSameBattle = linkBattleId === context.currentBattleId
-  const localTimestamp = isSameBattle
-    ? verseGroupStartTimestamp(
-        context.verseGroups,
-        context.lines,
-        reference.targetVerseGroupId,
-      )
-    : undefined
-
-  return battleWatchHref(
-    battleKey,
-    resolveReferenceWatchTimestamp(reference, localTimestamp),
+  const isSameBattle =
+    resolveReferenceLinkBattleId(reference, context) === context.currentBattleId
+  const timestamp = resolveReferenceWatchTimestamp(
+    reference,
+    isSameBattle
+      ? verseGroupStartTimestamp(context.verseGroups, context.lines, groupId)
+      : undefined,
   )
+
+  return isSameBattle && timestamp === undefined
+    ? null
+    : { groupId, battleKey, isSameBattle, timestamp }
 }
 
 function resolveLineWatchHref(
@@ -310,8 +321,10 @@ export function resolveReferenceHref(
     }
     case 'highlight-verse-group':
     case 'line-verse-group':
-    case 'verse-group-parody':
-      return resolveVerseGroupWatchHref(reference, context)
+    case 'verse-group-parody': {
+      const target = resolveVerseGroupTarget(reference, context)
+      return target ? battleWatchHref(target.battleKey, target.timestamp) : null
+    }
     case 'line-reference':
     case 'line-parody':
       return resolveLineWatchHref(reference, context)
@@ -401,9 +414,9 @@ function lineTextSnippet(lines: LyricLine[], lineId: number, max = 40): string |
   return `${text.slice(0, max)}…`
 }
 
-function verseGroupLabel(verseGroups: VerseGroup[], groupId: string): string {
+function verseGroupLabel(verseGroups: VerseGroup[], groupId?: string): string {
   const group = verseGroups.find((item) => item.id === groupId)
-  return group?.label?.trim() || `Group ${groupId.slice(0, 8)}`
+  return group?.label?.trim() || 'Verse group'
 }
 
 export function formatReferenceTarget(
@@ -442,13 +455,15 @@ export function formatReferenceTarget(
     }
     case 'line-verse-group':
     case 'highlight-verse-group':
-    case 'verse-group-parody':
-      if (reference.targetLineText?.trim()) {
-        return reference.targetLineText.trim()
-      }
-      return reference.targetVerseGroupId
-        ? verseGroupLabel(verseGroups, reference.targetVerseGroupId)
-        : 'Verse group'
+    case 'verse-group-parody': {
+      const label =
+        reference.targetLineText?.trim() ||
+        verseGroupLabel(verseGroups, reference.targetVerseGroupId)
+      const battleName = isCrossBattleReference(reference, currentBattleId)
+        ? reference.linkBattleName?.trim()
+        : undefined
+      return battleName ? `${label} · ${battleName}` : label
+    }
     case 'highlight-emcee':
       return reference.targetEmceeId
         ? (emceeAliasesById?.[reference.targetEmceeId] ?? 'Emcee')

@@ -1,20 +1,43 @@
+import dayjs from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
 import { battleTypeLabel, formatIsoDate } from '@battlerapph/utils';
 import { formatNumber } from 'largs-utils';
-import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
-import { useBattlesQuery, useDeleteBattle, type Battle } from '@/api/battles';
+import { Badge, Box, Group, Loader, Text, Tooltip } from '@mantine/core';
+import { useBattlesQuery, type Battle } from '@/api/battles';
 import { BattleEditorsBadge } from '@/components/BattleLive/BattleLive';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { YoutubeViews } from '@/components/YoutubeViews/YoutubeViews';
-import { confirmDelete } from '@/utils/confirmDelete';
+import { DATE_FORMAT } from '@/constants/formats';
+import type { VerseStatus } from '@/types/database';
 import { getBattleTypeColor } from '@/utils/getBattleTypeUtils';
 import { BattleSortBy, UpdateBattleFormInput, useBattle } from '../store/useBattle';
 import { BattleNameLink } from './BattleNameLink';
+import { BattleRowActions } from './BattleRowActions';
 import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';
 
 type BattleNode = Battle;
+
+const VERSE_STATUS: Record<VerseStatus, { label: string; color: string }> = {
+  EMPTY: { label: 'Empty', color: 'gray' },
+  IN_PROGRESS: { label: 'In Progress', color: 'blue' },
+  PUBLISHED: { label: 'Published', color: 'green' },
+};
+
+/** When a battle was created or updated, and by whom. */
+function ChangeStamp({ at, by }: { at: string; by?: string }) {
+  return (
+    <>
+      <Text size="sm">{dayjs(at).format(`${DATE_FORMAT} HH:mm`)}</Text>
+      {by && (
+        <Text size="xs" c="dimmed" style={{ overflowWrap: 'anywhere' }}>
+          {by}
+        </Text>
+      )}
+    </>
+  );
+}
 
 export function BattlesTable() {
   const [featureModal, setFeatureModal] = useState<{
@@ -36,7 +59,9 @@ export function BattlesTable() {
   const setSortOrder = useBattle((e) => e.setSortOrder);
   const isCompleteFilter = useBattle((e) => e.isCompleteFilter);
   const noWinnerFilter = useBattle((e) => e.noWinnerFilter);
-  const noVideoFilter = useBattle((e) => e.noVideoFilter);
+  const videoFilter = useBattle((e) => e.videoFilter);
+  const statusFilter = useBattle((e) => e.statusFilter);
+  const verseIsCompleteFilter = useBattle((e) => e.verseIsCompleteFilter);
 
   const { data, isLoading } = useBattlesQuery({
     page,
@@ -46,10 +71,11 @@ export function BattlesTable() {
     sortOrder,
     isComplete: isCompleteFilter,
     noWinner: noWinnerFilter || undefined,
-    noVideo: noVideoFilter || undefined,
+    noVideo: videoFilter === 'NO_VIDEO' || undefined,
+    hasVideo: videoFilter === 'HAS_VIDEO' || undefined,
+    statuses: statusFilter.length > 0 ? statusFilter : undefined,
+    verseIsComplete: verseIsCompleteFilter,
   });
-
-  const { mutateAsync: deleteMutation } = useDeleteBattle();
 
   const battles = data?.items ?? [];
   const pageInfo = data?.pageInfo;
@@ -103,26 +129,41 @@ export function BattlesTable() {
       title: 'Date',
       accessor: 'date',
       sortable: true,
-      render: (row) => (row.event?.date ? formatIsoDate(row.event.date) : 'N/A'),
+      render: (row) => (
+        <Box style={{ whiteSpace: 'nowrap' }}>
+          {row.event?.date ? formatIsoDate(row.event.date) : 'N/A'}
+        </Box>
+      ),
     },
     {
       title: 'Type',
       accessor: 'type',
       render: (row) => (
-        <Badge size="sm" bg={getBattleTypeColor(row.type)}>
-          {battleTypeLabel(row.type)}
-        </Badge>
+        <Group gap={4}>
+          <Badge size="sm" miw="max-content" bg={getBattleTypeColor(row.type)}>
+            {battleTypeLabel(row.type)}
+          </Badge>
+          {row.promo && (
+            <Badge size="sm" miw="max-content" variant="light">
+              Promo
+            </Badge>
+          )}
+        </Group>
       ),
     },
     {
       title: 'Event',
       accessor: 'event',
-      render: (row) => row.event?.name || 'N/A',
-    },
-    {
-      title: 'League',
-      accessor: 'league',
-      render: (row) => row.event?.league?.name || 'N/A',
+      render: (row) => (
+        <>
+          <Text size="sm">{row.event?.name || 'N/A'}</Text>
+          {row.event?.league && (
+            <Text size="xs" c="dimmed">
+              {row.event.league.name}
+            </Text>
+          )}
+        </>
+      ),
     },
     {
       title: 'Emcees',
@@ -138,6 +179,7 @@ export function BattlesTable() {
               <Badge
                 key={emcee.id}
                 size="sm"
+                miw="max-content"
                 color={row.winners?.some((winner) => winner.id === emcee.id) ? 'green' : 'red'}
               >
                 {emcee.alias}
@@ -148,12 +190,20 @@ export function BattlesTable() {
       ),
     },
     {
-      title: 'Promo',
-      accessor: 'promo',
+      title: 'Verses',
+      accessor: 'status',
+      sortable: true,
       render: (row) => (
-        <Badge size="sm" color={row.promo ? 'green' : 'gray'}>
-          {row.promo ? 'Yes' : 'No'}
-        </Badge>
+        <Group gap={4}>
+          <Badge size="sm" miw="max-content" color={VERSE_STATUS[row.status].color}>
+            {VERSE_STATUS[row.status].label}
+          </Badge>
+          {row.verseIsComplete && (
+            <Badge size="sm" miw="max-content" variant="light" color="green">
+              Complete
+            </Badge>
+          )}
+        </Group>
       ),
     },
     {
@@ -173,45 +223,33 @@ export function BattlesTable() {
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
     },
     {
+      title: 'Created',
+      accessor: 'createdAt',
+      render: (row) => <ChangeStamp at={row.createdAt} by={row.createdBy?.email} />,
+    },
+    {
+      title: 'Updated',
+      accessor: 'updatedAt',
+      sortable: true,
+      render: (row) => <ChangeStamp at={row.updatedAt} by={row.updatedBy?.email} />,
+    },
+    {
       title: 'Actions',
       accessor: 'actions',
       render: (row) => (
-        <Box display="flex" style={{ gap: '0.5rem' }}>
-          <Button
-            size="compact-xs"
-            color="red"
-            onClick={() =>
-              confirmDelete({
-                name: 'Battle',
-                id: row.id,
-                deleteMutation,
-              })
-            }
-          >
-            Delete
-          </Button>
-          <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>
-            Update
-          </Button>
-          <Button
-            size="compact-xs"
-            color="grape"
-            onClick={() =>
-              setFeatureModal({
-                open: true,
-                battleId: row.id,
-                battleName: row.name,
-              })
-            }
-          >
-            Feature
-          </Button>
-        </Box>
+        <BattleRowActions
+          battle={row}
+          onUpdate={() => onUpdate(row)}
+          onFeature={() => setFeatureModal({ open: true, battleId: row.id, battleName: row.name })}
+        />
       ),
     },
   ];
 
-  useEffect(() => setPage(1), [searchText, isCompleteFilter, noWinnerFilter, noVideoFilter]);
+  useEffect(
+    () => setPage(1),
+    [searchText, isCompleteFilter, noWinnerFilter, videoFilter, statusFilter, verseIsCompleteFilter]
+  );
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 
@@ -234,6 +272,7 @@ export function BattlesTable() {
           isLoading={isLoading}
           limit={limit}
           emptyMessage="No battles found."
+          resizeKey="battles"
           sortKey={sortBy as keyof BattleNode}
           sortDirection={sortOrder}
           onSort={(key) => {

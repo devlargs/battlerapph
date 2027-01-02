@@ -5,6 +5,7 @@ import {
   includeCollapsedLines,
   pruneCollapsedRuns,
   remapCollapsedRuns,
+  setEveryRunCollapsed,
 } from './speaker-runs';
 import { renumberVerseLinesWithIdMap, type EditableVerseLine } from './verse-lines';
 
@@ -56,6 +57,17 @@ describe('speaker runs', () => {
   it('keeps a run that is collapsed in another list', () => {
     const collapsed = new Map([[4, 5]]);
     expect(pruneCollapsedRuns(collapsed, [lines.slice(0, 4), lines.slice(4)])).toBe(collapsed);
+  });
+
+  it('collapses and expands every run of one list, leaving the other list alone', () => {
+    const shown = lines.slice(0, 4);
+    const other = new Map([[4, 5]]);
+    const collapsed = setEveryRunCollapsed(other, shown, true);
+    expect([...collapsed]).toEqual([
+      [4, 5],
+      [0, 2],
+    ]);
+    expect([...setEveryRunCollapsed(collapsed, shown, false)]).toEqual([[4, 5]]);
   });
 
   it('follows its lines when others are inserted or deleted before it', () => {

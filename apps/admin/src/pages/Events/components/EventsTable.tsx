@@ -6,6 +6,8 @@ import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
+import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
+import { AddBattlesModal } from '@/pages/Battles/components/AddBattlesModal';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { EventSortBy, useEvent } from '../store/useEvent';
 import { EventBattlesModal } from './EventBattlesModal';
@@ -14,6 +16,8 @@ type EventNode = Event;
 
 export function EventsTable() {
   const [battlesModal, setBattlesModal] = useState({ opened: false, eventId: '', eventName: '' });
+  const [addBattles, setAddBattles] = useState({ opened: false, eventId: '' });
+  const isSuperadmin = useCurrentUserRole() === 'superadmin';
 
   const setOpenDrawer = useEvent((e) => e.setOpenDrawer);
   const setDrawerType = useEvent((e) => e.setDrawerType);
@@ -132,6 +136,15 @@ export function EventsTable() {
           >
             View battles
           </Button>
+          {isSuperadmin && (
+            <Button
+              size="compact-xs"
+              variant="light"
+              onClick={() => setAddBattles({ opened: true, eventId: row.id })}
+            >
+              Add battles
+            </Button>
+          )}
         </Box>
       ),
     },
@@ -147,6 +160,12 @@ export function EventsTable() {
         {...battlesModal}
         onClose={() => setBattlesModal((current) => ({ ...current, opened: false }))}
       />
+      {isSuperadmin && (
+        <AddBattlesModal
+          {...addBattles}
+          onClose={() => setAddBattles((current) => ({ ...current, opened: false }))}
+        />
+      )}
       {isLoading || (searchText && isFetching) ? (
         <Loader mt="md" size="sm" />
       ) : (

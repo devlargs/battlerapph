@@ -1,5 +1,5 @@
 import { memo, useMemo, type ReactNode } from 'react';
-import { formatTimestamp } from '@battlerapph/utils';
+import { formatTimestamp, JUDGING_ROUND } from '@battlerapph/utils';
 import {
   MdDelete,
   MdFormatColorText,
@@ -11,10 +11,10 @@ import {
   MdVisibilityOff,
 } from 'react-icons/md';
 import { ActionIcon, Badge, Checkbox, Select, TextInput, Tooltip } from '@mantine/core';
+import { JudgingMark } from '@/pages/Verses/components/JudgingMark';
 import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighlightField';
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
-import type { LinePlayback } from '@/pages/Verses/hooks/usePlayingLine';
-import type { EditableVerseReference } from '@/pages/Verses/lib/references';
+import { isReferenceComplete, type EditableVerseReference } from '@/pages/Verses/lib/references';
 import type { EditableLineRhymeTag, EditableRhymeSyllable } from '@/pages/Verses/lib/rhyme-tags';
 import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
@@ -36,8 +36,10 @@ type BlocksSyncLineRowProps = {
   showTimestamps: boolean;
   showSpeakers: boolean;
   showRounds: boolean;
-  /** Set while the video is on this line. */
-  playback?: LinePlayback;
+  /** Marks the line when it is in Judging. */
+  marksJudging: boolean;
+  /** Set while the video plays this line. */
+  isPlaying: boolean;
   isSelected: boolean;
   isGroupHovered: boolean;
   isSearchMatch?: boolean;
@@ -49,6 +51,8 @@ type BlocksSyncLineRowProps = {
   /** Every multi of the battle; set while highlighting text tags a multi. */
   multiTags?: EditableLineRhymeTag[];
   hasReferences: boolean;
+  /** Every reference of the battle. */
+  allReferences: EditableVerseReference[];
   lineReferences: EditableVerseReference[];
   highlightReferences: EditableVerseReference[];
   onToggleSelect: (lineId: number, shiftKey: boolean) => void;
@@ -86,7 +90,8 @@ export const BlocksSyncLineRow = memo(
     showTimestamps,
     showSpeakers,
     showRounds,
-    playback,
+    marksJudging,
+    isPlaying,
     isSelected,
     isGroupHovered,
     isSearchMatch = false,
@@ -95,6 +100,7 @@ export const BlocksSyncLineRow = memo(
     rhymeSyllables,
     multiTags,
     hasReferences,
+    allReferences,
     lineReferences,
     highlightReferences,
     onToggleSelect,
@@ -110,17 +116,14 @@ export const BlocksSyncLineRow = memo(
     onHighlightReferenceRemove,
     textInputId,
   }: BlocksSyncLineRowProps) => {
-    const { hasVideo, seekTo, pause, resume } = useBattleVersesYoutube();
-    const playButton =
-      playback === 'playing'
-        ? { tooltip: 'Pause', label: 'Pause video', onClick: pause }
-        : playback === 'paused'
-          ? { tooltip: 'Resume', label: 'Resume video', onClick: () => resume(line.timestamp) }
-          : {
-              tooltip: 'Play from timestamp',
-              label: `Play video at ${formatTimestamp(line.timestamp)}`,
-              onClick: () => seekTo(line.timestamp),
-            };
+    const { hasVideo, seekTo, pause } = useBattleVersesYoutube();
+    const playButton = isPlaying
+      ? { tooltip: 'Pause', label: 'Pause video', onClick: pause }
+      : {
+          tooltip: 'Play from timestamp',
+          label: `Play video at ${formatTimestamp(line.timestamp)}`,
+          onClick: () => seekTo(line.timestamp),
+        };
     const lineGroups = useMemo(
       () => getGroupsForLine(line.id, verseGroups),
       [line.id, verseGroups]
@@ -148,6 +151,8 @@ export const BlocksSyncLineRow = memo(
               : classes.rowDefault,
     ].join(' ');
 
+    const isUnfinished = ![...lineReferences, ...highlightReferences].every(isReferenceComplete);
+
     const handleRowMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
       if (event.button !== 0) {
         return;
@@ -165,7 +170,12 @@ export const BlocksSyncLineRow = memo(
     return (
       // Drag-select surface; each control inside stays keyboard reachable.
       // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-      <div className={rowClassName} data-line-id={line.id} onMouseDown={handleRowMouseDown}>
+      <div
+        className={rowClassName}
+        data-line-id={line.id}
+        data-unfinished={isUnfinished || undefined}
+        onMouseDown={handleRowMouseDown}
+      >
         <div className={classes.runToggle} data-row-control={runToggle ? '' : undefined}>
           {runToggle}
         </div>
@@ -201,13 +211,13 @@ export const BlocksSyncLineRow = memo(
             {hasVideo ? (
               <Tooltip label={playButton.tooltip} withArrow openDelay={400}>
                 <ActionIcon
-                  variant={playback === 'playing' ? 'light' : 'subtle'}
+                  variant={isPlaying ? 'light' : 'subtle'}
                   color="blue"
                   size="sm"
                   aria-label={playButton.label}
                   onClick={playButton.onClick}
                 >
-                  {playback === 'playing' ? <MdPause size={16} /> : <MdPlayArrow size={16} />}
+                  {isPlaying ? <MdPause size={16} /> : <MdPlayArrow size={16} />}
                 </ActionIcon>
               </Tooltip>
             ) : null}
@@ -270,6 +280,7 @@ export const BlocksSyncLineRow = memo(
             lines={allLines}
             rhymeSyllables={rhymeSyllables}
             multiTags={multiTags}
+            allReferences={allReferences}
             lineReferences={lineReferences}
             highlightReferences={highlightReferences}
             onTextChange={(text) => onLineChange(line.id, { text })}
@@ -281,6 +292,10 @@ export const BlocksSyncLineRow = memo(
             onOpenLineReferences={() => onOpenReferences(line.id)}
           />
         </div>
+
+        {marksJudging && line.roundNumber === JUDGING_ROUND ? (
+          <JudgingMark compact className={classes.groupBadge} />
+        ) : null}
 
         {lineGroups.length > 0 ? (
           <Badge
@@ -297,7 +312,7 @@ export const BlocksSyncLineRow = memo(
         <div className={classes.rowActions} data-row-control>
           <ActionIcon
             variant="subtle"
-            color={hasReferences ? 'yellow' : 'gray'}
+            color={isUnfinished ? 'red' : hasReferences ? 'yellow' : 'gray'}
             size="sm"
             aria-label="Edit line references"
             onClick={() => onOpenReferences(line.id)}

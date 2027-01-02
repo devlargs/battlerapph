@@ -8,8 +8,8 @@ import { battleKeys, refreshEditedBattle } from './battles';
 import type { Paginated } from './client';
 
 /**
- * Live battle changes and editing presence between admins (Battles and Verses
- * pages). The database broadcasts `battle_changed` on the private Realtime
+ * Live battle changes and editing presence between admins (Battles page
+ * and verse editor). The database broadcasts `battle_changed` on the private Realtime
  * topic `admin:battles` for every battle change an admin makes (see the
  * `battle_live_updates` migration); only admins may join the topic.
  */

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { YoutubeUpload } from '@/api/youtubeUploads';
 import { useBattle } from '@/pages/Battles/store/useBattle';
+import { useVideoPlayer } from '@/store/useVideoPlayer';
 import { fireEvent, render, screen, waitFor } from '@/test-utils';
 import { YoutubeUploads } from './index';
 
@@ -62,6 +63,7 @@ describe('New Uploads', () => {
     store.failed = false;
     store.uploads = [upload('ytu_2', MOTUS, 'Motus Battle'), upload('ytu_1', FLIPTOP, 'FlipTop')];
     useBattle.getState().resetBattleStore();
+    useVideoPlayer.getState().close();
   });
 
   it('lists the uploads in the order given, linked to their videos', () => {
@@ -69,6 +71,20 @@ describe('New Uploads', () => {
     const links = screen.getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual([MOTUS, FLIPTOP]);
     expect(links[0]).toHaveAttribute('href', 'https://www.youtube.com/watch?v=ytu_2_video');
+  });
+
+  it('plays an upload in the floating player on a plain click', () => {
+    render(<YoutubeUploads />);
+    const link = screen.getByRole('link', { name: MOTUS });
+    expect(link).not.toHaveAttribute('target');
+    fireEvent.click(link);
+    expect(useVideoPlayer.getState().video).toEqual({ videoId: 'ytu_2_video', title: MOTUS });
+  });
+
+  it('leaves a modified click to the browser', () => {
+    render(<YoutubeUploads />);
+    fireEvent.click(screen.getByRole('link', { name: FLIPTOP }), { ctrlKey: true });
+    expect(useVideoPlayer.getState().video).toBeNull();
   });
 
   it('dismisses an upload, and restores it from the dismissed list', async () => {

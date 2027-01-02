@@ -1,5 +1,5 @@
 import { extractYoutubeVideoId, youtubeWatchUrl } from '@battlerapph/utils';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery } from '@tanstack/react-query';
 import { removeStoredImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
 import type {
@@ -100,8 +100,7 @@ export const battleKeys = {
   options: (search: string, limit: number) => ['battles', 'options', search, limit] as const,
   detail: (id: string) => ['battles', 'detail', id] as const,
   verses: (id: string) => ['battles', 'verses', id] as const,
-  verseGroupSearch: (query: string, battleId: string | undefined, limit: number) =>
-    ['battles', 'verseGroupSearch', query, battleId ?? '', limit] as const,
+  verseGroupNames: ['battles', 'verseGroupNames'] as const,
 };
 
 /** New Uploads leaves out the videos battles use, so it follows them. */
@@ -824,6 +823,7 @@ export interface BattleVerses {
   slug: string | null;
   youtubeId: string | null;
   promo: boolean;
+  verseIsComplete: boolean;
   verses: VerseLineJson[];
   verseGroups: VerseGroup[];
   rhymeTags: LineRhymeTagJson[];
@@ -872,7 +872,7 @@ const toVerseReference = (row: VerseReferenceRow): VerseReference => ({
 
 type BattleVersesRow = Pick<
   BattleRow,
-  'id' | 'name' | 'slug' | 'youtube_id' | 'promo' | 'verses_revision'
+  'id' | 'name' | 'slug' | 'youtube_id' | 'promo' | 'verse_is_complete' | 'verses_revision'
 > & {
   battle_emcees: BattleEmceeLink[];
   verse_groups: VerseGroupRow[];
@@ -884,7 +884,7 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
     await supabase
       .from('battles')
       .select(
-        'id, name, slug, youtube_id, promo, verses_revision, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
+        'id, name, slug, youtube_id, promo, verse_is_complete, verses_revision, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
       )
       .eq('id', id)
       .maybeSingle()
@@ -899,6 +899,7 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
     slug: row.slug,
     youtubeId: row.youtube_id,
     promo: row.promo,
+    verseIsComplete: row.verse_is_complete,
     verses: texts?.verses ?? [],
     rhymeTags: texts?.rhyme_tags ?? [],
     verseGroups: [...(row.verse_groups ?? [])]
@@ -912,7 +913,7 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
 
 export function useBattleVersesQuery(
   id: string,
-  options?: { enabled?: boolean; refetchOnMount?: boolean | 'always' }
+  options?: { enabled?: boolean; refetchOnMount?: boolean | 'always'; staleTime?: number }
 ) {
   return useQuery({
     queryKey: battleKeys.verses(id),
@@ -961,8 +962,22 @@ export async function saveBattleVerses(battleId: string, input: BattleVersesSave
   return unwrap(await supabase.rpc('save_battle_verses', args)) as number;
 }
 
+const saveBattleVersesKey = ['saveBattleVerses'] as const;
+
+/** Whether a verse save of this battle is running, also one started by a page already left. */
+export function useIsSavingBattleVerses(battleId: string): boolean {
+  return (
+    useIsMutating({
+      mutationKey: saveBattleVersesKey,
+      predicate: ({ state }) =>
+        (state.variables as { battleId: string } | undefined)?.battleId === battleId,
+    }) > 0
+  );
+}
+
 export function useSaveBattleVerses() {
   return useMutation({
+    mutationKey: saveBattleVersesKey,
     mutationFn: ({ battleId, input }: { battleId: string; input: BattleVersesSave }) =>
       saveBattleVerses(battleId, input),
     onSuccess: invalidateBattles,
@@ -970,31 +985,41 @@ export function useSaveBattleVerses() {
 }
 
 /** Verse groups by label, newest first, with their battle's name (reference pickers). */
-export async function searchVerseGroups(params: {
-  query?: string;
-  battleId?: string;
-  limit?: number;
-}): Promise<VerseGroup[]> {
-  let query = supabase.from('verse_groups').select('*, battle:battles(name)');
-  if (params.battleId) {
-    query = query.eq('battle_id', params.battleId);
-  }
-  if (params.query?.trim()) {
-    query = query.ilike('label', `%${params.query.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-  }
+export type VerseGroupName = Pick<
+  VerseGroup,
+  'id' | 'battleId' | 'battleName' | 'label' | 'roundNumber' | 'speaker'
+>;
+
+/** PostgREST returns no more rows than this in one answer. */
+const VERSE_GROUP_NAMES_LIMIT = 1000;
+
+/** The verse groups of every battle, latest first, with only what it takes to find and name them. */
+export async function fetchVerseGroupNames(): Promise<VerseGroupName[]> {
   const rows = unwrap(
-    await query.order('updated_at', { ascending: false }).limit(params.limit ?? 20)
-  ) as unknown as (VerseGroupRow & { battle: { name: string } | null })[];
-  return rows.map(toVerseGroup);
+    await supabase
+      .from('verse_groups')
+      .select('id, battle_id, label, round_number, speaker, battle:battles(name)')
+      .order('updated_at', { ascending: false })
+      .limit(VERSE_GROUP_NAMES_LIMIT)
+  ) as unknown as (Pick<
+    VerseGroupRow,
+    'id' | 'battle_id' | 'label' | 'round_number' | 'speaker'
+  > & { battle: { name: string } | null })[];
+
+  return rows.map((row) => ({
+    id: row.id,
+    battleId: row.battle_id,
+    battleName: row.battle?.name ?? null,
+    label: row.label,
+    roundNumber: row.round_number,
+    speaker: row.speaker,
+  }));
 }
 
-export function useSearchVerseGroupsQuery(
-  params: { query?: string; battleId?: string; limit?: number },
-  options?: { enabled?: boolean }
-) {
+export function useVerseGroupNamesQuery(options?: { enabled?: boolean }) {
   return useQuery({
-    queryKey: battleKeys.verseGroupSearch(params.query ?? '', params.battleId, params.limit ?? 20),
-    queryFn: () => searchVerseGroups(params),
+    queryKey: battleKeys.verseGroupNames,
+    queryFn: fetchVerseGroupNames,
     ...options,
   });
 }

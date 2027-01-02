@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { PRIVACY_POLICY, TERMS } from '#/constants/legal'
+import { ABOUT_LAST_UPDATED, CONTACT_LAST_UPDATED } from '#/constants/text-pages'
 import {
   buildSitemapIndexXml,
   buildSitemapXml,
@@ -139,8 +140,8 @@ describe('staticPageEntries', () => {
       { path: '/locations', lastmod: undefined },
       { path: '/tournaments', lastmod: '2026-02-01T10:00:00Z' },
       { path: '/leagues', lastmod: '2026-01-01T10:00:00Z' },
-      { path: '/about', lastmod: '2026-12-25' },
-      { path: '/contact', lastmod: '2026-12-25' },
+      { path: '/about', lastmod: ABOUT_LAST_UPDATED },
+      { path: '/contact', lastmod: CONTACT_LAST_UPDATED },
       { path: '/privacy', lastmod: PRIVACY_POLICY.lastUpdated },
       { path: '/terms', lastmod: TERMS.lastUpdated },
     ])

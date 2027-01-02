@@ -84,6 +84,17 @@ header cell, render `columnsMenu`, and skip headers and cells that are not
 resize. Tables with the same column accessors would share both, so give one of
 them a `resizeKey`.
 
+## Battles list
+
+`pages/Battles` is the only list of battles; the old Verses page is merged into it
+and `/admin/verses` redirects there. `pages/Verses` holds the verse editor, the
+Judging window and the transcription queue, not a list. `isCompleteFilter` is the
+battle's own flag and `verseIsCompleteFilter` its verses'. Row actions live in
+`BattleRowActions.tsx`, all of them as buttons with their own colour: never move them into
+a menu. Marking the verses complete is in the verse editor (`VersesCompleteButton`), not here.
+An advanced filter is a switch, or a dropdown with `kind: 'multi'` (pick several)
+or `kind: 'single'` (options that exclude each other).
+
 ## Floating video
 
 Every floating YouTube window is `components/YoutubeFloater/YoutubeFloater`
@@ -114,7 +125,9 @@ side 2 "Bottom"; the form's title names the half, round and match.
 ## Adding multiple battles
 
 `pages/Battles/components/AddBattlesModal.tsx` (superadmins only; a console
-rule, the database lets any admin create battles). `lib/lineup.ts` is the pure
+rule, the database lets any admin create battles). The Events list opens the same
+window from each row (**Add battles**) with its `eventId` prop, which only picks that
+event in the store, so the list kept so far stays. `lib/lineup.ts` is the pure
 part: pasted lines to battles, names to emcees, checks, save arguments. A draft
 keeps the pasted name and matches it on render, so an emcee added later is
 picked up. **Add Emcee** under an unmatched name relies on that: it only saves the
@@ -143,9 +156,18 @@ when Complete is on). `playlistUrl` is stored as `events.youtube_playlist_url` (
 `https://www.youtube.com/playlist?list=…`, `toPlaylistUrl`), and Add multiple battles copies the
 picked event's playlist into an empty playlist field.
 
+## Adding a location in place
+
+`LocationSelect` (Events page only) ends its list with an add option: `AsyncSelect`'s
+`createOption` appends a sentinel (`CREATE_OPTION_VALUE`) that its filter always keeps and
+its `onChange` never forwards. Picking it opens `components/QuickLocationModal` (name from the
+typed text, address, province, optional Google Maps link), which saves through `saveLocation`
+as not complete with phone and email "N/A", then picks the new location in the field. The
+full form stays on the Locations page.
+
 ## Live battle updates
 
-`src/api/battleLive.ts`: the Battles, Verses and verse editor pages join the
+`src/api/battleLive.ts`: the Battles and verse editor pages join the
 private Realtime channel `admin:battles` (`useBattleLiveUpdates`, one shared
 channel). The database broadcasts `battle_changed` (`{ id, op, versesChanged,
 byId, byName }`, never lyrics) for every battle change a signed-in user makes;
@@ -228,6 +250,14 @@ in memory until reload. It is written only after a real edit and tagged with
 the revision the edits started from; `takeBattleVersesEditorCache` drops it
 when the server's revision has moved on, so an outdated copy is never shown.
 
+An edit in a line's own row (`onLineEdit`) saves the whole editor one second later, or
+when the page is left; other edits wait for **Save** or for the next line edit.
+Both go through `queueSave` in `BattleVersesPage.tsx`: one save at a time, each
+reading the newest state and revision when it starts. The page loads nothing while a
+save of that battle runs (`useIsSavingBattleVerses`). Lines get their `uid` when they
+enter the editor (`withLineUids`): pass new lines through the page's `onLinesChange`,
+because the save's fallback goes by line number and is wrong after an insert.
+
 A line's or verse group's round is a number; Intro, Judging and Results are
 reserved numbers from `@battlerapph/utils` (`round.ts`), so the lists sort into
 the running order. `lib/verse-rounds.ts` builds the round list.
@@ -238,13 +268,27 @@ editor renders only when the line changes. The selection is the video's while
 it is empty or exactly the line the video ticked last; code that changes the
 selection or renumbers lines must keep that hook informed (`adoptSelection`,
 `remapFollowedLine`).
-`hooks/usePlayingLine.ts` tells each row whether the video plays or is paused on
-it, by timestamp, for the play/pause button.
+`hooks/usePlayingLine.ts` tells each row whether the video plays it, by timestamp,
+for the play/pause button. Play always starts at the line's time, never mid-line.
 
 Each line is its own textarea, so a text highlight cannot span lines.
 Its rhyme colours are painted by a layer behind the textarea
 (`LineTextHighlightField`); style the text only through the shared `.text` class,
 or the two wrap differently and the marks slip off their syllables.
+
+An emcee is referenced once per battle: the highlight reference form refuses a second one
+(`findSameEmceeReference`). Saving does not check it, because older battles have repeats and
+a refused save would stop every edit there.
+
+Verse groups of other battles are found and named from one light read of every group
+(`useVerseGroupNamesQuery`, newest 1,000; past that, move the search into the database).
+The open battle's own groups always come from the editor, which may be ahead of what is
+saved. Show a referenced group through `useVerseGroupNameOf`, never its id.
+
+What stops a save is found in `lib/save-problem.ts`, always with the line or verse group it
+is in. **Save** and the status's **Show me** go there through `showProblemRef`; an automatic
+save never moves the editor. What a reference still needs comes only from `getMissingTargets`:
+the red row, chips, field errors and the message all read it.
 
 **Highlight multis** makes a text highlight open `components/MultiForm` instead
 of the reference form (the line's rhyme window uses the same form).
@@ -253,6 +297,44 @@ and colours the multi: it is compared with the battle's other multis from the
 last syllable back, by sound (E = I, O = U), and the rhyming end takes their
 colours. The vowel is stored as `sound` on the syllable; tags from before that
 have none and are read by their spelling, so never assume it is set.
+`readSyllables` is the one function that turns text into syllables and sounds: entries of
+the **Multi Sounds** page (`multi_sounds`, `src/api/multiSounds.ts`, loaded once by
+`context/MultiSoundsContext`) come first, longest first, and the spelling only for the rest.
+Fix a wrongly read word with an entry, not with a spelling rule: a rule for English breaks
+Tagalog words. `toPhraseKey` mirrors the generated column `multi_sounds.phrase_key`; change
+both together. Saved multis never follow an entry.
+
+**Draft multis.** `hooks/useDraftMultis.ts` looks for multis in the whole battle when the
+editor opens and after each successful save. Lines decided on in this visit stay away until
+they change (**Find multis** offers them again, and on a selection reviews only those
+lines). Drafts live in that hook only: never put one in `rhymeTags`, because the website shows every rhyme tag. They
+become tags in `handleApproveMultis`, after an admin approved them in `ReviewMultisModal`.
+Only the Save button opens the review, and only when a line changed since loading has a
+draft; an automatic save just updates the count. **Review multis** always opens it.
+Most matches of vowels are coincidence, so a draft says "rhymes with" (and starts ticked) only
+when `getCertainty` is at least 95% sure; the rest says "may rhyme with". The weights were
+measured on real lyrics: measure again before changing them (openspec change
+trust-rhymes-with, design.md).
+`ReviewMultisList` draws one row per line. Its rows are memoised and share one tooltip,
+because a battle can have over 500 drafts: keep their props stable. Its Approve button saves
+one multi with its partners through the automatic save (`approveDrafts`). Do not search again
+while the review is open: with the new tags a search changes the drafts around them.
+`lib/find-multis.ts` (pure) holds the matching rule: any part of a line can rhyme with
+another part of it or of a line at most `DRAFT_LINE_DISTANCE` away. Where both parts end a
+phrase, `SHORTEST_DRAFT` syllables are enough; elsewhere it takes
+`SHORTEST_DRAFT_INSIDE_PHRASE` with all three sounds, because shorter ones are mostly chance.
+Where two lines in a row rhyme at the end, `addPossibleMultis` also takes three syllables
+before it at about the same place, even inside a word. Those are **possible multis**: about
+as common between unrelated lines, so they start unticked and are placed and coloured after
+the others. Overlapping ones are joined, and each syllable's `group` says what it rhymes with
+(one group, one colour). How all this was measured is in the archived openspec changes
+`find-multis-anywhere-in-line` and `find-multis-before-rhyming-ends`, `design.md`; measure
+again before changing a length. A line can have several drafts, so match
+drafts by line and place, never by line alone.
+
+A save first puts multis back on their syllables when their line's text changed
+(`fitRhymeTags`) and drops those whose syllables are gone.
+
 `hooks/useBlocksSyncDragSelect.ts` turns a drag that reaches another line into a
 line selection, by line index (rows are virtualized), and scrolls at the list's
 edges. It listens in the capture phase because rows stop the mouse press.
@@ -262,7 +344,8 @@ list row is not always a line: the virtualizer works in row indexes, everything
 else in line indexes (`getRowIndexOfLine`). A collapsed run is its first and
 last line id and expands when an edit changes it. To go to a line, use
 `setPendingReveal`, which expands its run first; code that renumbers lines must
-call `remapCollapsedRuns`.
+call `remapCollapsedRuns`. **Collapse all** (`setEveryRunCollapsed`) covers the
+open tab only.
 
 A hidden line (`hidden` on the line) is kept off the site and listed in its own
 **Hidden lyrics** tab. `tabLines` is the open tab's lines: rows, runs, the
@@ -276,7 +359,10 @@ by field must carry the flag, or saving shows the line again.
 A judge's comment comes from the transcript. **Move to judging** in the verse
 editor sets the selected lines to `JUDGING_ROUND` with one speaker: a real name
 they already share, else the next "Judge N". The speaker is what tells the judges
-apart, so nothing extra is stored. `lib/judging-lines.ts` (pure) does the move,
+apart, so nothing extra is stored. A line counts as moved when its round is Judging,
+whichever control set it: `JudgingMark` shows it on the rows and, when the whole selection
+is there, replaces the button (`getJudgingMove`); **Make one judge** is the same move,
+offered only when it would change a speaker. `lib/judging-lines.ts` (pure) does the move,
 turns the saved lines into comments and recognises those a saved judge already
 has by their text. `lib/judging-cards.ts` loads the Judging window's cards; a
 transcript card nobody changed (`isLeftOut`) is not saved and comes back next
@@ -285,7 +371,7 @@ time. Comments are plain text, because the website prints them as text.
 
 ## Generate Verse (local dev only)
 
-Superadmins get a **Generate Verse** button on Empty battles in the Verses
+Superadmins get a **Generate Verse** button on Empty battles in the Battles
 list, only when the console runs from `npm run admin`; it is disabled while the
 battle has no `youtubeId`. Nothing hosted can run
 yt-dlp, ffmpeg or whisper.cpp, so the Vite dev server does it:
@@ -333,7 +419,7 @@ draft just looks short. `findVerseGaps` reports a minute or more without a line,
 whatever the cause.
 
 The buttons, the queue and that code exist only behind `import.meta.env.DEV`
-in `VersesTable.tsx`, `BlocksSyncEditorWorkspace.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:
+in `BattleRowActions.tsx`, `BlocksSyncEditorWorkspace.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:
 after a change here, `npm run build` and check that
 `grep -rE "generate-verse|transcription-queue|Generate verse range" dist` finds
 nothing. Do not pass `-nt` to `whisper-cli`; it breaks the line times.

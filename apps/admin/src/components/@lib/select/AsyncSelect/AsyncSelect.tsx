@@ -1,6 +1,25 @@
 import { FC, useRef, useState } from 'react';
-import { Loader, Select } from '@mantine/core';
+import { ComboboxItem, Loader, OptionsFilter, Select } from '@mantine/core';
 import { CustomSelectProps } from '@/types/select';
+
+/** Value of the "add new" option; never passed to `onChange`. */
+export const CREATE_OPTION_VALUE = '__async-select-create__';
+
+export interface CreateOption {
+  /** Option label: `search` is the typed text when no option matches it exactly, else ''. */
+  label: (search: string) => string;
+  /** Called with the typed text (or '') when the option is picked. */
+  onCreate: (search: string) => void;
+}
+
+/** Mantine's default filter (label contains the search), but the create option always stays. */
+const keepCreateOption: OptionsFilter = ({ options, search }) => {
+  const needle = search.toLowerCase().trim();
+  return options.filter((option) => {
+    const item = option as ComboboxItem;
+    return item.value === CREATE_OPTION_VALUE || item.label.toLowerCase().includes(needle);
+  });
+};
 
 interface AsyncSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'> {
   value: string;
@@ -14,6 +33,10 @@ interface AsyncSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'>
   comboboxProps?: React.ComponentProps<typeof Select>['comboboxProps'];
   loading?: boolean;
   resolving?: boolean;
+  /** Adds an "add new" option at the end of the list. */
+  createOption?: CreateOption;
+  /** Replaces the default filter, which keeps the labels that contain the typed text. */
+  filter?: OptionsFilter;
 }
 
 export const AsyncSelect: FC<AsyncSelectProps> = ({
@@ -33,6 +56,8 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
   comboboxProps,
   loading = false,
   resolving = false,
+  createOption,
+  filter,
 }) => {
   const [localSearchText, setLocalSearchText] = useState<string>(searchValue);
 
@@ -51,6 +76,23 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
       label: cachedLabel,
     });
   }
+
+  const typed = localSearchText.trim();
+  const createSearch =
+    typed && !options.some((option) => option.label.toLowerCase() === typed.toLowerCase())
+      ? typed
+      : '';
+  if (createOption && !loading) {
+    options.push({ value: CREATE_OPTION_VALUE, label: createOption.label(createSearch) });
+  }
+
+  const handleChange = (nextValue: string | null) => {
+    if (nextValue === CREATE_OPTION_VALUE) {
+      createOption?.onCreate(createSearch);
+      return;
+    }
+    onChange(nextValue);
+  };
 
   const isResolving = resolving && !!value && !cachedLabel;
 
@@ -85,9 +127,10 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
       required={required}
       error={error}
       value={value}
-      onChange={onChange}
+      onChange={handleChange}
       onBlur={onBlur}
       disabled={disabled}
+      filter={createOption ? keepCreateOption : filter}
       searchable={searchable}
       searchValue={localSearchText}
       onSearchChange={handleSearchChange}

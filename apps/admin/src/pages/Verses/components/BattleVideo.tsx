@@ -8,7 +8,6 @@ type BattleVideoProps = {
   onReady: (api: {
     seekTo: (seconds: number) => void;
     pause: () => void;
-    resume: (seconds: number) => void;
     subscribeToPlayback: SubscribeToPlayback;
   }) => void;
   onHide: () => void;
@@ -16,12 +15,11 @@ type BattleVideoProps = {
 
 /** The verse editor's battle video (IFrame API, so lines can seek it) in the shared window. */
 export function BattleVideo({ youtubeId, visible, onReady, onHide }: BattleVideoProps) {
-  const { containerId, isReady, seekTo, pause, resume, subscribeToPlayback } =
-    useYoutubePlayer(youtubeId);
+  const { containerId, isReady, seekTo, pause, subscribeToPlayback } = useYoutubePlayer(youtubeId);
 
   useEffect(() => {
-    if (isReady) onReady({ seekTo, pause, resume, subscribeToPlayback });
-  }, [isReady, onReady, seekTo, pause, resume, subscribeToPlayback]);
+    if (isReady) onReady({ seekTo, pause, subscribeToPlayback });
+  }, [isReady, onReady, seekTo, pause, subscribeToPlayback]);
 
   return (
     <YoutubeFloater

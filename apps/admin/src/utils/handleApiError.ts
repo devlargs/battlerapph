@@ -139,6 +139,9 @@ export function getErrorMessage(error: unknown, fallback = 'Something went wrong
       if (text.includes('founders_emcee_id_key')) {
         return 'That emcee is already linked to another founder.';
       }
+      if (text.includes('multi_sounds_phrase_key')) {
+        return 'That phrase already has an entry.';
+      }
       return describeUniqueViolation(details);
     case '23503':
       return 'This record is still used elsewhere (for example by a battle or an event), so it cannot be removed or changed that way.';

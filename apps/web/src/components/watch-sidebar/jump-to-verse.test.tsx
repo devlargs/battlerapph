@@ -45,6 +45,7 @@ function openWatchMode({ time, isPlaying = true }: { time: number; isPlaying?: b
         videoSlot={null}
         onBack={vi.fn()}
         onSeek={onSeek}
+        onOpenBattle={vi.fn()}
         getCurrentTime={() => time}
         subscribeToTimeUpdates={() => () => {}}
         isVideoPlaying={isPlaying}

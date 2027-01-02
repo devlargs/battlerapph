@@ -157,6 +157,15 @@ export interface TechniqueRow extends Audited {
   slug: string | null;
 }
 
+export interface MultiSoundRow extends Audited {
+  id: string;
+  phrase: string;
+  phrase_key: string;
+  syllables: string[];
+  sounds: string[];
+  note: string | null;
+}
+
 export interface JudgeRow extends Audited {
   id: string;
   name: string;

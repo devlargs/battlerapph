@@ -43,7 +43,7 @@ Lists SHALL be ordered by the chosen column; with none chosen, by the searched c
 - **THEN** the newest records are first
 
 #### Scenario: Page with its own default order
-- **WHEN** an admin opens the Verses page without searching or sorting
+- **WHEN** an admin opens the Battles page without searching or sorting
 - **THEN** the most recently updated battles are first
 
 ### Requirement: Paging lists
@@ -144,7 +144,7 @@ An admin search picker (emcees, judges) that opens with values already selected 
 - **THEN** the picker leaves the loading state so the admin can still change the selection
 
 ### Requirement: Advanced filters panel
-A list page with filters or orderings beyond All/Complete/Incomplete SHALL offer them in one "Advanced filters" panel, opened from a button in the page header, and SHALL NOT show them as separate controls in the header. Every on/off toggle in the panel SHALL be the same kind of switch with a label and a short description. Options of one field that can be combined MAY be offered as one labelled dropdown where several can be picked. The button SHALL show the number of filters in use, counting each toggle that is on and each dropdown with at least one option picked as one, and SHALL show no number when none is in use. Changing a toggle or dropdown SHALL apply at once, keep the panel open and return the list to page 1. A list page with no such filters SHALL NOT show the button.
+A list page with filters or orderings beyond All/Complete/Incomplete SHALL offer them in one "Advanced filters" panel, opened from a button in the page header, and SHALL NOT show them as separate controls in the header. Every on/off toggle in the panel SHALL be the same kind of switch with a label and a short description. Options of one field that can be combined MAY be offered as one labelled dropdown where several can be picked, and options of one field that exclude each other as one where a single option can be picked and cleared. The button SHALL show the number of filters in use, counting each toggle that is on and each dropdown with at least one option picked as one, and SHALL show no number when none is in use. Changing a toggle or dropdown SHALL apply at once, keep the panel open and return the list to page 1. A list page with no such filters SHALL NOT show the button.
 
 #### Scenario: Battles page
 - **WHEN** an admin opens the Battles page
@@ -165,6 +165,10 @@ A list page with filters or orderings beyond All/Complete/Incomplete SHALL offer
 #### Scenario: Count of a dropdown
 - **WHEN** an admin picks two options in one dropdown and turns on one toggle
 - **THEN** the button shows the number 2
+
+#### Scenario: Options that exclude each other
+- **WHEN** an admin with "Has video" picked in the Video dropdown of the Battles page picks "No video yet"
+- **THEN** "No video yet" replaces "Has video", the panel stays open and the button counts the dropdown once
 
 ### Requirement: Resizable table columns
 Every table in the admin console SHALL let an admin change the width of each column by dragging a handle on the right edge of its header. Resizing one column SHALL leave the other columns' widths unchanged, and the table SHALL scroll sideways when the columns no longer fit. A column SHALL NOT become narrower than 48 px. The handle SHALL be reachable with the keyboard, where the Left and Right arrow keys narrow and widen the column, and SHALL have a name that says which column it resizes. Double-clicking a handle SHALL return the whole table to automatic widths. Widths SHALL be remembered per table in the browser, and SHALL stay as set while the admin pages, sorts, searches or reloads. Until an admin resizes a column, a table SHALL size its columns automatically.
@@ -227,21 +231,6 @@ The columns an admin hides SHALL be remembered per table in the browser's local 
 - **WHEN** an admin has resized the columns of a table, hides one and shows it again
 - **THEN** every column has the width it had before
 
-### Requirement: Exact YouTube views on hover
-Every admin table that shows a battle's YouTube views in short form SHALL show the exact stored count, with commas between thousands, in a tooltip while the value is hovered or touched. The table itself SHALL keep showing the short form. A battle with no recorded views SHALL show 0 in both.
-
-#### Scenario: Hovering views on the Battles page
-- **WHEN** an admin hovers "4.3m" in the Youtube Views column of a battle with 4321321 views
-- **THEN** a tooltip shows "4,321,321" and the cell still shows "4.3m"
-
-#### Scenario: Hovering views on the Verses page
-- **WHEN** an admin hovers "1.2m" in the Youtube Views column of a battle with 1234567 views
-- **THEN** a tooltip shows "1,234,567"
-
-#### Scenario: No recorded views
-- **WHEN** an admin hovers the views of a battle with no recorded views
-- **THEN** the tooltip shows "0"
-
 ### Requirement: Uniform list toolbar
 All controls in the toolbar above an admin list (filters, "Advanced filters", "Clear Filters", rows per page, search, "Columns" and the add buttons) SHALL have the same height and be vertically centred on one line, including while a control shows a count. When the window is too narrow for one line, the controls SHALL wrap instead of overflowing the page.
 
@@ -289,3 +278,33 @@ Hovering a picture in the event picker SHALL show a large, uncropped preview of 
 #### Scenario: Event without a poster
 - **WHEN** an admin picks an event that has no picture, or whose picture cannot be loaded
 - **THEN** no poster is shown and the fields use the full width of the window
+
+### Requirement: Adding battles from an event row
+Each row of the admin Events list SHALL offer superadmins an "Add battles" action that opens the same "Add multiple battles" window as the Battles page, with that row's event already picked. The window SHALL keep the list it already holds, and the event MAY still be changed in it. Other admins SHALL NOT see the action.
+
+#### Scenario: Opening from a row
+- **WHEN** a superadmin clicks "Add battles" on an event's row
+- **THEN** "Add multiple battles" opens with that event picked and its poster shown
+
+#### Scenario: List already started
+- **WHEN** the window already holds battles prepared earlier and a superadmin opens it from another event's row
+- **THEN** those battles stay in the list and the row's event is the picked event
+
+#### Scenario: Not a superadmin
+- **WHEN** an admin who is not a superadmin views the Events list
+- **THEN** no row shows "Add battles"
+
+### Requirement: Exact YouTube views in admin tables
+Every admin table that shows a battle's YouTube views in short form SHALL show the exact stored count, with commas between thousands, in a tooltip while the value is hovered or touched. The table itself SHALL keep showing the short form. A battle with no recorded views SHALL show 0 in both.
+
+#### Scenario: Hovering views on the Battles page
+- **WHEN** an admin hovers "4.3m" in the Youtube Views column of a battle with 4321321 views
+- **THEN** a tooltip shows "4,321,321" and the cell still shows "4.3m"
+
+#### Scenario: Hovering views of another battle
+- **WHEN** an admin hovers "1.2m" in the Youtube Views column of the Battles page, on a battle with 1234567 views
+- **THEN** a tooltip shows "1,234,567"
+
+#### Scenario: No recorded views
+- **WHEN** an admin hovers the views of a battle with no recorded views
+- **THEN** the tooltip shows "0"

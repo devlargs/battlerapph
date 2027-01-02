@@ -6,7 +6,7 @@ Defines how admins record battles (participants, winners, videos) and choose the
 ## Requirements
 
 ### Requirement: Battle list
-The Battles page SHALL search by name or YouTube id, filter by completeness, filter to battles with no winner yet, filter to battles with no video yet, sort by name, by date (oldest or newest first) or by YouTube views (fewest or most first), and show date, format, event, league, emcees (winners in green, others in red), promo, YouTube views and likes and picture. Each battle's name SHALL play its first YouTube video in a floating player inside the console, without opening a new tab; a battle with no readable video link SHALL show its name as plain text. The Battles page SHALL NOT mark a battle with a badge for having no video; the plain, unlinked name is the only indicator.
+The Battles page SHALL search by name or YouTube id, filter by completeness, filter to battles with no winner yet, filter by whether a battle has a video, sort by name, by date (oldest or newest first), by verse status, by YouTube views (fewest or most first) or by update time, and show date, format, event, league, emcees (winners in green, others in red), a mark on promo battles, verse status and completeness, YouTube views and likes, picture, and when and by whom the battle was created and last updated. Each battle's name SHALL play its first YouTube video in a floating player inside the console, without opening a new tab; a battle with no readable video link SHALL show its name as plain text. The Battles page SHALL NOT mark a battle with a badge for having no video; the plain, unlinked name is the only indicator.
 
 #### Scenario: Search by video id
 - **WHEN** an admin searches a battle's YouTube id
@@ -41,11 +41,11 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 - **THEN** both the main battle and the part are listed
 
 #### Scenario: No video yet
-- **WHEN** an admin turns on "No video yet" in the Advanced filters panel
+- **WHEN** an admin picks "No video yet" in the Video dropdown of the Advanced filters panel
 - **THEN** only battles without a YouTube video are listed, promo battles included, and their names are shown as plain text
 
 #### Scenario: No video yet with other filters
-- **WHEN** an admin turns on "No video yet" together with "No winner yet", a search or a completeness filter
+- **WHEN** an admin picks "No video yet" together with "No winner yet", a search or a completeness filter
 - **THEN** only battles that match all of them are listed
 
 #### Scenario: Video added while filtering
@@ -53,8 +53,8 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 - **THEN** the battle leaves the list
 
 #### Scenario: Clearing filters
-- **WHEN** an admin clicks Clear filters with "No winner yet" or "No video yet" on
-- **THEN** the toggles turn off and every battle is listed again
+- **WHEN** an admin clicks Clear filters with "No winner yet" on and "No video yet" picked
+- **THEN** the switch turns off, the Video dropdown is empty and every battle is listed again
 
 #### Scenario: Battle date
 - **WHEN** an admin opens the Battles page
@@ -67,6 +67,18 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 #### Scenario: Sort by YouTube views
 - **WHEN** an admin clicks the Youtube Views column header, and clicks it again
 - **THEN** the battles are listed fewest views first (battles with no views at the top), then most views first, across all pages and within the current search and filters
+
+#### Scenario: Promo mark
+- **WHEN** the list shows a promo battle and a battle that is not promo
+- **THEN** only the promo battle carries a "Promo" mark
+
+#### Scenario: Verse status shown
+- **WHEN** a battle has lines but is not published
+- **THEN** its verse status reads In Progress
+
+#### Scenario: Verses marked complete
+- **WHEN** a battle's verses are marked complete
+- **THEN** its row marks the verses as complete, whether or not the battle itself is complete
 
 ### Requirement: Battle form
 The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links and promo, and Complete only when updating. A new battle SHALL start as not complete. Format SHALL be set when creating and when updating. Event SHALL be required, and SHALL be set when creating and when updating. Promo SHALL be set when creating and when updating, except on a part, which follows its main battle. Winners SHALL be hidden and cleared when promo is on.
@@ -444,3 +456,143 @@ While at least one name in the "Add multiple" window's list matches no emcee, th
 #### Scenario: Nothing missing
 - **WHEN** every name in the list matches an emcee or fits several
 - **THEN** there is no button to add new emcees
+
+### Requirement: Default order of the battle list
+Until an admin picks another sort, the Battles page SHALL show the most recently updated battles first, across all pages and also while searching or filtering, with the Updated header marked as sorted. "Clear Filters" SHALL return to this order, and the order alone SHALL NOT count as an active filter.
+
+#### Scenario: Recently updated first
+- **WHEN** an admin opens the Battles page
+- **THEN** the battle updated last is first, and "Clear Filters" is not shown
+
+#### Scenario: New battle
+- **WHEN** an admin creates a battle while no other sort is picked
+- **THEN** the new battle is first on page 1
+
+#### Scenario: Searching keeps the order
+- **WHEN** an admin searches the Battles page without picking a sort
+- **THEN** the matching battles are listed most recently updated first
+
+#### Scenario: Returning to the default order
+- **WHEN** an admin sorts the Battles page by name and clicks "Clear Filters"
+- **THEN** the most recently updated battles are first again
+
+#### Scenario: Refreshed view counts
+- **WHEN** only a battle's stored YouTube views are refreshed
+- **THEN** the battle keeps its place in the default order
+
+### Requirement: Filtering battles by verse status
+The Battles page SHALL offer one "Verse status" dropdown in its "Advanced filters" panel with the options Empty, In Progress and Published, of which an admin can pick several. The list SHALL show battles with any picked status, or every status when none is picked. The panel SHALL stay open while picking. The dropdown SHALL combine with the search and every other filter, and "Clear Filters" SHALL empty it.
+
+#### Scenario: One status
+- **WHEN** an admin picks "Empty" in the Verse status dropdown
+- **THEN** only battles with status Empty are listed, from page 1, and the Advanced filters button shows the number 1
+
+#### Scenario: Several statuses
+- **WHEN** an admin picks "Empty" and "In Progress"
+- **THEN** battles with either status are listed, no Published battle is, and the button shows the number 1
+
+#### Scenario: Removing a status
+- **WHEN** an admin with "Empty" and "In Progress" picked removes "In Progress"
+- **THEN** only battles with status Empty are listed
+
+#### Scenario: Status changes while filtered
+- **WHEN** an admin viewing only In Progress battles publishes one
+- **THEN** the list is fetched again and the battle leaves it
+
+#### Scenario: Clearing
+- **WHEN** an admin clicks "Clear Filters" with statuses picked
+- **THEN** the dropdown is empty and battles of every status are listed
+
+### Requirement: Filtering battles by verse completeness
+The Battles page SHALL offer a "Verses" dropdown in its "Advanced filters" panel with the options Complete and Incomplete, of which one can be picked, that filters by whether a battle's verses are marked complete. The All/Complete/Incomplete control in the header SHALL filter by the battle's own completeness only. The two SHALL combine, and "Clear Filters" SHALL reset both.
+
+#### Scenario: Complete battles with unfinished verses
+- **WHEN** an admin picks "Complete" in the header and "Incomplete" in the Verses dropdown
+- **THEN** only battles marked complete whose verses are marked incomplete are listed, from page 1
+
+#### Scenario: Together with a status
+- **WHEN** an admin picks "Incomplete" in the Verses dropdown and the verse status "Published"
+- **THEN** only published battles whose verses are marked incomplete are listed
+
+#### Scenario: Nothing picked
+- **WHEN** the Verses dropdown is empty
+- **THEN** battles are listed whether or not their verses are marked complete
+
+### Requirement: Filtering battles by video
+The Battles page SHALL offer a "Video" dropdown in its "Advanced filters" panel with the options Has video and No video yet, of which one can be picked, promo battles included in both. Picking SHALL return the list to page 1. It SHALL combine with the search and every other filter, and "Clear Filters" SHALL empty it.
+
+#### Scenario: Empty transcripts with a video
+- **WHEN** an admin picks the verse status "Empty" and "Has video"
+- **THEN** only Empty battles with a YouTube video are listed, from page 1, and the Advanced filters button shows the number 2
+
+#### Scenario: Switching the option
+- **WHEN** an admin with "Has video" picked picks "No video yet"
+- **THEN** only battles without a YouTube video are listed and the button still counts the dropdown once
+
+#### Scenario: Emptying it
+- **WHEN** an admin empties the Video dropdown
+- **THEN** battles with and without a video are listed
+
+### Requirement: Most Viewed switch on the Battles page
+The Battles page SHALL offer a "Most Viewed" switch in its "Advanced filters" panel that orders the list by YouTube views, highest first, across all pages, and returns to page 1. Turning it off SHALL return the list to its default order. It SHALL be on exactly while the list has that order, however it was chosen. It SHALL combine with the search and the other filters, and "Clear Filters" SHALL turn it off.
+
+#### Scenario: Turning it on
+- **WHEN** an admin turns on "Most Viewed"
+- **THEN** the most viewed battle is first, from page 1, the Youtube Views header is marked as sorted and "Clear Filters" is shown
+
+#### Scenario: Turning it off
+- **WHEN** an admin turns "Most Viewed" off
+- **THEN** the most recently updated battles are first again
+
+#### Scenario: Together with a status
+- **WHEN** an admin picks the verse status "Empty" and turns on "Most Viewed"
+- **THEN** only Empty battles are listed, most viewed first, and the button shows the number 2
+
+#### Scenario: Picking another sort
+- **WHEN** an admin with "Most Viewed" on sorts by another column
+- **THEN** the switch is off
+
+### Requirement: Former Verses address
+The admin console SHALL have one list of battles, on the Battles page, and its menu SHALL NOT list a separate Verses page. Opening the former address `/admin/verses` SHALL lead to the Battles page. Leaving the verse editor SHALL return to the Battles page.
+
+#### Scenario: Old bookmark
+- **WHEN** a signed-in admin opens `/admin/verses`
+- **THEN** the Battles page opens, and the browser's Back button does not return to the old address
+
+#### Scenario: Leaving the editor
+- **WHEN** an admin clicks "Back to battles" or Close in the verse editor
+- **THEN** the Battles page opens
+
+### Requirement: Battle row buttons
+Each row of the Battles page SHALL show its actions as buttons, without a menu, in a group named after its battle for assistive technology: Verses, Update, Judging, Publish or Unpublish, Feature and Delete. On a promo battle, Judging SHALL stay in place but be disabled and say why. Empty battles SHALL have no Publish or Unpublish. "Verses" SHALL be the only way to edit verses from the list. The row SHALL NOT offer marking the verses complete.
+
+#### Scenario: One way to edit verses
+- **WHEN** an admin clicks "Verses" on a battle
+- **THEN** the verse editor page for that battle opens
+
+#### Scenario: Battle in progress
+- **WHEN** an admin looks at the row of a battle that is In Progress and not promo
+- **THEN** it shows Verses, Update, Judging, Publish, Feature and Delete, and no "More"
+
+#### Scenario: Empty promo battle
+- **WHEN** an admin looks at the row of an Empty promo battle
+- **THEN** it shows Judging disabled, and no Publish
+
+#### Scenario: Buttons line up
+- **WHEN** an admin compares the rows of a promo battle and a battle that is not promo, both In Progress
+- **THEN** both show the same buttons in the same order, and only the promo battle's Judging is disabled
+
+#### Scenario: Publishing from the row
+- **WHEN** an admin clicks Publish
+- **THEN** nothing is published until the admin confirms
+
+#### Scenario: Narrow Actions column
+- **WHEN** an admin has made the Actions column narrower than its buttons
+- **THEN** the buttons continue on the next line and none is cut off
+
+### Requirement: Battle row button colours
+Each action of a battle's row SHALL have its own colour: Verses blue, Update yellow, Judging cyan, Publish green, Unpublish gray, Feature purple and Delete red.
+
+#### Scenario: Telling actions apart
+- **WHEN** an admin looks at the row of a battle in progress
+- **THEN** Publish is green, Feature is purple, Delete is red, and no two actions share a colour

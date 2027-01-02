@@ -35,6 +35,7 @@ export function GenerateVerseButton({
     <Button
       size="compact-xs"
       color="violet"
+      variant="light"
       disabled={!battle.youtubeId}
       title={battle.youtubeId ? undefined : 'No YouTube video yet'}
       onClick={() => addToQueue(battle)}

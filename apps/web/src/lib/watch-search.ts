@@ -4,7 +4,7 @@ export type TimestampSearch = {
 
 function toTimestamp(value: number): TimestampSearch {
   if (!Number.isFinite(value) || value < 0) return {}
-  return { t: Math.floor(value * 100) / 100 }
+  return { t: Math.floor(Number((value * 100).toFixed(4))) / 100 }
 }
 
 export function validateTimestampSearch(

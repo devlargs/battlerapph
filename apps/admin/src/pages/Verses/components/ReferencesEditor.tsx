@@ -1,6 +1,7 @@
 import { MdAdd, MdDelete } from 'react-icons/md';
 import { ActionIcon, Button, Group, Stack, Text } from '@mantine/core';
 import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
+import { useVerseGroupNameOf } from '@/pages/Verses/hooks/useVerseGroupNameOf';
 import {
   createReferenceId,
   formatReferenceSummary,
@@ -55,6 +56,8 @@ export function ReferencesEditor({
     return true;
   });
 
+  const verseGroupNameOf = useVerseGroupNameOf(verseGroups, scopedReferences);
+
   const addReference = () => {
     const defaultKind = REFERENCE_KINDS_BY_SCOPE[scope][0];
     const next: EditableVerseReference = {
@@ -108,7 +111,7 @@ export function ReferencesEditor({
             gap="xs"
             p="sm"
             style={{
-              border: '1px solid var(--mantine-color-default-border)',
+              border: `1px solid var(${isReferenceComplete(reference) ? '--mantine-color-default-border' : '--mantine-color-error'})`,
               borderRadius: 'var(--mantine-radius-sm)',
             }}
           >
@@ -121,10 +124,7 @@ export function ReferencesEditor({
                       ? `Line ${String(index + 1).padStart(2, '0')}`
                       : `Line ${lineId}`;
                   },
-                  groupLabel: (groupId) => {
-                    const group = verseGroups.find((item) => item.id === groupId);
-                    return group?.label || groupId.slice(0, 8);
-                  },
+                  groupLabel: verseGroupNameOf,
                 })}
               </Text>
               <ActionIcon
@@ -144,6 +144,7 @@ export function ReferencesEditor({
               verseGroups={verseGroups}
               lines={lines}
               currentBattleId={currentBattleId}
+              showsMissing
               onChange={(patch) => updateReference(reference.id, patch)}
             />
           </Stack>

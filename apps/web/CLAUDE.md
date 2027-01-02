@@ -45,6 +45,21 @@ or removing anything on a public page.
 - When a request would hurt search, do it in the way that hurts least and say
   so.
 
+#### Keep the sitemap and llms.txt current
+
+Archive content reaches `/sitemap.xml` and `/llms.txt` by itself. These parts
+are kept by hand, so update them in the same commit as the change:
+
+| When this changes | Update |
+| --- | --- |
+| The words of `/about`, `/contact`, `/privacy` or `/terms` | its date (`*_LAST_UPDATED` in `constants/text-pages.ts`, `lastUpdated` in `constants/legal.ts`) and the stored pair in `lib/seo/text-page-dates.test.tsx` |
+| A public page is added, renamed or removed | `lib/seo/sitemap.ts` and `lib/seo/llms.ts`; a page kept out of them goes in `LEFT_OUT` in `lib/seo/route-coverage.test.ts` with the reason |
+| What needs JavaScript, entries per page, how records are counted, how transcripts are made, how to cite, an address pattern | the advice in `lib/seo/llms.ts` (no test can catch this one) |
+| A kind of content is added | `SITEMAP_KINDS`, the `web_sitemap_*` functions (a migration and its check) and both files above |
+
+Never change a date when the words did not change: search engines stop
+trusting last-modified dates that are wrong.
+
 ### Every prompt gets a CHANGELOG entry
 
 Every prompt that changes the code adds a line to `CHANGELOG.md` under the
@@ -222,9 +237,9 @@ the old field names), so the service layer only types and forwards it:
   undated tournament. Event and tournament neighbours share
   `components/ui/NeighbourLinks.tsx`.
 - Text pages (`/about`, `/contact`, `/privacy`, `/terms`) share `TextPage.tsx`.
-  When their text changes, change its date too (`lastUpdated` in
-  `constants/legal.ts`, `*_LAST_UPDATED` in `constants/text-pages.ts`): the
-  legal pages show it and the sitemap sends it. `ContactForm` stays disabled
+  Their date changes with their text (see "Keep the sitemap and llms.txt
+  current"): the legal pages show it and the sitemap sends it. `ContactForm`
+  stays disabled
   until hydration, or an early send would put the message in the address.
 - List pages are server-rendered up to `SSR_MAX_LIST_PAGE` (500) and indexed
   up to the last page that has results (`lib/seo/list-search.ts`); a deep
@@ -240,8 +255,8 @@ the old field names), so the service layer only types and forwards it:
   they have a transcript, with their `video` for `lib/seo/sitemap-video.ts`).
 - Guide for AI assistants: `/llms.txt` (`lib/seo/llms.ts` builds the text,
   `services/supabase/llms.ts` loads the live parts). It tells assistants which
-  parts of a page need JavaScript, how records are counted and how to cite, so
-  update it when one of those changes, and add new list pages to its links. A
+  parts of a page need JavaScript, how records are counted and how to cite
+  (when to update it: "Keep the sitemap and llms.txt current"). A
   part that fails to load is left out and the answer is `no-store`.
 
 Functions returning JSON are not capped by PostgREST's max rows; prefer that
@@ -425,6 +440,13 @@ server HTML, and a `#line-…` target opens the fold through `:has(:target)`.
 Speaker colours follow the result, not the listing order: `resolveVoiceOutcomes`
 (`@battlerapph/data`) gives each voice won (`mc-1`, blue), lost (`mc-2`, red) or
 none (neutral: undecided, or Hide results on). `mcIndex` is only the filter key.
+
+Verse group chips (`ReferenceChipList`, through `verse-group-link.ts`) stay in the
+tab: a group of the same battle is a jump, one of another battle goes through
+`useOpenBattleMoment`, which stores the current time in the entry being left (for
+Back) and sets `playOnArrival` in the history state, never in the address. Opening
+it in a new tab instead would leave the video blocked: browsers only start sound in
+a page the visitor has clicked in. Other chips open a new tab.
 
 The watch page is `noindex`, so its server HTML stays under 50 KB: the route
 renders only `WatchLoadingFrame` (title, video area, links to the battle page)

@@ -1,12 +1,15 @@
-import { ArrowUpRight, ExternalLink } from 'lucide-react'
+import type { MouseEvent } from 'react'
+import { ArrowUpRight, ExternalLink, Play } from 'lucide-react'
 
 import {
   formatReferenceChipLabel,
   isExternalReferenceHref,
   type ReferenceDisplayContext,
   resolveReferenceHref,
+  resolveVerseGroupTarget,
   type VerseReference,
 } from '@battlerapph/data'
+import { useOpenVerseGroup } from '#/components/watch-sidebar/verse-group-link'
 import { cn } from '#/lib/utils'
 import type { Theme } from '#/hooks/watch/use-theme'
 
@@ -17,6 +20,10 @@ type ReferenceChipListProps = {
   lineText?: string
   className?: string
   variant?: 'line' | 'highlight' | 'verse-group'
+}
+
+function opensElsewhere(event: MouseEvent) {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
 }
 
 function chipTone(variant: ReferenceChipListProps['variant']) {
@@ -46,6 +53,8 @@ export function ReferenceChipList({
   className,
   variant = 'line',
 }: ReferenceChipListProps) {
+  const openVerseGroup = useOpenVerseGroup()
+
   if (references.length === 0) {
     return null
   }
@@ -58,13 +67,22 @@ export function ReferenceChipList({
 
         if (href) {
           const external = isExternalReferenceHref(href)
+          const verseGroup = openVerseGroup && resolveVerseGroupTarget(reference, context)
+          const Icon = external ? ExternalLink : verseGroup ? Play : ArrowUpRight
 
           return (
             <a
               key={reference.id}
               href={href}
-              target="_blank"
-              rel="noreferrer noopener"
+              {...(verseGroup
+                ? {
+                    onClick: (event: MouseEvent) => {
+                      if (opensElsewhere(event)) return
+                      event.preventDefault()
+                      openVerseGroup(verseGroup)
+                    },
+                  }
+                : { target: '_blank', rel: 'noreferrer noopener' })}
               title={label}
               className={cn(
                 'inline-flex min-h-7 max-w-full items-center gap-1 rounded-none border px-2 py-0.5 text-xs font-medium leading-snug',
@@ -72,11 +90,7 @@ export function ReferenceChipList({
               )}
             >
               <span className="truncate">{label}</span>
-              {external ? (
-                <ExternalLink className="size-3 shrink-0 opacity-80" aria-hidden />
-              ) : (
-                <ArrowUpRight className="size-3 shrink-0 opacity-80" aria-hidden />
-              )}
+              <Icon className="size-3 shrink-0 opacity-80" aria-hidden />
             </a>
           )
         }

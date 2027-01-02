@@ -11,7 +11,7 @@ export const CONTACT_EMAIL = "dev@battlerapph.com";
 
 export const TERMS: LegalDocument = {
   title: "Terms & conditions",
-  lastUpdated: "2026-12-07",
+  lastUpdated: "2026-12-29",
   intro:
     "This archive exists for educational, academic, and non-commercial linguistic analysis.",
   sections: [

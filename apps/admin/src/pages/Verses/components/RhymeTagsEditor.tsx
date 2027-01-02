@@ -1,4 +1,5 @@
-import { MdDelete } from 'react-icons/md';
+import { useState } from 'react';
+import { MdDelete, MdEdit } from 'react-icons/md';
 import { ActionIcon, Group, Stack, Text } from '@mantine/core';
 import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import { addMulti } from '@/pages/Verses/lib/multis';
@@ -12,8 +13,11 @@ type RhymeTagsEditorProps = {
   onChange: (tags: EditableLineRhymeTag[]) => void;
 };
 
-/** The multis of one line: add one by its syllables and sounds, or delete one. */
+/** The multis of one line: add one by its syllables and sounds, edit one or delete one. */
 export function RhymeTagsEditor({ line, lines, tags, onChange }: RhymeTagsEditorProps) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editing = tags.find((tag) => tag.id === editingId && tag.lineId === line.id);
+  const otherTags = editing ? tags.filter((tag) => tag !== editing) : tags;
   const lineTags = tags
     .filter((tag) => tag.lineId === line.id)
     .sort((a, b) => (a.syllables[0]?.start ?? 0) - (b.syllables[0]?.start ?? 0));
@@ -21,10 +25,17 @@ export function RhymeTagsEditor({ line, lines, tags, onChange }: RhymeTagsEditor
   return (
     <Stack gap="md">
       <MultiForm
+        key={editing?.id ?? 'new'}
         line={line}
         lines={lines}
-        tags={tags}
-        onSave={(tag) => onChange(addMulti(tags, tag))}
+        tags={otherTags}
+        initial={editing}
+        submitLabel={editing ? 'Save changes' : undefined}
+        onCancel={editing ? () => setEditingId(null) : undefined}
+        onSave={(tag) => {
+          onChange(addMulti(otherTags, tag));
+          setEditingId(null);
+        }}
       />
 
       {lineTags.length > 0 ? (
@@ -63,6 +74,15 @@ export function RhymeTagsEditor({ line, lines, tags, onChange }: RhymeTagsEditor
                   </Text>
                 ))}
               </Group>
+              <ActionIcon
+                variant="subtle"
+                size="sm"
+                aria-label={`Edit ${tag.syllables.map((syllable) => syllable.word).join('-')}`}
+                aria-pressed={tag.id === editingId}
+                onClick={() => setEditingId(tag.id)}
+              >
+                <MdEdit size={14} />
+              </ActionIcon>
               <ActionIcon
                 variant="subtle"
                 color="red"

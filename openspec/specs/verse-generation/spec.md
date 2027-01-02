@@ -7,10 +7,10 @@ Lets a superadmin draft a new battle's verse lines from its YouTube audio with a
 ## Requirements
 
 ### Requirement: Who sees Generate Verse
-The Verses list SHALL show a "Generate Verse" action on a battle only when the signed-in user's role is superadmin, the battle's status is Empty and the admin console is running locally in development. Admins, battles with lines, and the deployed production and staging consoles SHALL NOT show it. On a battle with no YouTube video the action SHALL be disabled, also when it reads "Add to queue", and its hover text SHALL say the battle has no video yet.
+The Battles list SHALL show a "Generate Verse" action on a battle only when the signed-in user's role is superadmin, the battle's status is Empty and the admin console is running locally in development. Admins, battles with lines, and the deployed production and staging consoles SHALL NOT show it. On a battle with no YouTube video the action SHALL be disabled, also when it reads "Add to queue", and its hover text SHALL say the battle has no video yet.
 
 #### Scenario: Superadmin on a new battle locally
-- **WHEN** a superadmin opens the Verses list in the locally running console and a battle's status is Empty
+- **WHEN** a superadmin opens the Battles list in the locally running console and a battle's status is Empty
 - **THEN** that battle's row shows "Generate Verse"
 
 #### Scenario: Admin role
@@ -22,7 +22,7 @@ The Verses list SHALL show a "Generate Verse" action on a battle only when the s
 - **THEN** its row does not show "Generate Verse"
 
 #### Scenario: Deployed console
-- **WHEN** a superadmin opens the Verses list on the production or staging console
+- **WHEN** a superadmin opens the Battles list on the production or staging console
 - **THEN** no row shows "Generate Verse"
 
 #### Scenario: Battle without a video
@@ -78,7 +78,7 @@ The generated lines SHALL be saved by the same all-or-nothing verse save and val
 
 #### Scenario: Success
 - **WHEN** generation finishes for an Empty battle
-- **THEN** its lines are saved, its status reads In Progress, and the Verses list shows it without a reload
+- **THEN** its lines are saved, its status reads In Progress, and the Battles list shows it without a reload
 
 #### Scenario: Lines added meanwhile
 - **WHEN** another admin saves lines for the battle while it is being transcribed
@@ -256,7 +256,7 @@ The verse editor SHALL show a "Generate verse range" button to superadmins when 
 - **THEN** the button is not shown
 
 ### Requirement: Range lines replace the lines in the range
-The lines of a range SHALL follow the same line format, cleaning and splitting rules as a generated battle, with times counted from the start of the video. They SHALL replace every line in the editor, hidden or not, whose time is at or after the start and before the end, as one edit that Undo takes back. Lines outside the range and their unsaved edits SHALL be kept, and nothing SHALL be stored until the superadmin saves.
+The lines of a range SHALL follow the same line format, cleaning and splitting rules as a generated battle, with times counted from the start of the video. They SHALL replace every line in the editor, hidden or not, whose time is at or after the start and before the end, as one edit that Undo takes back. Lines outside the range and their unsaved edits SHALL be kept, and nothing SHALL be stored until the lines are saved, by the Save button or by the automatic save after a line edit.
 
 #### Scenario: Redo a part
 - **WHEN** a superadmin generates 10:00 to 12:00 on a transcript with 40 lines in that range

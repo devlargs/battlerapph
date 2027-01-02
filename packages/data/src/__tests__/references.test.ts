@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatReferenceTarget,
   leagueEventsHref,
   mapApiReferences,
   resolveReferenceHref,
+  resolveVerseGroupTarget,
   type ReferenceDisplayContext,
 } from '../index'
 import type { VerseReference } from '../index'
@@ -60,5 +62,35 @@ describe('resolveReferenceHref for records outside the battle', () => {
       { id: 'r1', scope: 'highlight', kind: 'highlight-event', targetEventId: 'evt_1', targetEventSlug: 'ahon-1' },
     ])
     expect(resolveReferenceHref(reference!, context)).toBe('/events/ahon-1')
+  })
+})
+
+describe('references to verse groups', () => {
+  const [other] = mapApiReferences([
+    {
+      id: 'r1',
+      scope: 'highlight',
+      kind: 'highlight-verse-group',
+      targetVerseGroupId: 'vgr_1',
+      linkBattleId: 'btl_2',
+      targetBattleSlug: 'mhot-vs-onaks',
+      linkBattleName: 'Mhot vs Onaks',
+      targetLineText: '12 month bars',
+      targetTimestamp: 1101.25,
+    },
+  ])
+  const inBattle = { ...context, currentBattleId: 'btl_1', battleSlug: 'gl-vs-vitrum' }
+
+  it('name the battle and keep the exact start for a group of another battle', () => {
+    expect(formatReferenceTarget(other!, inBattle)).toBe('12 month bars · Mhot vs Onaks')
+    expect(resolveReferenceHref(other!, inBattle)).toBe('/battles/mhot-vs-onaks/watch?t=1101.25')
+  })
+
+  it('have no link when the group of this battle has no shown line', () => {
+    const hidden: VerseReference = {
+      id: 'r2', scope: 'line', kind: 'line-verse-group', targetVerseGroupId: 'gone', linkBattleId: 'btl_1',
+    }
+    expect(resolveVerseGroupTarget(hidden, inBattle)).toBeNull()
+    expect(resolveReferenceHref(hidden, inBattle)).toBeNull()
   })
 })

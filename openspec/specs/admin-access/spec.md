@@ -34,7 +34,7 @@ The user menu SHALL offer Logout, which asks "Are you sure you want to logout?" 
 - **THEN** they are signed out and back on the sign-in page
 
 ### Requirement: Navigation
-The sidebar SHALL link to Emcees, Leagues, Locations, Events, Battles, Verses, Users, Reppin, Techniques, Feedback, Contact, Founders and Site Settings, plus Dev Stats for superadmins only. It SHALL collapse to icons with tooltips and include a light/dark switch.
+The sidebar SHALL link to Emcees, Leagues, Locations, Events, Battles, Users, Reppin, Techniques, Feedback, Contact, Founders and Site Settings, plus Dev Stats for superadmins only. It SHALL collapse to icons with tooltips and include a light/dark switch.
 
 #### Scenario: Admin's sidebar
 - **WHEN** an admin (not superadmin) views the sidebar

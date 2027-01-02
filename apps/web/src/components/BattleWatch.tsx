@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 
 import { WatchLyricsSidebar } from '#/components/watch-sidebar/LyricsSidebar'
 import { WatchLoadingFrame } from '#/components/watch-sidebar/WatchLoadingFrame'
+import { useOpenBattleMoment, usePlayOnArrival } from '#/hooks/watch/use-battle-moment'
 import { useYoutubePlayer } from '#/hooks/use-youtube-player'
 import { useHideResults } from '#/hooks/use-hide-results'
 import type { WatchFrame } from '#/lib/watch-frame'
@@ -74,6 +75,7 @@ export default function BattleWatch({ battleId, frame, initialTimestamp }: Battl
 
   return (
     <BattleWatchPlayer
+      key={apiBattle._id}
       battleId={battleId}
       lyricsData={lyricsData}
       voiceOutcomes={resolveVoiceOutcomes(lyricsData.video.artists, visibleWinners)}
@@ -100,7 +102,9 @@ function BattleWatchPlayer({
   initialTimestamp?: number
 }) {
   const navigate = useNavigate()
-  const player = useYoutubePlayer(videoId, initialTimestamp)
+  const playOnArrival = usePlayOnArrival()
+  const player = useYoutubePlayer(videoId, initialTimestamp, playOnArrival)
+  const openBattleMoment = useOpenBattleMoment(battleId)
 
   const videoSlot = (
     <div className="battlerap-watch-video relative aspect-video max-h-[42dvh] w-full overflow-hidden bg-bg-inset md:aspect-auto md:max-h-none md:h-full md:min-h-0">
@@ -130,6 +134,10 @@ function BattleWatchPlayer({
           void navigate({ to: '/battles/$battleId', params: { battleId } })
         }}
         onSeek={player.seekTo}
+        onOpenBattle={(battleKey, seconds) => {
+          player.pause()
+          openBattleMoment({ battleKey, seconds, leftAtSeconds: player.getCurrentTime() })
+        }}
         getCurrentTime={player.getCurrentTime}
         subscribeToTimeUpdates={player.subscribeToTimeUpdates}
         isVideoPlaying={player.isPlaying}

@@ -1,18 +1,7 @@
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { battleNameFromTitle, youtubeWatchUrl } from '@battlerapph/utils';
-import {
-  Anchor,
-  Box,
-  Button,
-  Group,
-  Image,
-  Loader,
-  Switch,
-  Table,
-  Text,
-  Title,
-} from '@mantine/core';
+import { Box, Button, Group, Image, Loader, Switch, Table, Text, Title } from '@mantine/core';
 import {
   useSetUploadDismissed,
   useYoutubeUploadsQuery,
@@ -20,6 +9,7 @@ import {
 } from '@/api/youtubeUploads';
 import { useTableColumns } from '@/components/Table/tableColumns';
 import { BattleFormDrawer } from '@/pages/Battles/components/BattleFormDrawer';
+import { BattleNameLink } from '@/pages/Battles/components/BattleNameLink';
 import { useBattle } from '@/pages/Battles/store/useBattle';
 import { handleApiError } from '@/utils/handleApiError';
 
@@ -113,14 +103,11 @@ export function YoutubeUploads() {
                   )}
                   {isVisible('title') && (
                     <Table.Td>
-                      <Anchor
-                        size="sm"
-                        href={youtubeWatchUrl(upload.youtubeId)}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {upload.title}
-                      </Anchor>
+                      <BattleNameLink
+                        name={upload.title}
+                        youtubeVideoUrls={[]}
+                        youtubeId={upload.youtubeId}
+                      />
                     </Table.Td>
                   )}
                   {isVisible('channel') && <Table.Td>{upload.channelName}</Table.Td>}

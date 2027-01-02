@@ -133,6 +133,35 @@ export function resolveSyllableSpans(lineText: string, parts: string[]): Syllabl
   );
 }
 
+/**
+ * Puts multis back on their syllables after their line's text changed. One whose syllables are
+ * gone is left out. Returns the same array when every multi still fits.
+ */
+export function fitRhymeTags(
+  tags: EditableLineRhymeTag[],
+  lines: { id: number; text: string }[]
+): EditableLineRhymeTag[] {
+  const textById = new Map(lines.map((line) => [line.id, line.text]));
+  let hasChanged = false;
+  const fitted = tags.flatMap((tag) => {
+    const text = textById.get(tag.lineId);
+    const fits = ({ word, start, end }: SyllableSpan) =>
+      text!.slice(start, end).toLowerCase() === word.trim().toLowerCase();
+    if (text === undefined || tag.syllables.every(fits)) {
+      return [tag];
+    }
+    hasChanged = true;
+    const spans = resolveSyllableSpans(
+      text,
+      tag.syllables.map((syllable) => syllable.word.trim())
+    );
+    return spans
+      ? [{ ...tag, syllables: tag.syllables.map((item, index) => ({ ...item, ...spans[index] })) }]
+      : [];
+  });
+  return hasChanged ? fitted : tags;
+}
+
 /** Every line's syllables, from all its tags, in the order they appear in the text. */
 export function getRhymeSyllablesByLineId(
   tags: EditableLineRhymeTag[]

@@ -1,3 +1,5 @@
+import { generateLineUid } from '@/api/verse-normalization';
+
 export type EditableVerseLine = {
   id: number;
   uid?: string;
@@ -25,6 +27,16 @@ export function renumberVerseLinesWithIdMap(lines: EditableVerseLine[]): {
   });
 
   return { lines: renumbered, idMap };
+}
+
+/**
+ * Gives every line without a permanent id one. The save would otherwise take it
+ * from whichever line had that number before, which is wrong after an insert.
+ */
+export function withLineUids(lines: EditableVerseLine[]): EditableVerseLine[] {
+  return lines.every((line) => line.uid)
+    ? lines
+    : lines.map((line) => (line.uid ? line : { ...line, uid: generateLineUid() }));
 }
 
 export function parsePastedLineBlocks(text: string): string[] {

@@ -4,7 +4,7 @@ import { Notifications, notifications } from '@mantine/notifications';
 import type { CreateBattlesVariables } from '@/api/battles';
 import { useVideoPlayer } from '@/store/useVideoPlayer';
 import { fireEvent, render, screen, waitFor, within } from '@/test-utils';
-import { useAddBattles } from '../store/useAddBattles';
+import { blankBattle, useAddBattles } from '../store/useAddBattles';
 import { AddBattlesModal } from './AddBattlesModal';
 
 const createBattles = vi.fn();
@@ -349,5 +349,19 @@ describe('AddBattlesModal', () => {
     fireEvent.click(row(1).getByRole('switch', { name: /^Main event/ }));
     expect(row(1).queryByRole('switch')).not.toBeInTheDocument();
     expect(row(2).queryByRole('switch')).not.toBeInTheDocument();
+  });
+});
+
+describe('AddBattlesModal opened for an event', () => {
+  it('picks the given event and keeps the list already prepared', () => {
+    useAddBattles.setState(useAddBattles.getInitialState(), true);
+    useAddBattles.getState().addDrafts([blankBattle()]);
+    render(
+      <ModalsProvider>
+        <AddBattlesModal opened eventId="evt_9" onClose={onClose} />
+      </ModalsProvider>
+    );
+    expect(useAddBattles.getState().eventId).toBe('evt_9');
+    expect(useAddBattles.getState().drafts).toHaveLength(1);
   });
 });

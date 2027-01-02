@@ -3,11 +3,32 @@ import { Button, SegmentedControl } from '@mantine/core';
 import { useBattleLiveUpdates } from '@/api/battleLive';
 import { PageHeader } from '@/components/PageHeader';
 import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
+import { JudgingModal } from '@/pages/Verses/components/JudgingModal';
+import type { VerseStatus } from '@/types/database';
 import { AddBattlesModal } from './components/AddBattlesModal';
 import { BattleFormDrawer } from './components/BattleFormDrawer';
 import { BattlesTable } from './components/BattlesTable';
 // import { FeaturedBattlesSection } from './components/FeaturedBattlesSection';
-import { useBattle } from './store/useBattle';
+import { DEFAULT_BATTLE_SORT, useBattle, type BattleVideoFilter } from './store/useBattle';
+
+const STATUS_OPTIONS: { value: VerseStatus; label: string }[] = [
+  { value: 'EMPTY', label: 'Empty' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'PUBLISHED', label: 'Published' },
+];
+
+const VIDEO_OPTIONS: { value: BattleVideoFilter; label: string }[] = [
+  { value: 'HAS_VIDEO', label: 'Has video' },
+  { value: 'NO_VIDEO', label: 'No video yet' },
+];
+
+const COMPLETENESS_OPTIONS = [
+  { value: 'complete', label: 'Complete' },
+  { value: 'incomplete', label: 'Incomplete' },
+];
+
+const completenessOf = (isComplete?: boolean) =>
+  isComplete === undefined ? null : isComplete ? 'complete' : 'incomplete';
 
 export function Battles() {
   useBattleLiveUpdates();
@@ -19,7 +40,9 @@ export function Battles() {
   const sortOrder = useBattle((e) => e.sortOrder);
   const isCompleteFilter = useBattle((e) => e.isCompleteFilter);
   const noWinnerFilter = useBattle((e) => e.noWinnerFilter);
-  const noVideoFilter = useBattle((e) => e.noVideoFilter);
+  const videoFilter = useBattle((e) => e.videoFilter);
+  const statusFilter = useBattle((e) => e.statusFilter);
+  const verseIsCompleteFilter = useBattle((e) => e.verseIsCompleteFilter);
 
   const setOpenDrawer = useBattle((e) => e.setOpenDrawer);
   const setDrawerType = useBattle((e) => e.setDrawerType);
@@ -30,7 +53,9 @@ export function Battles() {
   const setSortOrder = useBattle((e) => e.setSortOrder);
   const setIsCompleteFilter = useBattle((e) => e.setIsCompleteFilter);
   const setNoWinnerFilter = useBattle((e) => e.setNoWinnerFilter);
-  const setNoVideoFilter = useBattle((e) => e.setNoVideoFilter);
+  const setVideoFilter = useBattle((e) => e.setVideoFilter);
+  const setStatusFilter = useBattle((e) => e.setStatusFilter);
+  const setVerseIsCompleteFilter = useBattle((e) => e.setVerseIsCompleteFilter);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -42,31 +67,41 @@ export function Battles() {
     setPage(1);
   };
 
+  const isMostViewed = sortBy === 'youtubeViews' && sortOrder === 'desc';
+
+  const toggleMostViewed = (checked: boolean) => {
+    setPage(1);
+    setSortBy(checked ? 'youtubeViews' : DEFAULT_BATTLE_SORT.sortBy);
+    setSortOrder(checked ? 'desc' : DEFAULT_BATTLE_SORT.sortOrder);
+  };
+
   const clearFilters = () => {
     setLimit(10);
     setPage(1);
-    setSortBy(undefined);
-    setSortOrder(undefined);
+    setSortBy(DEFAULT_BATTLE_SORT.sortBy);
+    setSortOrder(DEFAULT_BATTLE_SORT.sortOrder);
     setIsCompleteFilter(undefined);
     setNoWinnerFilter(false);
-    setNoVideoFilter(false);
+    setVideoFilter(null);
+    setStatusFilter([]);
+    setVerseIsCompleteFilter(undefined);
   };
 
   const hasFilters = Boolean(
-    sortBy ||
+    sortBy !== DEFAULT_BATTLE_SORT.sortBy ||
+    sortOrder !== DEFAULT_BATTLE_SORT.sortOrder ||
     searchValue ||
-    sortOrder ||
     isCompleteFilter !== undefined ||
     noWinnerFilter ||
-    noVideoFilter
+    videoFilter ||
+    statusFilter.length > 0 ||
+    verseIsCompleteFilter !== undefined
   );
-
-  const isCompleteFilterValue =
-    isCompleteFilter === undefined ? 'all' : isCompleteFilter ? 'complete' : 'incomplete';
 
   return (
     <>
       <BattleFormDrawer />
+      <JudgingModal />
       {isSuperadmin && (
         <AddBattlesModal opened={addingMultiple} onClose={() => setAddingMultiple(false)} />
       )}
@@ -85,19 +120,51 @@ export function Battles() {
         leftFilter={
           <SegmentedControl
             size="sm"
-            value={isCompleteFilterValue}
+            value={completenessOf(isCompleteFilter) ?? 'all'}
             onChange={(value) => {
               setPage(1);
               setIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
             }}
-            data={[
-              { label: 'All', value: 'all' },
-              { label: 'Complete', value: 'complete' },
-              { label: 'Incomplete', value: 'incomplete' },
-            ]}
+            data={[{ label: 'All', value: 'all' }, ...COMPLETENESS_OPTIONS]}
           />
         }
         advancedFilters={[
+          {
+            kind: 'multi',
+            key: 'status',
+            label: 'Verse status',
+            placeholder: 'Any status',
+            options: STATUS_OPTIONS,
+            value: statusFilter,
+            onChange: (value) => {
+              setPage(1);
+              setStatusFilter(value as VerseStatus[]);
+            },
+          },
+          {
+            kind: 'single',
+            key: 'verses',
+            label: 'Verses',
+            placeholder: 'Complete or not',
+            options: COMPLETENESS_OPTIONS,
+            value: completenessOf(verseIsCompleteFilter),
+            onChange: (value) => {
+              setPage(1);
+              setVerseIsCompleteFilter(value === null ? undefined : value === 'complete');
+            },
+          },
+          {
+            kind: 'single',
+            key: 'video',
+            label: 'Video',
+            placeholder: 'With or without',
+            options: VIDEO_OPTIONS,
+            value: videoFilter,
+            onChange: (value) => {
+              setPage(1);
+              setVideoFilter(value as BattleVideoFilter | null);
+            },
+          },
           {
             key: 'noWinner',
             label: 'No winner yet',
@@ -109,18 +176,15 @@ export function Battles() {
             },
           },
           {
-            key: 'noVideo',
-            label: 'No video yet',
-            description: 'Battles with no YouTube video. Promo battles are included.',
-            checked: noVideoFilter,
-            onChange: (checked) => {
-              setPage(1);
-              setNoVideoFilter(checked);
-            },
+            key: 'mostViewed',
+            label: 'Most Viewed',
+            description: 'Order by YouTube views, highest first.',
+            checked: isMostViewed,
+            onChange: toggleMostViewed,
           },
         ]}
         onSearch={setSearchValue}
-        searchPlaceholder="Search by name"
+        searchPlaceholder="Search by name or Youtube ID"
         onRowsPerPageChange={onRowsPerPageChange}
         rowsPerPage={limit}
         clearFilters={clearFilters}

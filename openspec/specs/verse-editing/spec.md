@@ -5,37 +5,6 @@ Defines how admins transcribe battle lyrics as timed lines, group them into expl
 
 ## Requirements
 
-### Requirement: Verses list
-The Verses page SHALL list battles with search by name or YouTube id, a verse-completeness filter, sorting by battle, YouTube views, status or update time, each battle's YouTube views, and a status of Empty, In Progress or Published. Until an admin picks another sort, the list SHALL show the most recently updated battles first, across all pages and also while searching or filtering, with the Updated At header marked as sorted; "Clear Filters" SHALL return to this order, and the order alone SHALL NOT count as an active filter. Each battle SHALL have exactly one action for editing its verses, "Edit verses", which opens the editor page; there SHALL be no second editor for the same verses.
-
-#### Scenario: Status shown
-- **WHEN** a battle has lines but is not published
-- **THEN** its status reads In Progress
-
-#### Scenario: One way to edit verses
-- **WHEN** an admin clicks "Edit verses" on a battle in the Verses list
-- **THEN** the editor page for that battle opens
-
-#### Scenario: Most viewed first
-- **WHEN** an admin sorts the Verses page by YouTube views, highest first
-- **THEN** the most viewed battle is first and "Clear Filters" is shown
-
-#### Scenario: Recently updated first
-- **WHEN** an admin opens the Verses page
-- **THEN** each battle shows its YouTube views, the battle updated last is first, and "Clear Filters" is not shown
-
-#### Scenario: Searching keeps the order
-- **WHEN** an admin searches the Verses page without picking a sort
-- **THEN** the matching battles are listed most recently updated first
-
-#### Scenario: Returning to the default order
-- **WHEN** an admin sorts the Verses page by battle and clicks "Clear Filters"
-- **THEN** the most recently updated battles are first again
-
-#### Scenario: Refreshed view counts
-- **WHEN** only a battle's stored YouTube views are refreshed
-- **THEN** the battle keeps its place in the default order
-
 ### Requirement: Publishing
 Admins SHALL be able to publish a battle that has lines (status Published) and unpublish it (status In Progress), each after confirmation. Saving lines SHALL keep a Published battle Published and set any other battle to In Progress; saving no lines SHALL set the status to Empty. Accepting a verse from feedback SHALL follow the same rule.
 
@@ -60,11 +29,19 @@ Admins SHALL be able to publish a battle that has lines (status Published) and u
 - **THEN** its status stays Published
 
 ### Requirement: Marking verses complete
-Admins SHALL be able to mark a battle's verses complete or incomplete after confirmation.
+Admins SHALL be able to mark a battle's verses complete or incomplete in the verse editor, after confirmation. The button SHALL say which of the two it does. Marking SHALL NOT save, drop or block unsaved edits of the verses.
 
 #### Scenario: Mark complete
-- **WHEN** an admin marks a battle's verses complete and confirms
-- **THEN** the battle is listed as complete
+- **WHEN** an admin clicks "Mark verses complete" in the verse editor and confirms
+- **THEN** the battle is listed as complete, and the button says "Mark verses incomplete"
+
+#### Scenario: Cancelling
+- **WHEN** an admin clicks "Mark verses complete" and cancels
+- **THEN** nothing changes
+
+#### Scenario: Unsaved edits
+- **WHEN** an admin with unsaved edits marks the verses complete
+- **THEN** the edits are still in the editor and can be saved
 
 ### Requirement: Line rules
 Every line SHALL have a unique id, a speaker and text (both trimmed); otherwise saving fails with a message such as "Verse line IDs must be unique" or "Every line needs a speaker and text before saving." Each line keeps a stable identifier across edits.
@@ -84,7 +61,7 @@ Each verse group SHALL have a unique id, a speaker and a start and end line wher
 Each rhyme tag SHALL have a unique id, an existing line and at least one syllable, each with a word, a colour (red, blue, green, purple, cyan, orange or pink) and a position inside the line whose text matches the word ignoring case. A syllable MAY have a sound, which SHALL be A, E, I, O or U.
 
 #### Scenario: Syllable out of place
-- **WHEN** a syllable's position does not cover its word in the line
+- **WHEN** a save is sent with a syllable whose position does not cover its word in the line
 - **THEN** saving fails with an error
 
 #### Scenario: Tag without sounds
@@ -92,11 +69,15 @@ Each rhyme tag SHALL have a unique id, an existing line and at least one syllabl
 - **THEN** the tags are saved as they were
 
 ### Requirement: Reference rules
-Each reference SHALL use an allowed kind for its scope (line, verse group or highlight) and point at targets that exist: a line, a verse group, an emcee, league, battle or event, a line in another battle, or an external label and URL.
+Each reference SHALL use an allowed kind for its scope (line, verse group or highlight) and point at targets that exist: a line, a verse group, an emcee, league, battle or event, a line in another battle, or an external label and URL. While a reference is not filled in, saving SHALL fail with a message that names its line or verse group, the reference and what is missing, and says how many other references are unfinished.
 
 #### Scenario: Line reference without a target line
-- **WHEN** a line reference names a target battle but no target line
-- **THEN** saving fails with "Line references need both a target battle and target line before saving."
+- **WHEN** a line reference on line 12 names a target battle but no target line, and the admin saves
+- **THEN** nothing is saved and the message names line 12 and says that the target line is missing
+
+#### Scenario: Highlight without an emcee
+- **WHEN** an emcee highlight on line 3 has no emcee and the admin saves
+- **THEN** the message names line 3 and says that the emcee is missing, and does not mention a target battle
 
 ### Requirement: Saving is all-or-nothing
 Saving lines with their groups, rhyme tags and references SHALL replace them together in one step; a part left out SHALL stay unchanged and an empty list SHALL clear it. A save SHALL carry the verses version it was based on, and SHALL be rejected without changing anything when the battle's verses were saved since then, with the message "These verses were changed somewhere else since you opened them. Reload to get the latest version."
@@ -344,33 +325,6 @@ A hidden line SHALL stay stored, SHALL be listed in the Hidden lyrics tab and SH
 - **WHEN** an admin selects a collapsed row in Lyrics and clicks Hide
 - **THEN** all of its lines move to Hidden lyrics and the row leaves Lyrics
 
-### Requirement: Filtering the Verses list by status
-The Verses page SHALL offer one "Status" dropdown in its "Advanced filters" panel with the options Empty, In Progress and Published, of which an admin can pick several. With one or more picked, the list SHALL show only battles whose status is any of those picked; with none picked, it SHALL show every status. The panel SHALL stay open while picking. The dropdown SHALL apply together with the search, the All/Complete/Incomplete filter and "Most Viewed", and "Clear Filters" SHALL empty it.
-
-#### Scenario: One status
-- **WHEN** an admin picks "Empty" in the Status dropdown
-- **THEN** only battles with status Empty are listed, from page 1, and the Advanced filters button shows the number 1
-
-#### Scenario: Several statuses
-- **WHEN** an admin picks "Empty" and "In Progress"
-- **THEN** battles with either status are listed, no Published battle is, and the button shows the number 1
-
-#### Scenario: Removing a status
-- **WHEN** an admin with "Empty" and "In Progress" picked removes "In Progress"
-- **THEN** only battles with status Empty are listed
-
-#### Scenario: Together with completeness
-- **WHEN** an admin picks "Incomplete" and the status "Published"
-- **THEN** only published battles whose verses are marked incomplete are listed
-
-#### Scenario: Status changes while filtered
-- **WHEN** an admin viewing only In Progress battles publishes one
-- **THEN** the list is fetched again and the battle leaves it
-
-#### Scenario: Clearing
-- **WHEN** an admin clicks "Clear Filters" with statuses picked
-- **THEN** the dropdown is empty and battles of every status are listed
-
 ### Requirement: Lyrics and Hidden lyrics tabs
 The verse editor SHALL split its lines over two tabs: Lyrics with the shown lines and Hidden lyrics with the hidden ones, each with its number of lines. The editor SHALL open on Lyrics. Line numbers SHALL be the line's position in the whole battle in both tabs.
 
@@ -416,25 +370,6 @@ In Lyrics, selected lines with only hidden lines between them SHALL count as con
 - **WHEN** an admin on Lyrics chooses a verse group whose lines are all hidden
 - **THEN** Hidden lyrics opens with the group's lines selected
 
-### Requirement: Most Viewed switch on the Verses page
-The Verses page SHALL offer a "Most Viewed" switch in its "Advanced filters" panel that orders the list by YouTube views, highest first, across all pages, and returns to page 1. Turning it off SHALL return the list to its default order. It SHALL be on exactly while the list is sorted by YouTube views, highest first, however that order was chosen. It SHALL combine with the search and the other filters, and "Clear Filters" SHALL turn it off.
-
-#### Scenario: Turning it on
-- **WHEN** an admin turns on "Most Viewed"
-- **THEN** the most viewed battle is first, from page 1, and the Youtube Views header is marked as sorted
-
-#### Scenario: Turning it off
-- **WHEN** an admin turns "Most Viewed" off
-- **THEN** the most recently updated battles are first again
-
-#### Scenario: Together with a status
-- **WHEN** an admin picks the status "Empty" and turns on "Most Viewed"
-- **THEN** only Empty battles are listed, most viewed first, and the button shows the number 2
-
-#### Scenario: Picking another sort
-- **WHEN** an admin with "Most Viewed" on sorts by another column
-- **THEN** the switch is off
-
 ### Requirement: Selected-lines bar never covers a line
 The selected-lines bar SHALL sit in its own strip at the bottom of the editor, below the list of lines, and SHALL NOT overlap any line. The strip SHALL be present in both tabs whether or not lines are selected, and SHALL show a short hint instead of the actions while nothing is selected. Selecting or deselecting lines SHALL NOT change the height or the scroll position of the list at any window width.
 
@@ -451,7 +386,7 @@ The selected-lines bar SHALL sit in its own strip at the bottom of the editor, b
 - **THEN** the strip shows a hint and none of the actions
 
 ### Requirement: Moving lines to judging
-The selected-lines bar SHALL offer "Move to judging" in the Lyrics tab of a battle that is not promo. It SHALL put every selected line in the Judging section as one judge's comment and SHALL leave the lines in the transcript with their text, time, place and tags. The move SHALL be one undo step, SHALL clear the selection, SHALL say which judge the lines went to, and SHALL be stored when the lines are saved.
+The selected-lines bar SHALL offer "Move to judging" in the Lyrics tab of a battle that is not promo while at least one selected line is not in Judging. It SHALL put every selected line in the Judging section as one judge's comment and SHALL leave the lines in the transcript with their text, time, place and tags. The move SHALL be one undo step, SHALL clear the selection, SHALL say which judge the lines went to, and SHALL be stored when the lines are saved.
 
 #### Scenario: First judge
 - **WHEN** an admin selects ten Unassigned lines and clicks Move to judging
@@ -476,23 +411,8 @@ Lines moved to judging SHALL get one speaker: the one they already share when th
 - **WHEN** all selected lines have the speaker "Loonie", who is not in the battle, and the admin clicks Move to judging
 - **THEN** they are in Judging and still have the speaker "Loonie"
 
-### Requirement: Has video switch on the Verses page
-The Verses page SHALL offer a "Has video" switch in its "Advanced filters" panel, off by default, that lists only battles with a YouTube video, promo battles included, and returns to page 1. It SHALL combine with the search, the All/Complete/Incomplete filter, the Status dropdown and "Most Viewed", and "Clear Filters" SHALL turn it off.
-
-#### Scenario: Empty transcripts with a video
-- **WHEN** an admin picks the status "Empty" and turns on "Has video"
-- **THEN** only Empty battles with a YouTube video are listed, from page 1, and the Advanced filters button shows the number 2
-
-#### Scenario: Turning it off
-- **WHEN** an admin turns "Has video" off
-- **THEN** battles without a video are listed again
-
-#### Scenario: Clearing
-- **WHEN** an admin clicks "Clear Filters" with "Has video" on
-- **THEN** the switch is off and battles with and without a video are listed
-
 ### Requirement: Line button plays and pauses
-For battles with a video, each line's play button in the editor SHALL be a play/pause toggle. The button of the line being said SHALL pause the video; the button of the line it is paused on SHALL resume from where it stopped, or play from the line's time when the video was moved or ended since. The button of every other line SHALL play from that line's time.
+For battles with a video, each line's play button in the editor SHALL be a play/pause toggle. The button of the line being said SHALL pause the video. Every other play button, including the one of the line the video is paused on, SHALL play from that line's time.
 
 #### Scenario: Pausing
 - **WHEN** the video is playing the 14:10 line and the admin clicks that line's button
@@ -500,7 +420,7 @@ For battles with a video, each line's play button in the editor SHALL be a play/
 
 #### Scenario: Resuming
 - **WHEN** the video was paused at 14:12 on the 14:10 line and the admin clicks that line's button
-- **THEN** the video goes on from 14:12 and the button shows a pause icon
+- **THEN** the video plays from 14:10 and the button shows a pause icon
 
 #### Scenario: Another line
 - **WHEN** the 14:10 line is playing or paused and the admin clicks the button of the 15:02 line
@@ -665,3 +585,484 @@ When the line does not contain all the typed syllables in order unbroken, a syll
 #### Scenario: Letters not in the line
 - **WHEN** an admin splits "i-yongs-ti-la" on "iyong stilo"
 - **THEN** the form says that the line does not have these syllables and cannot be saved
+
+### Requirement: Selection already in judging
+When every selected line is in Judging, the selected-lines bar SHALL say "Moved to judging" in place of the "Move to judging" button, whichever control put the lines there. It SHALL then offer "Make one judge" only when giving the lines one speaker, by the rules for lines moved to judging, would change a line's speaker.
+
+#### Scenario: Round set to Judging
+- **WHEN** an admin selects lines that all have the speaker "Loonie", who is not in the battle, and sets their round to Judging
+- **THEN** the bar says "Moved to judging" and offers neither Move to judging nor Make one judge
+
+#### Scenario: Only some lines in Judging
+- **WHEN** an admin selects one line in Judging and one in Round 3
+- **THEN** Move to judging is offered
+
+#### Scenario: Splitting a judge
+- **WHEN** an admin selects some of Judge 1's lines and clicks Make one judge
+- **THEN** those lines have the next free placeholder speaker and Judge 1 keeps the rest
+
+### Requirement: Lines in Judging are marked
+In the Lyrics tab of a battle that is not promo, every line in Judging SHALL have a mark named "Moved to judging", and a collapsed row whose lines are all in Judging SHALL say "Moved to judging". The mark SHALL follow the line's round at once, also when the Rounds column is hidden.
+
+#### Scenario: Collapsed judge
+- **WHEN** an admin collapses the 36 lines of a judge, all in Judging
+- **THEN** the row says "Moved to judging"
+
+#### Scenario: Line taken out of Judging
+- **WHEN** an admin changes a marked line's round to Round 3
+- **THEN** the line has no mark
+
+### Requirement: Line edits save automatically
+The editor SHALL save by itself one second after the admin last changed a line's text, time, speaker or round in its row, and at once when the admin leaves the editor before that second is over. An automatic save SHALL store the same as the Save button: everything in the editor, including other unsaved edits. Other edits SHALL NOT start an automatic save. Saves of one editor SHALL run one after another, and edits made during a save SHALL be kept and saved after it.
+
+#### Scenario: Typing stops
+- **WHEN** an admin types in a line and then stops for one second
+- **THEN** the verses are saved once, without clicking Save
+
+#### Scenario: Still typing
+- **WHEN** an admin keeps typing with less than one second between keys
+- **THEN** nothing is saved until they stop
+
+#### Scenario: Typing during a save
+- **WHEN** an admin types in a line while a save is running
+- **THEN** the typed text stays, and it is saved by a second save that is not refused
+
+#### Scenario: Leaving right after typing
+- **WHEN** an admin types in a line, leaves the editor within a second and opens it again
+- **THEN** the typed text was saved and is shown
+
+#### Scenario: Deleting lines only
+- **WHEN** an admin deletes selected lines and changes nothing else
+- **THEN** nothing is saved until the admin clicks Save or edits a line
+
+### Requirement: Save status in the editor
+The editor SHALL show whether it is saving, everything is saved, or there are unsaved changes. When an automatic save cannot be done, it SHALL keep the edits, say why next to the status without a pop-up, and try again after the next line edit. If it fails after the admin left the editor, a message SHALL say so.
+
+#### Scenario: New line without text
+- **WHEN** an admin edits one line while another line has no text yet
+- **THEN** nothing is saved, and the status says that every line needs a speaker and text
+
+#### Scenario: Verses changed elsewhere
+- **WHEN** an automatic save is refused because the verses were saved somewhere else
+- **THEN** the typed text stays in the editor and the status shows the "changed somewhere else" message
+
+### Requirement: Lines keep their identity across saves
+A line added in the editor SHALL keep one permanent identity through every later save, whatever lines are added or removed around it.
+
+#### Scenario: Inserting above a new line
+- **WHEN** an admin adds a line, it is saved, and a line is then inserted above it and saved
+- **THEN** every line has its own identity and the first added line keeps the one it had
+
+### Requirement: Drafts are never saved unapproved
+A draft SHALL be kept only in the open editor. It SHALL NOT be stored, marked on the line or shown on the website until an admin approves it.
+
+#### Scenario: Automatic save with drafts waiting
+- **WHEN** drafts are waiting and the verses are saved automatically
+- **THEN** the battle's rhyme tags hold no draft
+
+#### Scenario: Leaving without a review
+- **WHEN** an admin leaves the editor with drafts waiting
+- **THEN** the lyrics are saved, no draft is, and the drafts are made again when the editor is next opened
+
+### Requirement: Opening the review
+While drafts are waiting, the editor SHALL show a "Review multis" button with their number. The review SHALL list the waiting drafts of the whole battle, from its first line. A save with the Save button SHALL open it when a line changed in this visit has a draft. An automatic save SHALL only update the number.
+
+#### Scenario: Save button
+- **WHEN** an admin clicks Save and three drafts are waiting afterwards, one of them on a changed line
+- **THEN** the lyrics are saved and the review opens with the three drafts
+
+#### Scenario: Automatic save
+- **WHEN** an automatic save finds three drafts while the admin is typing
+- **THEN** the button reads "Review multis (3)" and no window opens
+
+#### Scenario: Save after an unrelated edit
+- **WHEN** an admin changes a line that gets no draft and clicks Save while drafts wait on other lines
+- **THEN** the lyrics are saved and no window opens
+
+### Requirement: Reviewing drafts
+The review SHALL list the drafts in transcript order with the line's number and text, the coloured syllables, their sounds, and the line each rhymes with. Those that say "rhymes with" SHALL start ticked, and the others unticked. The admin SHALL be able to untick a draft and to correct it in the multi form. Colours SHALL be worked out again after a change.
+
+#### Scenario: Correcting a draft
+- **WHEN** an admin changes a draft's sounds from A-E-O-A-O to E-O-E-O and its syllables to match
+- **THEN** the draft shows the new syllables and sounds, with the colours of what it now rhymes with
+
+#### Scenario: Partner unticked
+- **WHEN** an admin unticks one of two drafts that rhyme only with each other
+- **THEN** the other stays ticked and can still be approved
+
+### Requirement: Approving drafts
+When a draft that may rhyme is ticked, the review SHALL offer to approve all ticked drafts, naming their number. Approving SHALL add them as one edit that can be undone and save the verses at once; the rest SHALL stay in the review. The review SHALL also offer to discard all drafts. Discarded drafts SHALL NOT return in this visit until their line changes or the admin uses Find multis; they SHALL NOT keep other parts of the line from being drafted. Closing the review SHALL keep the drafts.
+
+#### Scenario: Approving some
+- **WHEN** an admin unticks one of three drafts and approves
+- **THEN** two multis are saved and the third stays in the review, unticked
+
+#### Scenario: Discarding
+- **WHEN** an admin discards the drafts
+- **THEN** no multi is added and the "Review multis" button is gone
+
+#### Scenario: Closing
+- **WHEN** an admin closes the review without choosing
+- **THEN** the "Review multis" button still shows the drafts
+
+#### Scenario: Save refused
+- **WHEN** the save after approving is refused because the verses were changed somewhere else
+- **THEN** the multis stay in the editor as unsaved changes and the message is shown
+
+### Requirement: Find multis
+The editor SHALL have a Find multis button that drafts multis for the selected lines, or for all shown lines when none is selected, whether or not they changed, and opens the review. With a selection the review SHALL have only the drafts of those lines, and the others SHALL keep waiting. When it finds none, it SHALL say so.
+
+#### Scenario: Battle transcribed earlier
+- **WHEN** an admin opens a battle with lyrics and no multis and clicks Find multis with nothing selected
+- **THEN** the review opens with drafts from the whole battle
+
+#### Scenario: Selected lines
+- **WHEN** an admin selects four lines and clicks Find multis
+- **THEN** the review has only the drafts of those four lines, and approving or discarding them leaves the others waiting
+
+#### Scenario: None found
+- **WHEN** no multi is found
+- **THEN** a message says that no new multis were found
+
+### Requirement: Which lines make a draft
+A draft other than a possible multi SHALL be a part of a line, at its start, middle or end, that matches another part of the same line or a part of another line by the same speaker in the same round, at most two shown lines away. Both parts SHALL end at the end of a word and SHALL NOT overlap. Syllables are compared by sound, from the last one back, where E and I count as the same sound and so do O and U. An unknown sound SHALL end the match. Hidden lines and judging SHALL be left out.
+
+#### Scenario: Every other line
+- **WHEN** lines 1 and 3 of a speaker end in the same four sounds and line 2 does not
+- **THEN** lines 1 and 3 get drafts
+
+#### Scenario: Two syllables
+- **WHEN** two lines share no more than two sounds in a row
+- **THEN** neither gets a draft
+
+#### Scenario: Another speaker
+- **WHEN** two lines in a row by different speakers end in the same sounds
+- **THEN** neither gets a draft
+
+#### Scenario: Same words repeated
+- **WHEN** two parts are exactly the same words and the match does not go beyond them
+- **THEN** neither gets a draft
+
+#### Scenario: Several multis in one line
+- **WHEN** a line reads "ifliflex mabuti, until best pa huli, maging threat sa Loonie."
+- **THEN** it gets three drafts, ending in "mabuti", "huli" and "Loonie"
+
+#### Scenario: Middle of a line with the end of the next
+- **WHEN** a line has "daw tong Keelan," before a comma and the next line ends in "pa kuntian"
+- **THEN** both get drafts
+
+### Requirement: Drafts never replace multis
+A draft SHALL NOT overlap a multi that is already on the line. A line's existing multi SHALL still count as something to rhyme with, and a draft that matches it SHALL take its colours.
+
+#### Scenario: Next to a tagged line
+- **WHEN** line 1 has the multi "daw-tong-kee-lan" and the new line 2 ends in "pa kuntian"
+- **THEN** only line 2 gets a draft, in the colours of line 1's last syllables
+
+### Requirement: Editing a saved multi
+A line's rhyme window SHALL let the admin edit each of its multis in the multi form, filled in with its syllables, sounds and colours. Saving the form SHALL replace that multi.
+
+#### Scenario: Correcting a sound
+- **WHEN** an admin edits a multi and changes one sound
+- **THEN** the line has the corrected multi once, and the change can be undone
+
+#### Scenario: Multi without sounds
+- **WHEN** an admin edits a multi saved before sounds were kept
+- **THEN** the form offers sounds for its syllables and keeps its colours until the admin changes something
+
+### Requirement: Remembering a correction
+When the syllables or sounds in the multi form differ from the ones offered, the form SHALL offer to remember the corrected words as multi sound entries and name them with their sounds. It SHALL be off at first. Remembering SHALL add one entry per corrected word, or one for the words a syllable runs across, and SHALL replace an existing entry of the same phrase.
+
+#### Scenario: Two corrected words
+- **WHEN** no entry exists, an admin corrects "Blades of Chaos" to blades-of-cha-os, E-O-E-O, turns remembering on and saves
+- **THEN** "blades" (E) and "chaos" (cha-os, E-O) become entries, and the next "chaos" is offered as E-O
+
+#### Scenario: Sound bent for one rhyme
+- **WHEN** an admin changes a sound and saves without turning remembering on
+- **THEN** no entry is added
+
+#### Scenario: Entry cannot be stored
+- **WHEN** storing the entry fails
+- **THEN** the multi is still added and a message says the correction was not remembered
+
+### Requirement: Multis follow text edits
+When a line's text changed, a save from the editor SHALL first place its multis on their syllables again, keeping their sounds and colours. A multi whose syllables are no longer in the line SHALL be removed. A changed line SHALL NOT make the save fail because of its multis.
+
+#### Scenario: Word added in front
+- **WHEN** a line ends in the multi "pa-kun-ti-an" and an admin types a word at the start of the line
+- **THEN** the verses are saved and the same syllables are still marked
+
+#### Scenario: Multi's words replaced
+- **WHEN** an admin replaces "pakuntian" with other words
+- **THEN** the verses are saved without that multi
+
+### Requirement: How long a match must be
+This does not cover possible multis. Where both parts end a phrase, which is the end of the line, punctuation, or the end of a saved multi, at least three syllables SHALL match. Anywhere else at least five SHALL match, with all three distinct sounds among them. Where matches overlap, those at phrase ends SHALL come first, then the longest.
+
+#### Scenario: Start of two lines
+- **WHEN** two lines in a row start with five matching syllables that hold all three sounds, with no punctuation after them
+- **THEN** both starts get drafts
+
+#### Scenario: Short match inside a phrase
+- **WHEN** two lines that do not rhyme at the end share four sounds in a row in the middle of a phrase
+- **THEN** neither gets a draft there
+
+### Requirement: Several drafts on one line
+A line with several drafts SHALL have a row for each in the review. A draft that rhymes within its own line SHALL name the words it rhymes with. Two ticked drafts SHALL NOT overlap: ticking or correcting one SHALL untick those it overlaps.
+
+#### Scenario: Several drafts on one line
+- **WHEN** a line has drafts on "flex mabuti" and "best pa huli"
+- **THEN** each has its own row, and the admin can approve one and leave out the other
+
+#### Scenario: Correction over another draft
+- **WHEN** an admin extends a draft over the syllables of another ticked draft
+- **THEN** the other one is unticked
+
+### Requirement: Possible multis before a rhyming end
+Where two shown lines in a row by one speaker in one round match on their last three syllables or more, the syllables before that SHALL be compared too. At least three in a row that match, hold two distinct sounds and start at most two syllables apart, counted from the start of each line, SHALL be drafted as a possible multi. It MAY start or stop inside a word. It SHALL start unticked and SHALL NOT take syllables from another draft.
+
+#### Scenario: Rhyme at the start of two lines
+- **WHEN** "Palupitan na ng bara" is followed by "Kahit paborito ka ng masa"
+- **THEN** "Pa-lu-pi" and "pa-bo-ri" are possible multis, and neither is saved unless the admin ticks it
+
+#### Scenario: Ends do not rhyme
+- **WHEN** two lines match on three syllables at the start and not at the end
+- **THEN** there is no possible multi
+
+#### Scenario: Same words
+- **WHEN** two lines that rhyme at the end start with exactly the same words
+- **THEN** those words are no possible multi
+
+### Requirement: Possible multis that share syllables
+Possible multis on one line that share a syllable SHALL be joined into one. Each syllable SHALL have the colour of the syllables it rhymes with in the other lines, and the review SHALL name all those lines.
+
+#### Scenario: One line between two that it rhymes with
+- **WHEN** "Kahit paborito ka ng masa" stands between "Palupitan na ng bara" and "tanga di na to kagaya"
+- **THEN** it has the possible multi "Ka-hit-pa-bo-ri", with the colours of "Pa-lu-pi" on its last three syllables and of "nga-di-na" on its first three
+
+#### Scenario: Next to a saved multi
+- **WHEN** a new line has a possible multi that rhymes with part of a saved multi
+- **THEN** it takes the colours of that part
+
+### Requirement: Editing a draft in the review
+Each draft in the review SHALL have an Edit button that opens the multi form under its row, filled in with its syllables, sounds and colours. The form SHALL be scrolled into view when it opens.
+
+#### Scenario: Lowest row
+- **WHEN** an admin clicks Edit on the lowest visible row of a long review
+- **THEN** the list scrolls until the form can be seen, and its first field has the focus
+
+#### Scenario: Saving the edit
+- **WHEN** an admin changes the syllables or sounds and clicks "Use this"
+- **THEN** the draft is changed and ticked, and nothing is saved until the drafts are approved
+
+### Requirement: One reference per emcee in a battle
+The highlight reference form SHALL NOT add a reference to an emcee, or change one to an emcee, that another reference in the same battle's verses already points at. While such an emcee is picked, the form SHALL show an alert that the emcee was already referenced, with the line of the earlier reference, and its save button SHALL be disabled. Repeated references stored before this rule SHALL stay, SHALL NOT stop the verses from saving, and SHALL be deletable.
+
+#### Scenario: Emcee already referenced
+- **WHEN** line 1 references Loonie and an admin highlights text on line 2 and picks Loonie
+- **THEN** the form says that this emcee was already referenced on line 1, and the reference cannot be added
+
+#### Scenario: Another emcee
+- **WHEN** the admin then picks an emcee that the battle does not reference yet
+- **THEN** the alert is gone and the reference can be added
+
+#### Scenario: Editing the only reference
+- **WHEN** an admin opens the battle's only reference to an emcee
+- **THEN** there is no alert and it can be saved
+
+#### Scenario: Earlier reference deleted
+- **WHEN** an admin deletes the battle's only reference to an emcee
+- **THEN** that emcee can be referenced again
+
+#### Scenario: Repeats from before
+- **WHEN** a battle already has two references to one emcee and an admin edits a line
+- **THEN** the verses save, with both references kept
+
+### Requirement: Going to what stops a save
+When a line or a reference stops a save made with the Save button, the editor SHALL scroll to its line, opening the line's tab and expanding a collapsed speaker when needed. For a line or verse group reference it SHALL also open the window where the reference is edited. When an automatic save is stopped, the editor SHALL NOT move; a button next to the save status SHALL go there instead. Once the problem is fixed, the status SHALL no longer show it.
+
+#### Scenario: Saving with an unfinished line reference
+- **WHEN** an admin clicks Save while a line far down the list has a reference without a target line
+- **THEN** the list scrolls to that line and its references window opens with the target line field marked
+
+#### Scenario: Unfinished reference in a hidden line
+- **WHEN** the unfinished reference is on a hidden line and the admin clicks Save in the Lyrics tab
+- **THEN** the Hidden lyrics tab opens at that line
+
+#### Scenario: Automatic save stopped
+- **WHEN** an admin types in a line while another line has an unfinished reference
+- **THEN** the list stays where it is, and the status names the other line with a button that goes to it
+
+#### Scenario: Line without text
+- **WHEN** an admin clicks Save while line 3 has no text
+- **THEN** the message names line 3 and the list scrolls to it
+
+### Requirement: Unfinished references are marked
+A line or verse group with a reference that is not filled in SHALL be marked red, and the reference's chip SHALL say what is missing. Where a saved or listed reference is edited, each empty field SHALL say that it has to be filled in.
+
+#### Scenario: Chip of an unfinished reference
+- **WHEN** an admin adds a line reference and closes the window without picking a battle
+- **THEN** the line is marked red and its chip says that the target battle and target line are missing
+
+#### Scenario: Filled in
+- **WHEN** the admin then picks a target battle and a target line
+- **THEN** the red mark is gone
+
+### Requirement: Highlight references are added complete
+The highlight reference form SHALL NOT add or save a reference that is not filled in. Its save button SHALL be disabled, and the form SHALL say what is missing.
+
+#### Scenario: No emcee picked
+- **WHEN** an admin highlights text and picks no emcee
+- **THEN** the form says that the emcee is missing and the reference cannot be added
+
+### Requirement: Finding a verse group to reference
+The target verse group list of a reference SHALL show the verse groups of every battle as soon as it opens, without typing. Typing SHALL keep the groups whose name, emcee and battle name together contain every typed word, in any order, ignoring capitals and punctuation. A group of another battle SHALL be listed with its battle's name.
+
+#### Scenario: Opening the list
+- **WHEN** an admin chooses "Verse group" for a highlight and opens the list without typing
+- **THEN** "Mhot vs Onaks · 12 month bars" is listed
+
+#### Scenario: Punctuation differs
+- **WHEN** the admin types "12-month-bars"
+- **THEN** "Mhot vs Onaks · 12 month bars" is found
+
+#### Scenario: Searching by battle
+- **WHEN** the admin types "bars mhot"
+- **THEN** "Mhot vs Onaks · 12 month bars" is found
+
+### Requirement: Referenced verse groups are named
+Wherever the editor shows a reference to a verse group, it SHALL show the group's name, with its battle when it is in another battle, and not its id.
+
+#### Scenario: Highlight chip of another battle's group
+- **WHEN** a highlight on "buwan" references the group "12 month bars" of Mhot vs Onaks
+- **THEN** its chip reads "buwan · Mhot vs Onaks · 12 month bars", also after the page is reloaded
+
+### Requirement: Drafts cover the whole battle
+The editor SHALL look for multis in all shown lines when it opens and after each successful save, automatic or manual, whenever the lines were transcribed, and keep them as drafts. Saving the lyrics SHALL NOT wait for a draft to be reviewed.
+
+#### Scenario: Transcribed over several visits
+- **WHEN** an admin transcribed lines 1 to 364 in an earlier visit, adds the rest today and clicks "Review multis"
+- **THEN** the review starts with the drafts of the first lines of the battle
+
+#### Scenario: Two new lines that rhyme
+- **WHEN** an admin adds two lines in a row by one speaker ending in "daw tong Keelan" and "pa kuntian", and they are saved
+- **THEN** both endings are drafts and the lyrics are saved
+
+#### Scenario: Opening a battle
+- **WHEN** an admin opens a battle whose lyrics have multis that are not tagged
+- **THEN** the "Review multis" button shows their number before anything is edited, and no window opens
+
+#### Scenario: Nothing found
+- **WHEN** a save finds no multi
+- **THEN** saving works as it did without drafts
+
+### Requirement: Collapsing every speaker's lines
+The editor SHALL have a "Collapse all" button that collapses every run of two or more lines in a row by one speaker in the open tab. Once all of them are collapsed it SHALL say "Expand all" and expand them. It SHALL be disabled when the open tab has no such run. The line at the top of the list, or the collapsed row that has it, SHALL stay at the top. It SHALL NOT change any line, the selection or the other tab, create an undo step or count as an unsaved edit.
+
+#### Scenario: Outline of a battle
+- **WHEN** an admin clicks "Collapse all" in a battle whose speakers take long turns
+- **THEN** each turn is one row, and the button says "Expand all"
+
+#### Scenario: Expanding all
+- **WHEN** every turn is collapsed and an admin clicks "Expand all"
+- **THEN** every line is shown again, unchanged
+
+#### Scenario: Some already collapsed
+- **WHEN** one of three turns is collapsed
+- **THEN** the button says "Collapse all", and clicking it collapses the other two
+
+#### Scenario: Nothing to collapse
+- **WHEN** no two lines in a row in the open tab have the same speaker
+- **THEN** the button is disabled
+
+### Requirement: Verse editor toolbar
+The toolbar SHALL keep its controls in named groups: editing (undo, redo, Add line, Generate verse range) and search in the first row, and the list's view (Collapse all, and the Timestamps, Speakers and Rounds switches) and multis (Highlight multis, Find multis, Review multis) in the second. The speaker and round managers SHALL open from buttons beside their switches named "Manage speakers" and "Manage rounds". On a narrow screen groups SHALL continue on the next line, with no control cut off.
+
+#### Scenario: Managing rounds
+- **WHEN** an admin clicks "Manage rounds" beside the Rounds switch
+- **THEN** the round manager opens
+
+#### Scenario: Narrow editor
+- **WHEN** the editor is too narrow for a row
+- **THEN** the groups that do not fit continue below, and every control can be reached
+
+### Requirement: Showing what a draft rhymes with
+Pointing at the text that says what a draft rhymes with, or focusing it, SHALL make the draft's syllables and those it rhymes with stand out in the list. A rhyming multi that cannot be seen in the list SHALL be shown with its line next to that text. Pressing the text SHALL scroll the list to the rhyming multi.
+
+#### Scenario: Rhyming line in sight
+- **WHEN** an admin points at "rhymes with line 129" on a draft of line 128
+- **THEN** the draft and the rhyming syllables of line 129 stand out, and stop doing so when the pointer leaves
+
+#### Scenario: Rhyming line out of sight
+- **WHEN** the rhyming multi is scrolled out of the list or was saved before
+- **THEN** its line is shown next to the text with its syllables highlighted
+
+### Requirement: Lines in the review
+The review SHALL list each line once, with all its drafts highlighted in its text, and below it each draft's checkbox, syllables, sounds, rhyme, and Approve and Edit buttons. A line with several drafts SHALL also have a checkbox for all of them.
+
+#### Scenario: Line with four multis
+- **WHEN** line 128 has four drafts
+- **THEN** its text is listed once with the four multis highlighted, and each can be unticked, edited or approved alone
+
+#### Scenario: Whole line
+- **WHEN** an admin unticks the line's own checkbox
+- **THEN** all drafts of that line are left out, and ticking it again takes them all
+
+### Requirement: Approving one multi
+The Approve button of a draft SHALL approve that draft and the drafts it rhymes with, ticked or not, as one edit that can be undone. They SHALL be saved without closing the review and SHALL leave the list; the others SHALL stay with their ticks and corrections. Pointing at the button SHALL highlight what it approves. The review SHALL show whether the verses are saved, and SHALL close when no draft is left.
+
+#### Scenario: Rhyme over two lines
+- **WHEN** an admin presses Approve on a draft of line 127 that may rhyme with line 128
+- **THEN** both multis are saved and gone from the list, and the other drafts of lines 127 and 128 are still there
+
+#### Scenario: Rhyming with an approved multi
+- **WHEN** a draft of line 129 rhymes with the multi just approved on line 128
+- **THEN** it stays in the list, still says that it rhymes with line 128, and can be approved alone
+
+#### Scenario: Save refused
+- **WHEN** the save is refused
+- **THEN** the review shows the reason, and the multis stay in the editor as unsaved changes
+
+#### Scenario: Last one
+- **WHEN** an admin approves the last draft
+- **THEN** the review closes
+
+### Requirement: Certain rhymes
+The review SHALL say "rhymes with" only when a draft ends its line and matches the end of another line so well that at least 95% of such matches are no coincidence, measured against lines that are far apart. It SHALL then name that line. Every other match SHALL say "may rhyme with". Words that are the same in both lines SHALL NOT count towards it.
+
+#### Scenario: Same vowels and consonants
+- **WHEN** one line ends in "daw tong Keelan" and the next in "pa kuntian"
+- **THEN** both say that they rhyme with the other
+
+#### Scenario: Same vowels only
+- **WHEN** two lines end in the same three vowels but in different consonants
+- **THEN** both say "may rhyme with"
+
+#### Scenario: Inside a line
+- **WHEN** a draft does not end its line
+- **THEN** it says "may rhyme with", however long the match is
+
+#### Scenario: Rhyme edited away
+- **WHEN** an admin changes the sounds of a draft so that it no longer matches
+- **THEN** neither draft says that it rhymes with the other
+
+### Requirement: Approving all certain rhymes
+The review SHALL have a button that approves every ticked draft that says "rhymes with", naming their number. They SHALL be one edit that can be undone and SHALL be saved at once. The other drafts SHALL stay in the review.
+
+#### Scenario: Two certain and three uncertain
+- **WHEN** an admin presses Approve all "rhymes with" (2)
+- **THEN** two multis are saved and the three that may rhyme are still listed
+
+#### Scenario: One unticked first
+- **WHEN** an admin unticks one of the two and presses the button
+- **THEN** only the other is saved
+
+### Requirement: Ticking all drafts
+The review SHALL show how many of its drafts are ticked, and SHALL have a Select all and a Deselect all button that tick and untick every draft in the review. Drafts outside the review SHALL NOT change. Where two drafts overlap, Select all SHALL keep the one that was ticked.
+
+#### Scenario: Select all
+- **WHEN** two of five drafts are ticked and an admin presses Select all
+- **THEN** all five are ticked and can be approved together, and nothing is saved yet
+
+#### Scenario: Deselect all
+- **WHEN** an admin presses Deselect all
+- **THEN** no draft is ticked, and all of them stay in the review

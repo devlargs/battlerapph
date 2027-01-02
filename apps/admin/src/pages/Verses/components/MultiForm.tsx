@@ -1,12 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Group, Stack, Text, TextInput, UnstyledButton } from '@mantine/core';
+import { Button, Checkbox, Group, Stack, Text, TextInput, UnstyledButton } from '@mantine/core';
+import { MultiSoundsNotice } from '@/pages/Verses/components/MultiSoundsNotice';
+import { useMultiSounds } from '@/pages/Verses/context/MultiSoundsContext';
+import { hasMultiAt } from '@/pages/Verses/lib/find-multis';
 import {
   colorMulti,
+  getCorrections,
   getOtherMultis,
+  getSoundsProblem,
   guessSound,
-  isSound,
   parseSounds,
-  splitIntoSyllables,
+  readSyllables,
+  soundOf,
+  toHyphenPhrase,
+  type SoundedSyllable,
 } from '@/pages/Verses/lib/multis';
 import {
   createRhymeTagId,
@@ -16,6 +23,7 @@ import {
   RHYME_COLORS,
   type EditableLineRhymeTag,
   type RhymeColorId,
+  type SyllableSpan,
 } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import classes from './MultiForm.module.css';
@@ -27,7 +35,12 @@ type MultiFormProps = {
   tags: EditableLineRhymeTag[];
   /** The part of the line that was highlighted; the syllables start from it. */
   highlight?: { start: number; end: number };
-  onSave: (tag: EditableLineRhymeTag) => void;
+  /** The multi to edit; leave it out of `tags`. */
+  initial?: EditableLineRhymeTag;
+  /** Multis this one may not replace. */
+  keptTags?: EditableLineRhymeTag[];
+  submitLabel?: string;
+  onSave: (tag: EditableLineRhymeTag, options: { hasPickedColors: boolean }) => void;
   onCancel?: () => void;
 };
 
@@ -47,52 +60,95 @@ function findSpans(
   );
 }
 
-function getProblem(parts: string[], isInLine: boolean, sounds: string[]) {
+/** The sounds offered for the typed syllables: as the line is read, else by their spelling. */
+function offerSounds(parts: string[], spans: SyllableSpan[] | null, read: SoundedSyllable[]) {
+  return parts.map((part, index) => {
+    const span = spans?.[index];
+    const known = read.find(({ start, end }) => start === span?.start && end === span?.end);
+    return known?.sound ?? guessSound(part);
+  });
+}
+
+function getProblem(parts: string[], isInLine: boolean, isTaken: boolean, sounds: string[]) {
   if (parts.length === 0) {
     return null;
   }
   if (!isInLine) {
     return { field: 'syllables', message: 'The line does not have these syllables in this order.' };
   }
-  if (sounds.length !== parts.length) {
-    return {
-      field: 'sounds',
-      message: `${parts.length} syllables need ${parts.length} sounds; there are ${sounds.length}.`,
-    };
+  if (isTaken) {
+    return { field: 'syllables', message: 'The line already has a multi on these syllables.' };
   }
-  if (!sounds.every(isSound)) {
-    return { field: 'sounds', message: 'Each sound is A, E, I, O or U.' };
-  }
-  return null;
+  const message = getSoundsProblem(parts.length, sounds);
+  return message ? { field: 'sounds', message } : null;
 }
 
-export function MultiForm({ line, lines, tags, highlight, onSave, onCancel }: MultiFormProps) {
+export function MultiForm({
+  line,
+  lines,
+  tags,
+  highlight,
+  initial,
+  keptTags,
+  submitLabel = 'Save multi',
+  onSave,
+  onCancel,
+}: MultiFormProps) {
+  const { book, remember } = useMultiSounds();
   const syllablesRef = useRef<HTMLInputElement>(null);
-  const hasHighlight = highlight !== undefined;
+  const startsFilled = highlight !== undefined || initial !== undefined;
+  const from = highlight?.start ?? initial?.syllables[0]?.start;
+  const to = highlight?.end ?? initial?.syllables.at(-1)?.end;
+  // Where the syllables are looked for first.
+  const area = useMemo(
+    () => (from === undefined || to === undefined ? undefined : { start: from, end: to }),
+    [from, to]
+  );
+  const read = useMemo(() => {
+    if (!highlight) {
+      return readSyllables(line.text, book);
+    }
+    return readSyllables(line.text.slice(highlight.start, highlight.end), book).map((item) => ({
+      ...item,
+      start: item.start + highlight.start,
+      end: item.end + highlight.start,
+    }));
+  }, [book, highlight, line.text]);
 
   // After highlighting, Enter saves the multi as it was guessed.
   useEffect(() => {
-    if (hasHighlight) {
+    if (startsFilled) {
       syllablesRef.current?.focus({ preventScroll: true });
     }
-  }, [hasHighlight]);
+  }, [startsFilled]);
 
   const [phrase, setPhrase] = useState(() =>
-    highlight ? splitIntoSyllables(line.text.slice(highlight.start, highlight.end)).join('-') : ''
+    initial || highlight ? toHyphenPhrase(initial?.syllables ?? read) : ''
   );
   // Null while the sounds are still the ones guessed from the syllables.
-  const [typedSounds, setTypedSounds] = useState<string | null>(null);
+  const [typedSounds, setTypedSounds] = useState<string | null>(() => {
+    if (!initial) {
+      return null;
+    }
+    const sounds = initial.syllables.map(soundOf).join('-');
+    const offered = offerSounds(
+      initial.syllables.map((syllable) => syllable.word),
+      initial.syllables,
+      read
+    );
+    return sounds === offered.join('-') ? null : sounds;
+  });
+  const [keepsColors, setKeepsColors] = useState(initial !== undefined);
+  const [isRemembering, setRemembering] = useState(false);
   const [pickedColors, setPickedColors] = useState<Record<number, RhymeColorId>>({});
   const [pickingIndex, setPickingIndex] = useState<number | null>(null);
 
   const parts = useMemo(() => parseHyphenPhrase(phrase), [phrase]);
-  const soundsText = typedSounds ?? parts.map(guessSound).join('-');
+  const spans = useMemo(() => findSpans(line.text, parts, area), [area, line.text, parts]);
+  const soundsText = typedSounds ?? offerSounds(parts, spans, read).join('-');
   const sounds = useMemo(() => parseSounds(soundsText), [soundsText]);
-  const spans = useMemo(
-    () => findSpans(line.text, parts, highlight),
-    [highlight, line.text, parts]
-  );
-  const problem = getProblem(parts, spans !== null, sounds);
+  const isTaken = Boolean(spans && keptTags && hasMultiAt(keptTags, line.id, spans));
+  const problem = getProblem(parts, spans !== null, isTaken, sounds);
 
   const multi = useMemo(() => {
     if (!spans || problem) {
@@ -109,13 +165,22 @@ export function MultiForm({ line, lines, tags, highlight, onSave, onCancel }: Mu
       syllables: spans.map((span, index) => ({
         ...span,
         sound: sounds[index]!,
-        color: pickedColors[index] ?? colors[index]!,
+        color:
+          pickedColors[index] ??
+          (keepsColors ? initial?.syllables[index]?.color : undefined) ??
+          colors[index]!,
       })),
     };
-  }, [line.id, lines, pickedColors, problem, sounds, spans, tags]);
+  }, [initial, keepsColors, line.id, lines, pickedColors, problem, sounds, spans, tags]);
+
+  const corrections = useMemo(
+    () => (multi ? getCorrections(line.text, multi.syllables, book) : []),
+    [book, line.text, multi]
+  );
 
   const forgetPickedColors = () => {
     setPickedColors({});
+    setKeepsColors(false);
     setPickingIndex(null);
   };
 
@@ -129,13 +194,25 @@ export function MultiForm({ line, lines, tags, highlight, onSave, onCancel }: Mu
         if (!multi) {
           return;
         }
-        onSave({ id: createRhymeTagId(), lineId: line.id, syllables: multi.syllables });
+        if (isRemembering && corrections.length > 0) {
+          void remember(corrections);
+        }
+        onSave(
+          {
+            id: initial?.id ?? createRhymeTagId(),
+            lineId: line.id,
+            syllables: multi.syllables,
+          },
+          { hasPickedColors: Object.keys(pickedColors).length > 0 }
+        );
+        setRemembering(false);
         setPhrase('');
         setTypedSounds(null);
         forgetPickedColors();
       }}
     >
       <Stack gap="sm">
+        <MultiSoundsNotice />
         <TextInput
           ref={syllablesRef}
           size="xs"
@@ -209,6 +286,18 @@ export function MultiForm({ line, lines, tags, highlight, onSave, onCancel }: Mu
           </Stack>
         ) : null}
 
+        {corrections.length > 0 ? (
+          <Checkbox
+            size="xs"
+            checked={isRemembering}
+            onChange={(event) => setRemembering(event.currentTarget.checked)}
+            label={`Remember ${corrections
+              .map((entry) => `${entry.phrase} (${entry.sounds.join('-')})`)
+              .join(' and ')}`}
+            description="Used for these words from now on, in every battle."
+          />
+        ) : null}
+
         <Group gap="xs" grow>
           {onCancel ? (
             <Button size="xs" variant="default" onClick={onCancel}>
@@ -216,7 +305,7 @@ export function MultiForm({ line, lines, tags, highlight, onSave, onCancel }: Mu
             </Button>
           ) : null}
           <Button size="xs" type="submit" disabled={!multi}>
-            Save multi
+            {submitLabel}
           </Button>
         </Group>
       </Stack>
