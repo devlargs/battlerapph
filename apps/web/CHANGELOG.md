@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.21.0] (2027-01-02)
+
 - feat: when an emcee references a famous set of bars from a battle, like Mhot's "12 month bars", click its label while watching: your video pauses, that battle opens and plays right from those bars. Press Back to return to where you were
 - fix: the terms page now shows the day its text last changed
 
