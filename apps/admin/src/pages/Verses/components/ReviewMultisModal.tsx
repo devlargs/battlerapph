@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MdEdit } from 'react-icons/md';
 import { Button, Checkbox, Group, Modal, Stack, Text } from '@mantine/core';
 import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import { MultiSoundsNotice } from '@/pages/Verses/components/MultiSoundsNotice';
@@ -30,13 +31,20 @@ type ReviewMultisModalProps = {
   onClose: () => void;
 };
 
+/** The form opens below its row, which can be past the end of the list. */
+function showForm(form: HTMLElement | null) {
+  const list = form?.closest('ul');
+  const isTaller = form && list && form.offsetHeight > list.clientHeight;
+  form?.scrollIntoView({ block: isTaller ? 'start' : 'nearest' });
+}
+
 function ReviewList({
   drafts,
   tags,
   lines,
   onChange,
 }: Pick<ReviewMultisModalProps, 'drafts' | 'tags' | 'lines' | 'onChange'>) {
-  const [correctingId, setCorrectingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const colored = useMemo(() => colorDrafts(drafts, tags, lines), [drafts, lines, tags]);
   const indexById = useMemo(() => new Map(lines.map((line, index) => [line.id, index])), [lines]);
 
@@ -65,7 +73,7 @@ function ReviewList({
         .sort((a, b) => a - b)
         .join(' and ')}`;
     };
-    const isCorrecting = correctingId === draft.id;
+    const isEditing = editingId === draft.id;
 
     return (
       <li key={draft.id} className={classes.item} data-left-out={!draft.isTicked || undefined}>
@@ -105,15 +113,16 @@ function ReviewList({
           <Button
             size="compact-xs"
             variant="subtle"
-            aria-expanded={isCorrecting}
-            aria-label={`Correct line ${number}, ${phrase}`}
-            onClick={() => setCorrectingId(isCorrecting ? null : draft.id)}
+            aria-expanded={isEditing}
+            aria-label={`Edit line ${number}, ${phrase}`}
+            leftSection={<MdEdit size={14} />}
+            onClick={() => setEditingId(isEditing ? null : draft.id)}
           >
-            Correct
+            Edit
           </Button>
         </div>
-        {isCorrecting ? (
-          <div className={classes.form}>
+        {isEditing ? (
+          <div ref={showForm} className={classes.form}>
             <MultiForm
               line={line}
               lines={lines}
@@ -126,7 +135,7 @@ function ReviewList({
               initial={tag}
               keptTags={tags}
               submitLabel="Use this"
-              onCancel={() => setCorrectingId(null)}
+              onCancel={() => setEditingId(null)}
               onSave={(corrected, { hasPickedColors }) => {
                 update(draft.id, {
                   isTicked: true,
@@ -142,7 +151,7 @@ function ReviewList({
                     }))
                   ),
                 });
-                setCorrectingId(null);
+                setEditingId(null);
               }}
             />
           </div>
@@ -171,9 +180,10 @@ export function ReviewMultisModal({
     <Modal opened={opened} onClose={onClose} title="Draft multis" size="lg">
       <Stack gap="sm">
         <Text size="sm">
-          Found by sound, so some are only chance. Untick the wrong ones and correct the rest. None
-          of them is on the website until you approve it. Those that start unticked are less
-          certain: they come before an ending that rhymes, where many matches are chance.
+          Found by sound, so some are only chance. Untick the wrong ones and press Edit to fix the
+          syllables, sounds or colours. None of them is on the website until you approve it. Those
+          that start unticked are less certain: they come before an ending that rhymes, where many
+          matches are chance.
         </Text>
         <MultiSoundsNotice />
         <ReviewList drafts={drafts} tags={tags} lines={lines} onChange={onChange} />

@@ -222,7 +222,7 @@ describe('reviewing drafts', () => {
 
   it('shows corrected syllables and sounds, and approves them', async () => {
     await openReview();
-    await press('Correct line 2, pa-kun-ti-an');
+    await press('Edit line 2, pa-kun-ti-an');
     const field = screen.getByRole('textbox', { name: /Sounds like/ });
     fireEvent.change(field, { target: { value: 'E-O-E-O' } });
     await press('Use this');
@@ -243,7 +243,7 @@ describe('reviewing drafts', () => {
       );
     const [first, second] = colors();
     expect(second).toEqual(first);
-    await press('Correct line 2, pa-kun-ti-an');
+    await press('Edit line 2, pa-kun-ti-an');
     fireEvent.change(screen.getByRole('textbox', { name: /Sounds like/ }), {
       target: { value: 'E-O-E-O' },
     });
@@ -273,6 +273,21 @@ describe('reviewing drafts', () => {
     expect(screen.getByRole('checkbox', { name: 'Line 1, daw-tong-Kee-lan' })).not.toBeChecked();
   });
 
+  it('scrolls to the form, which can open below the end of the list', async () => {
+    await openReview();
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+    await press('Edit line 2, pa-kun-ti-an');
+    expect(scroll.mock.contexts).toEqual([
+      screen.getByRole('textbox', { name: 'Syllables' }).closest('form')!.parentElement,
+    ]);
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Syllables' }), {
+      target: { value: 'kun-ti-an' },
+    });
+    expect(scroll).toHaveBeenCalledTimes(1);
+    scroll.mockRestore();
+  });
+
   it('works with the keyboard alone', async () => {
     await openReview();
     const user = userEvent.setup();
@@ -284,7 +299,7 @@ describe('reviewing drafts', () => {
     };
     await tabTo(screen.getByRole('checkbox', { name: 'Line 1, daw-tong-Kee-lan' }));
     await user.keyboard(' ');
-    await tabTo(screen.getByRole('button', { name: 'Correct line 2, pa-kun-ti-an' }));
+    await tabTo(screen.getByRole('button', { name: 'Edit line 2, pa-kun-ti-an' }));
     await user.keyboard('{Enter}');
     expect(screen.getByRole('textbox', { name: 'Syllables' })).toHaveFocus();
     await user.keyboard('{Enter}');
@@ -330,7 +345,7 @@ describe('several drafts on one line', () => {
   it('unticks a draft that a correction covers', async () => {
     openEditor([LINE]);
     await press('find all');
-    await press('Correct line 1, til-best-pa-hu-li');
+    await press('Edit line 1, til-best-pa-hu-li');
     fireEvent.change(screen.getByRole('textbox', { name: 'Syllables' }), {
       target: { value: 'bu-ti-un-til-best-pa-hu-li' },
     });
