@@ -109,6 +109,7 @@ const storedVerses = (overrides: object = {}) =>
     slug: 'loonie-vs-abra',
     youtubeId: 'zW-HOvPIiMw',
     promo: false,
+    verseIsComplete: false,
     verses: [],
     verseGroups: [],
     rhymeTags: [],
@@ -214,7 +215,7 @@ describe('Generate Verse', () => {
     showTable('admin');
 
     expect(screen.queryByRole('button', { name: 'Generate Verse' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Edit verses' })).toHaveLength(5);
+    expect(screen.getAllByRole('group', { name: /^Actions for/ })).toHaveLength(5);
   });
 
   it('hides it in a built console', () => {

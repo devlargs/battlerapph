@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
+import { modals } from '@mantine/modals';
 import type { BattleVerses } from '@/api/battles';
 import { BattleVersesPage } from '@/pages/Verses/BattleVersesPage';
 import {
@@ -14,9 +15,12 @@ import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 const server: { battle: BattleVerses } = { battle: undefined as unknown as BattleVerses };
 const saveMock = vi.fn();
+const updateFlags = vi.fn();
 const queryOptions = vi.fn();
 const showProblem = vi.fn();
 let isSaving = false;
+
+vi.mock('@mantine/modals', () => ({ modals: { openConfirmModal: vi.fn() } }));
 
 vi.mock('@/api/battles', () => ({
   useBattleVersesQuery: (_id: string, options: unknown) => {
@@ -24,6 +28,7 @@ vi.mock('@/api/battles', () => ({
     return { data: server.battle, isFetchedAfterMount: true };
   },
   useIsSavingBattleVerses: () => isSaving,
+  useUpdateBattleFlags: () => ({ mutateAsync: updateFlags }),
   useSaveBattleVerses: () => ({ mutateAsync: saveMock, isPending: false }),
 }));
 
@@ -114,6 +119,7 @@ const battleAt = (revision: number, text: string): BattleVerses => ({
   slug: 'alpha-vs-bravo',
   youtubeId: null,
   promo: false,
+  verseIsComplete: false,
   verses: [{ id: 1, uid: 'u1', timestamp: 1, roundNumber: 1, speaker: 'Alpha', text }],
   verseGroups: [],
   rhymeTags: [],
@@ -122,16 +128,16 @@ const battleAt = (revision: number, text: string): BattleVerses => ({
   versesRevision: revision,
 });
 
-const openEditor = () =>
-  render(
-    <MantineProvider>
-      <MemoryRouter initialEntries={['/admin/battles/btl_1/verses']}>
-        <Routes>
-          <Route path="/admin/battles/:battleId/verses" element={<BattleVersesPage />} />
-        </Routes>
-      </MemoryRouter>
-    </MantineProvider>
-  );
+const editor = () => (
+  <MantineProvider>
+    <MemoryRouter initialEntries={['/admin/battles/btl_1/verses']}>
+      <Routes>
+        <Route path="/admin/battles/:battleId/verses" element={<BattleVersesPage />} />
+      </Routes>
+    </MemoryRouter>
+  </MantineProvider>
+);
+const openEditor = () => render(editor());
 
 describe('BattleVersesPage unsaved edits', () => {
   beforeEach(() => {
@@ -213,6 +219,52 @@ describe('BattleVersesPage unsaved edits', () => {
 
     expect(saveMock).toHaveBeenCalledTimes(1);
     expect(saveMock.mock.calls[0][0].input.verses).toEqual([]);
+  });
+});
+
+describe('BattleVersesPage marking verses complete', () => {
+  beforeEach(() => {
+    clearBattleVersesEditorCache('btl_1');
+    saveMock.mockReset();
+    updateFlags.mockReset();
+    vi.mocked(modals.openConfirmModal).mockClear();
+  });
+
+  it.each([
+    [false, 'Mark verses complete'],
+    [true, 'Mark verses incomplete'],
+  ])('when complete is %s, "%s" saves only once confirmed', async (verseIsComplete, name) => {
+    server.battle = { ...battleAt(1, 'Line'), verseIsComplete };
+    openEditor();
+    fireEvent.click(await screen.findByText('edit'));
+    fireEvent.click(screen.getByRole('button', { name }));
+    expect(modals.openConfirmModal).toHaveBeenCalledTimes(1);
+    expect(updateFlags).not.toHaveBeenCalled();
+
+    await act(async () => vi.mocked(modals.openConfirmModal).mock.calls[0][0].onConfirm?.());
+    expect(updateFlags).toHaveBeenCalledWith({
+      id: 'btl_1',
+      input: { verseIsComplete: !verseIsComplete },
+    });
+    expect(saveMock).not.toHaveBeenCalled();
+    expect(screen.getByText('Line!')).toBeInTheDocument();
+  });
+
+  it('keeps unsaved edits and the revision when the battle is read again', async () => {
+    server.battle = battleAt(1, 'Line');
+    const view = openEditor();
+    fireEvent.click(await screen.findByText('edit'));
+
+    server.battle = { ...battleAt(1, 'Line'), verseIsComplete: true };
+    view.rerender(editor());
+    expect(screen.getByRole('button', { name: 'Mark verses incomplete' })).toBeInTheDocument();
+    saveMock.mockResolvedValueOnce(2);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })));
+
+    expect(saveMock.mock.calls[0][0].input).toMatchObject({
+      expectedRevision: 1,
+      verses: [{ text: 'Line!' }],
+    });
   });
 });
 

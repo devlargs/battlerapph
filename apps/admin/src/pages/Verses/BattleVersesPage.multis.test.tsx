@@ -17,6 +17,7 @@ const saveMock = vi.fn();
 vi.mock('@/api/battles', () => ({
   useBattleVersesQuery: () => ({ data: server.battle, isFetchedAfterMount: true }),
   useIsSavingBattleVerses: () => false,
+  useUpdateBattleFlags: () => ({ mutateAsync: vi.fn() }),
   useSaveBattleVerses: () => ({ mutateAsync: saveMock, isPending: false }),
 }));
 vi.mock('@/api/multiSounds', () => {
@@ -93,6 +94,7 @@ const openEditor = (texts: string[], rhymeTags: BattleVerses['rhymeTags'] = []) 
     slug: 'alpha-vs-bravo',
     youtubeId: null,
     promo: false,
+    verseIsComplete: false,
     verses: texts.map((text, index) => ({
       id: index,
       uid: `u${index + 1}`,

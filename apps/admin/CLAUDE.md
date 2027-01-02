@@ -90,7 +90,8 @@ them a `resizeKey`.
 and `/admin/verses` redirects there. `pages/Verses` holds the verse editor, the
 Judging window and the transcription queue, not a list. `isCompleteFilter` is the
 battle's own flag and `verseIsCompleteFilter` its verses'. Row actions live in
-`BattleRowActions.tsx`: daily ones are buttons, the rest go in the **More** menu.
+`BattleRowActions.tsx`, all of them as buttons with their own colour: never move them into
+a menu. Marking the verses complete is in the verse editor (`VersesCompleteButton`), not here.
 An advanced filter is a switch, or a dropdown with `kind: 'multi'` (pick several)
 or `kind: 'single'` (options that exclude each other).
 

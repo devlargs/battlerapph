@@ -15,6 +15,7 @@ import type { BattleVersesSave } from '@/api/verse-normalization';
 import { BattleLiveNotice } from '@/components/BattleLive/BattleLive';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
 import { ReviewMultisModal } from '@/pages/Verses/components/ReviewMultisModal';
+import { VersesCompleteButton } from '@/pages/Verses/components/VersesCompleteButton';
 import { YoutubePlayerToggle } from '@/pages/Verses/components/YoutubePlayerToggle';
 import {
   BattleVersesEditorHistoryProvider,
@@ -728,6 +729,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
 
         <Group gap="sm">
           <YoutubePlayerToggle />
+          <VersesCompleteButton battle={battle} />
           <Button variant="default" onClick={() => navigate('/admin/battles')}>
             Close
           </Button>

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: on the Battles page, every action is now a button in the row, each with its own colour, so there is no **More** menu to open. **Edit verses** is now called **Verses**. **Mark verses complete** moved to the verse editor, next to **Save**
 - feat: in the verse editor, a line or highlighted text can now point to a verse group of any battle, like Mhot's "12 month bars". Highlight the text, pick **Verse group**, and every group is listed right away. Type any part of its name, its emcee or its battle to find it; "12-month-bars" and "bars mhot" both work. The label on the line then shows the group's name and battle instead of a code
 - fix: when something stops the verses from saving, the verse editor now shows you where. The message names the line and what is missing, and **Save** scrolls to that line and opens its references with the empty fields marked. When the editor saves by itself, press **Show me** beside the save status instead. Lines and verse groups with an unfinished reference have a red border, and the red label says what is missing. A highlight reference can only be added once it is filled in
 - feat: in the verse editor, an emcee can now be referenced only once per battle. If you highlight text and pick an emcee that was already referenced, a message says so and names the line, and the reference cannot be added. Repeated references from before stay until you delete them

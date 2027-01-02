@@ -1,0 +1,11 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs);
+  min-width: max-content;
+}
+
+/* A resized table has fixed widths and clips its cells: wrap, so no action is cut off. */
+table[data-resized] .actions {
+  min-width: 0;
+}

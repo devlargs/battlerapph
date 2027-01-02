@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { modals } from '@mantine/modals';
 import type { Battle } from '@/api/battles';
 import { useJudging } from '@/pages/Verses/store/useJudging';
-import { act, fireEvent, render, screen, waitFor } from '@/test-utils';
+import { act, fireEvent, render, screen, within } from '@/test-utils';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { BattlesTable } from './BattlesTable';
 
@@ -53,14 +53,11 @@ const show = (overrides: Partial<Battle> = {}) => {
   render(<BattlesTable />);
 };
 
-const openMore = async () => {
-  fireEvent.click(screen.getByRole('button', { name: 'More actions for Loonie vs Abra' }));
-  await screen.findByRole('menuitem', { name: 'Delete', hidden: true });
-};
-const items = () =>
-  screen.getAllByRole('menuitem', { hidden: true }).map(({ textContent }) => textContent);
-const choose = (name: string) =>
-  fireEvent.click(screen.getByRole('menuitem', { name, hidden: true }));
+const actions = () =>
+  within(screen.getByRole('group', { name: 'Actions for Loonie vs Abra' }))
+    .getAllByRole('button')
+    .map(({ textContent }) => textContent);
+const choose = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
 describe('Battle row actions', () => {
   beforeEach(() => {
@@ -68,62 +65,39 @@ describe('Battle row actions', () => {
     useJudging.setState({ battle: null });
   });
 
-  it('offers everything on a battle in progress', async () => {
+  it('shows every action of a battle in progress as a button', () => {
     show();
-    expect(screen.getByRole('button', { name: 'Edit verses' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument();
-    await openMore();
-    expect(items()).toEqual(['Judging', 'Publish', 'Mark verses complete', 'Feature', 'Delete']);
+    expect(actions()).toEqual(['Verses', 'Update', 'Judging', 'Publish', 'Feature', 'Delete']);
   });
 
-  it('leaves out judging and publishing on an Empty promo battle', async () => {
+  it('leaves out judging and publishing on an Empty promo battle', () => {
     show({ status: 'EMPTY', promo: true });
-    await openMore();
-    expect(items()).toEqual(['Mark verses complete', 'Feature', 'Delete']);
+    expect(actions()).toEqual(['Verses', 'Update', 'Feature', 'Delete']);
   });
 
   it.each([
-    [{ status: 'IN_PROGRESS' }, 'Publish', { status: 'PUBLISHED' }],
-    [{ status: 'PUBLISHED' }, 'Unpublish', { status: 'IN_PROGRESS' }],
-    [{ verseIsComplete: false }, 'Mark verses complete', { verseIsComplete: true }],
-    [{ verseIsComplete: true }, 'Mark verses incomplete', { verseIsComplete: false }],
-  ] as [Partial<Battle>, string, object][])(
-    'saves only once confirmed: %o %s',
-    async (battle, action, input) => {
-      show(battle);
-      await openMore();
-      choose(action);
-      expect(modals.openConfirmModal).toHaveBeenCalledTimes(1);
-      expect(updateFlags).not.toHaveBeenCalled();
+    ['IN_PROGRESS', 'Publish', 'PUBLISHED'],
+    ['PUBLISHED', 'Unpublish', 'IN_PROGRESS'],
+  ] as const)('a battle that is %s: %s saves only once confirmed', async (from, action, to) => {
+    show({ status: from });
+    choose(action);
+    expect(modals.openConfirmModal).toHaveBeenCalledTimes(1);
+    expect(updateFlags).not.toHaveBeenCalled();
 
-      await act(async () => vi.mocked(modals.openConfirmModal).mock.calls[0][0].onConfirm?.());
-      expect(updateFlags).toHaveBeenCalledWith({ id: 'btl_1', input });
-    }
-  );
+    await act(async () => vi.mocked(modals.openConfirmModal).mock.calls[0][0].onConfirm?.());
+    expect(updateFlags).toHaveBeenCalledWith({ id: 'btl_1', input: { status: to } });
+  });
 
-  it('opens judging, the feature window and the delete confirmation', async () => {
+  it('opens judging, the feature window and the delete confirmation', () => {
     show();
-    await openMore();
     choose('Judging');
     expect(useJudging.getState().battle?.id).toBe('btl_1');
-    await openMore();
     choose('Feature');
     expect(screen.getByText('Feature Loonie vs Abra')).toBeInTheDocument();
-    await openMore();
     choose('Delete');
     expect(confirmDelete).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Battle', id: 'btl_1' })
     );
-  });
-
-  it('closes the menu with Escape and returns to More', async () => {
-    show();
-    const more = screen.getByRole('button', { name: 'More actions for Loonie vs Abra' });
-    more.focus();
-    await openMore();
-    fireEvent.keyDown(screen.getByRole('menu', { hidden: true }), { key: 'Escape' });
-    await waitFor(() => expect(more).toHaveAttribute('aria-expanded', 'false'));
-    await waitFor(() => expect(more).toHaveFocus());
   });
 });
 
