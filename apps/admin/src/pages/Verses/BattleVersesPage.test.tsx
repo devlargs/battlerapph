@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
 import type { BattleVerses } from '@/api/battles';
 import { BattleVersesPage } from '@/pages/Verses/BattleVersesPage';
@@ -12,9 +12,15 @@ import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 const server: { battle: BattleVerses } = { battle: undefined as unknown as BattleVerses };
 const saveMock = vi.fn();
+const queryOptions = vi.fn();
+let isSaving = false;
 
 vi.mock('@/api/battles', () => ({
-  useBattleVersesQuery: () => ({ data: server.battle, isFetchedAfterMount: true }),
+  useBattleVersesQuery: (_id: string, options: unknown) => {
+    queryOptions(options);
+    return { data: server.battle, isFetchedAfterMount: true };
+  },
+  useIsSavingBattleVerses: () => isSaving,
   useSaveBattleVerses: () => ({ mutateAsync: saveMock, isPending: false }),
 }));
 
@@ -28,9 +34,11 @@ vi.mock('@/pages/Verses/components/BlocksSyncEditorWorkspace', () => ({
   BlocksSyncEditorWorkspace: ({
     lines,
     onLinesChange,
+    onLineEdit,
   }: {
     lines: EditableVerseLine[];
     onLinesChange: (lines: EditableVerseLine[]) => void;
+    onLineEdit: () => void;
   }) => (
     <div>
       {lines.map((line) => (
@@ -41,6 +49,34 @@ vi.mock('@/pages/Verses/components/BlocksSyncEditorWorkspace', () => ({
         onClick={() => onLinesChange(lines.map((line) => ({ ...line, text: `${line.text}!` })))}
       >
         edit
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          onLinesChange(lines.map((line) => ({ ...line, text: `${line.text}?` })));
+          onLineEdit();
+        }}
+      >
+        type
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          onLinesChange(
+            [{ ...lines[0], id: 0, uid: undefined, text: 'Added' }, ...lines].map((line, id) => ({
+              ...line,
+              id,
+            }))
+          )
+        }
+      >
+        insert above
+      </button>
+      <button
+        type="button"
+        onClick={() => onLinesChange(lines.map((line) => ({ ...line, text: '' })))}
+      >
+        empty
       </button>
     </div>
   ),
@@ -151,5 +187,117 @@ describe('BattleVersesPage unsaved edits', () => {
 
     expect(saveMock).toHaveBeenCalledTimes(1);
     expect(saveMock.mock.calls[0][0].input.verses).toEqual([]);
+  });
+});
+
+describe('BattleVersesPage automatic saving', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearBattleVersesEditorCache('btl_1');
+    saveMock.mockReset();
+    isSaving = false;
+    server.battle = battleAt(1, 'Line');
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const click = (name: string) => fireEvent.click(screen.getByText(name));
+  const wait = (ms: number) => act(async () => vi.advanceTimersByTimeAsync(ms));
+  const savedTexts = () =>
+    saveMock.mock.calls.map(([args]) =>
+      args.input.verses.map((line: { text: string }) => line.text)
+    );
+
+  it('saves once, a second after the last line edit', async () => {
+    saveMock.mockResolvedValue(2);
+    openEditor();
+    click('type');
+    await wait(900);
+    click('type');
+    await wait(900);
+    expect(saveMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes');
+
+    await wait(100);
+    expect(savedTexts()).toEqual([['Line??']]);
+    expect(screen.getByRole('status')).toHaveTextContent('All changes saved');
+    expect(readBattleVersesEditorCache('btl_1')).toBeUndefined();
+  });
+
+  it('does not save other edits by itself', async () => {
+    openEditor();
+    click('edit');
+    await wait(5000);
+    expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps what is typed during a save and saves it next with the new revision', async () => {
+    let finish = (_revision: number) => {};
+    saveMock
+      .mockReturnValueOnce(new Promise<number>((resolve) => (finish = resolve)))
+      .mockResolvedValueOnce(3);
+    openEditor();
+    click('type');
+    await wait(1000);
+    click('type');
+    await wait(1000);
+    expect(saveMock).toHaveBeenCalledTimes(1);
+
+    await act(async () => finish(2));
+    await wait(0);
+    expect(savedTexts()).toEqual([['Line?'], ['Line??']]);
+    expect(saveMock.mock.calls.map(([args]) => args.input.expectedRevision)).toEqual([1, 2]);
+    expect(screen.getByText('Line??')).toBeInTheDocument();
+  });
+
+  it('saves at once when the editor is left', async () => {
+    saveMock.mockResolvedValue(2);
+    const view = openEditor();
+    click('type');
+    view.unmount();
+    await wait(0);
+    expect(savedTexts()).toEqual([['Line?']]);
+    expect(readBattleVersesEditorCache('btl_1')).toBeUndefined();
+  });
+
+  it('says why it cannot save and keeps the edits', async () => {
+    openEditor();
+    click('empty');
+    await act(async () => fireEvent.click(screen.getByText('type')));
+    click('empty');
+    await wait(1000);
+    expect(saveMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent('Every line needs a speaker and text');
+
+    saveMock.mockRejectedValueOnce({ message: 'battle_verses_stale: expected revision 1' });
+    click('type');
+    await wait(1000);
+    expect(screen.getByRole('status')).toHaveTextContent('changed somewhere else');
+    expect(readBattleVersesEditorCache('btl_1')?.lines[0].text).toBe('?');
+  });
+
+  it('keeps the identity of an added line when another is inserted above it', async () => {
+    saveMock.mockResolvedValueOnce(2).mockResolvedValueOnce(3);
+    openEditor();
+    click('insert above');
+    click('type');
+    await wait(1000);
+    click('insert above');
+    click('type');
+    await wait(1000);
+
+    const [first, second] = saveMock.mock.calls.map(([args]) =>
+      args.input.verses.map((line: { uid?: string }) => line.uid)
+    );
+    expect(second.slice(1)).toEqual(first);
+    expect(new Set(second).size).toBe(3);
+    expect(second.every(Boolean)).toBe(true);
+  });
+
+  it('waits for a running save before it loads the verses', () => {
+    isSaving = true;
+    openEditor();
+    expect(queryOptions).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: false }));
   });
 });

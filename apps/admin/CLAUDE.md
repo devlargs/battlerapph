@@ -239,6 +239,14 @@ in memory until reload. It is written only after a real edit and tagged with
 the revision the edits started from; `takeBattleVersesEditorCache` drops it
 when the server's revision has moved on, so an outdated copy is never shown.
 
+An edit in a line's own row (`onLineEdit`) saves the whole editor one second later, or
+when the page is left; other edits wait for **Save** or for the next line edit.
+Both go through `queueSave` in `BattleVersesPage.tsx`: one save at a time, each
+reading the newest state and revision when it starts. The page loads nothing while a
+save of that battle runs (`useIsSavingBattleVerses`). Lines get their `uid` when they
+enter the editor (`withLineUids`): pass new lines through the page's `onLinesChange`,
+because the save's fallback goes by line number and is wrong after an insert.
+
 A line's or verse group's round is a number; Intro, Judging and Results are
 reserved numbers from `@battlerapph/utils` (`round.ts`), so the lists sort into
 the running order. `lib/verse-rounds.ts` builds the round list.

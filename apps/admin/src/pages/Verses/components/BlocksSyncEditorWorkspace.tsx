@@ -131,6 +131,8 @@ type BlocksSyncEditorWorkspaceProps = {
   workspaceUiRef: MutableRefObject<BattleVersesWorkspaceUiSnapshot>;
   workspaceApplyUiRef: MutableRefObject<(ui: BattleVersesWorkspaceUiSnapshot) => void>;
   onLinesChange: (lines: EditableVerseLine[]) => void;
+  /** A line was edited in its own row, after `onLinesChange`. */
+  onLineEdit?: () => void;
   onVerseGroupsChange: (groups: EditableVerseGroup[]) => void;
   onRhymeTagsChange: (tags: EditableLineRhymeTag[]) => void;
   onReferencesChange: (references: EditableVerseReference[]) => void;
@@ -187,6 +189,7 @@ export function BlocksSyncEditorWorkspace({
   workspaceUiRef,
   workspaceApplyUiRef,
   onLinesChange,
+  onLineEdit,
   onVerseGroupsChange,
   onRhymeTagsChange,
   onReferencesChange,
@@ -771,8 +774,9 @@ export function BlocksSyncEditorWorkspace({
         onLinesChange(lines.map((line) => (line.id === lineId ? { ...line, ...patch } : line)));
       });
       commitDebouncedHistory('lines.update');
+      onLineEdit?.();
     },
-    [commitDebouncedHistory, lines, onLinesChange]
+    [commitDebouncedHistory, lines, onLineEdit, onLinesChange]
   );
 
   const handleToggleSelect = useCallback(

@@ -1,9 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Anchor, Box, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
+import { useDebouncedCallback } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useBattleLiveUpdates, useBattlePresence } from '@/api/battleLive';
-import { useBattleVersesQuery, useSaveBattleVerses, type BattleVerses } from '@/api/battles';
+import {
+  useBattleVersesQuery,
+  useIsSavingBattleVerses,
+  useSaveBattleVerses,
+  type BattleVerses,
+} from '@/api/battles';
+import type { BattleVersesSave } from '@/api/verse-normalization';
 import { BattleLiveNotice } from '@/components/BattleLive/BattleLive';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
 import { YoutubePlayerToggle } from '@/pages/Verses/components/YoutubePlayerToggle';
@@ -17,6 +24,7 @@ import {
 } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import {
   clearBattleVersesEditorCache,
+  patchBattleVersesEditorCache,
   readBattleVersesEditorCache,
   takeBattleVersesEditorCache,
   writeBattleVersesEditorCache,
@@ -49,6 +57,7 @@ import {
   renumberVerseLinesWithIdMap,
   sortVerseLines,
   toVerseLineInput,
+  withLineUids,
   type EditableVerseLine,
 } from '@/pages/Verses/lib/verse-lines';
 import {
@@ -57,7 +66,7 @@ import {
   toRoundOptions,
 } from '@/pages/Verses/lib/verse-rounds';
 import { buildSpeakerPool, toSpeakerOptions } from '@/pages/Verses/lib/verse-speakers';
-import { handleApiError } from '@/utils/handleApiError';
+import { getErrorMessage, handleApiError } from '@/utils/handleApiError';
 
 export type { BattleVersesWorkspaceUiSnapshot } from '@/pages/Verses/lib/battle-verses-history';
 
@@ -88,6 +97,100 @@ function mapApiLines(
   );
 }
 
+/** What a save stores, plus the speaker and round lists kept with it. */
+type EditorVerses = {
+  lines: EditableVerseLine[];
+  verseGroups: EditableVerseGroup[];
+  rhymeTags: EditableLineRhymeTag[];
+  references: EditableVerseReference[];
+  extraSpeakers: string[];
+  removedSpeakers: string[];
+  extraRounds: number[];
+  removedRounds: number[];
+};
+
+const pickVerses = (data: EditorVerses): EditorVerses => ({
+  lines: data.lines,
+  verseGroups: data.verseGroups,
+  rhymeTags: data.rhymeTags,
+  references: data.references,
+  extraSpeakers: data.extraSpeakers,
+  removedSpeakers: data.removedSpeakers,
+  extraRounds: data.extraRounds,
+  removedRounds: data.removedRounds,
+});
+
+/** By identity: every edit replaces the array it changes. */
+const isSameVerses = (saved: EditorVerses | null, current: EditorVerses) =>
+  saved !== null &&
+  (Object.keys(saved) as (keyof EditorVerses)[]).every((key) => saved[key] === current[key]);
+
+/** The save's input, or what has to be fixed first. */
+function prepareSave(
+  data: EditorVerses,
+  battleId: string
+): { problem: string } | { input: Omit<BattleVersesSave, 'expectedRevision'> } {
+  const verses = toVerseLineInput(data.lines);
+  if (verses.some((line) => !line.speaker || !line.text)) {
+    return { problem: 'Every line needs a speaker and text before saving.' };
+  }
+
+  const verseGroups = toVerseGroupInput(data.verseGroups, data.lines);
+  if (
+    verseGroups.some((group) => !group.id || !group.speaker || group.startLineId > group.endLineId)
+  ) {
+    return { problem: 'Each verse group needs an id, speaker, and a valid line id range.' };
+  }
+
+  const rhymeTags = toRhymeTagInput(data.rhymeTags);
+  if (
+    rhymeTags.some(
+      (tag) => !tag.id || !tag.syllables.length || tag.syllables.some((syllable) => !syllable.word)
+    )
+  ) {
+    return { problem: 'Each rhyme tag needs an id and at least one syllable with a word.' };
+  }
+
+  if (data.references.some((reference) => !isReferenceComplete(reference))) {
+    return {
+      problem: 'Line references need both a target battle and target line before saving.',
+    };
+  }
+
+  return {
+    input: {
+      verses,
+      verseGroups,
+      rhymeTags,
+      references: toReferenceInput(data.references, data.lines, battleId),
+    },
+  };
+}
+
+const AUTOSAVE_DELAY_MS = 1000;
+
+type SaveState = { kind: 'idle' | 'saving' | 'saved' } | { kind: 'failed'; reason: string };
+
+function SaveStatus({ state, hasUnsavedEdits }: { state: SaveState; hasUnsavedEdits: boolean }) {
+  const isFailed = state.kind === 'failed' && hasUnsavedEdits;
+  const label =
+    state.kind === 'saving'
+      ? 'Saving…'
+      : isFailed
+        ? `Not saved: ${state.reason}`
+        : hasUnsavedEdits
+          ? 'Unsaved changes'
+          : state.kind === 'idle'
+            ? ''
+            : 'All changes saved';
+
+  return (
+    <Text span inherit role="status" c={isFailed ? 'red' : undefined}>
+      {label ? ` · ${label}` : ''}
+    </Text>
+  );
+}
+
 type BattleVersesEditorShellProps = {
   battleId: string;
   battle: BattleVerses;
@@ -99,11 +202,26 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
   const history = useBattleVersesEditorHistory();
   const { isPlayerVisible, setPlayerVisible } = useBattleVersesYoutube();
 
-  const { mutateAsync: saveBattleVerses, isPending: isSaving } = useSaveBattleVerses();
+  const { mutateAsync: saveBattleVerses } = useSaveBattleVerses();
+  const [saveState, setSaveState] = useState<SaveState>({ kind: 'idle' });
+  const [isSavingManually, setSavingManually] = useState(false);
+  // Saves run one after another, so each one sends the revision of the last.
+  const saveQueueRef = useRef(Promise.resolve());
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const initialCache = useMemo(() => readBattleVersesEditorCache(battleId), [battleId]);
 
   const [lines, setLines] = useState<EditableVerseLine[]>([]);
+  const handleLinesChange = useCallback(
+    (nextLines: EditableVerseLine[]) => setLines(withLineUids(nextLines)),
+    []
+  );
   const [verseGroups, setVerseGroups] = useState<EditableVerseGroup[]>([]);
   const [rhymeTags, setRhymeTags] = useState<EditableLineRhymeTag[]>([]);
   const [references, setReferences] = useState<EditableVerseReference[]>([]);
@@ -118,16 +236,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
   const baseRevisionRef = useRef(battle.versesRevision);
   // The state as loaded from the server (or last saved). While the editor
   // still holds exactly these arrays nothing was edited and no cache is kept.
-  const baselineRef = useRef<{
-    lines: EditableVerseLine[];
-    verseGroups: EditableVerseGroup[];
-    rhymeTags: EditableLineRhymeTag[];
-    references: EditableVerseReference[];
-    extraSpeakers: string[];
-    removedSpeakers: string[];
-    extraRounds: number[];
-    removedRounds: number[];
-  } | null>(null);
+  const baselineRef = useRef<EditorVerses | null>(null);
   const historyInitializedRef = useRef(false);
   const workspaceUiRef = useRef<BattleVersesWorkspaceUiSnapshot>({
     showTimestamps: initialCache?.showTimestamps ?? true,
@@ -169,7 +278,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         selectedLineIds: cached.selectedLineIds,
       };
     } else {
-      const sortedLines = sortVerseLines(mapApiLines(battle.verses));
+      const sortedLines = withLineUids(mapApiLines(battle.verses));
       const { lines: nextLines, idMap } = renumberVerseLinesWithIdMap(sortedLines);
       const nextVerseGroups = remapVerseGroupLineIds(mapApiVerseGroups(battle.verseGroups), idMap);
       const nextRhymeTags = remapRhymeTagLineIds(mapApiRhymeTags(battle.rhymeTags), idMap);
@@ -328,17 +437,17 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       return;
     }
 
-    const baseline = baselineRef.current;
     if (
-      baseline &&
-      baseline.lines === lines &&
-      baseline.verseGroups === verseGroups &&
-      baseline.rhymeTags === rhymeTags &&
-      baseline.references === references &&
-      baseline.extraSpeakers === extraSpeakers &&
-      baseline.removedSpeakers === removedSpeakers &&
-      baseline.extraRounds === extraRounds &&
-      baseline.removedRounds === removedRounds
+      isSameVerses(baselineRef.current, {
+        lines,
+        verseGroups,
+        rhymeTags,
+        references,
+        extraSpeakers,
+        removedSpeakers,
+        extraRounds,
+        removedRounds,
+      })
     ) {
       return;
     }
@@ -397,92 +506,68 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     [extraRounds, lines, removedRounds, verseGroups]
   );
 
-  const handleSave = async () => {
-    if (!battleId) {
+  // Reads the newest state when it starts, because it may have waited for
+  // another save. Edits made while it runs stay unsaved.
+  const runSave = async (isManual: boolean) => {
+    const data = pickVerses(dataStateRef.current);
+    if (!isManual && isSameVerses(baselineRef.current, data)) {
       return;
     }
 
     try {
-      const payload = toVerseLineInput(lines);
-      if (payload.some((line) => !line.speaker || !line.text)) {
-        notifications.show({
-          title: 'Validation',
-          message: 'Every line needs a speaker and text before saving.',
-          color: 'red',
-        });
+      const prepared = prepareSave(data, battleId);
+      if ('problem' in prepared) {
+        if (isManual) {
+          notifications.show({ title: 'Validation', message: prepared.problem, color: 'red' });
+        }
+        setSaveState({ kind: 'failed', reason: prepared.problem });
         return;
       }
 
-      const groupPayload = toVerseGroupInput(verseGroups, lines);
-      if (
-        groupPayload.some(
-          (group) => !group.id || !group.speaker || group.startLineId > group.endLineId
-        )
-      ) {
-        notifications.show({
-          title: 'Validation',
-          message: 'Each verse group needs an id, speaker, and a valid line id range.',
-          color: 'red',
-        });
-        return;
-      }
-
-      const rhymePayload = toRhymeTagInput(rhymeTags);
-      if (
-        rhymePayload.some(
-          (tag) =>
-            !tag.id || !tag.syllables.length || tag.syllables.some((syllable) => !syllable.word)
-        )
-      ) {
-        notifications.show({
-          title: 'Validation',
-          message: 'Each rhyme tag needs an id and at least one syllable with a word.',
-          color: 'red',
-        });
-        return;
-      }
-
-      const referencePayload = toReferenceInput(references, lines, battleId);
-      if (references.some((reference) => !isReferenceComplete(reference))) {
-        notifications.show({
-          title: 'Validation',
-          message: 'Line references need both a target battle and target line before saving.',
-          color: 'red',
-        });
-        return;
-      }
-
+      setSaveState({ kind: 'saving' });
       const revision = await saveBattleVerses({
         battleId,
-        input: {
-          verses: payload,
-          verseGroups: groupPayload,
-          rhymeTags: rhymePayload,
-          references: referencePayload,
-          expectedRevision: baseRevisionRef.current,
-        },
+        input: { ...prepared.input, expectedRevision: baseRevisionRef.current },
       });
 
       baseRevisionRef.current = revision;
-      baselineRef.current = {
-        lines,
-        verseGroups,
-        rhymeTags,
-        references,
-        extraSpeakers,
-        removedSpeakers,
-        extraRounds,
-        removedRounds,
-      };
-      clearBattleVersesEditorCache(battleId);
-      notifications.show({
-        title: 'Saved',
-        message: 'Verse lines, groups, rhyme tags, and references updated.',
-        color: 'green',
-      });
+      baselineRef.current = data;
+      if (isSameVerses(data, dataStateRef.current)) {
+        clearBattleVersesEditorCache(battleId);
+      } else {
+        patchBattleVersesEditorCache(battleId, { revision });
+      }
+      setSaveState({ kind: 'saved' });
+      if (isManual) {
+        notifications.show({
+          title: 'Saved',
+          message: 'Verse lines, groups, rhyme tags, and references updated.',
+          color: 'green',
+        });
+      }
     } catch (error) {
-      handleApiError(error);
+      setSaveState({ kind: 'failed', reason: getErrorMessage(error) });
+      if (isManual || !isMountedRef.current) {
+        handleApiError(error);
+      }
     }
+  };
+
+  const queueSave = (isManual: boolean) => {
+    saveQueueRef.current = saveQueueRef.current.then(() => runSave(isManual));
+    return saveQueueRef.current;
+  };
+
+  const autosave = useDebouncedCallback(() => void queueSave(false), {
+    delay: AUTOSAVE_DELAY_MS,
+    flushOnUnmount: true,
+  });
+
+  const handleSave = async () => {
+    autosave.cancel();
+    setSavingManually(true);
+    await queueSave(true);
+    setSavingManually(false);
   };
 
   const lineCountLabel = useMemo(() => {
@@ -506,15 +591,19 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
           <Text size="sm" c="dimmed">
             {lineCountLabel}
             {battle.youtubeId ? ` · ${battle.youtubeId}` : ''}
+            <SaveStatus
+              state={saveState}
+              hasUnsavedEdits={!isSameVerses(baselineRef.current, dataStateRef.current)}
+            />
           </Text>
         </Box>
 
         <Group gap="sm">
           <YoutubePlayerToggle />
           <Button variant="default" onClick={() => navigate('/admin/verses')}>
-            Cancel
+            Close
           </Button>
-          <Button onClick={handleSave} loading={isSaving}>
+          <Button onClick={handleSave} loading={isSavingManually}>
             Save
           </Button>
         </Group>
@@ -550,7 +639,8 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
           roundOptions={roundOptions}
           workspaceUiRef={workspaceUiRef}
           workspaceApplyUiRef={workspaceApplyUiRef}
-          onLinesChange={setLines}
+          onLinesChange={handleLinesChange}
+          onLineEdit={autosave}
           onVerseGroupsChange={setVerseGroups}
           onRhymeTagsChange={setRhymeTags}
           onReferencesChange={setReferences}
@@ -569,10 +659,13 @@ export function BattleVersesPage() {
   useBattleLiveUpdates();
 
   // Always refetch on open: the editor decides between unsaved edits and the
-  // server copy by revision, so it must not decide on a cached older copy.
+  // server copy by revision, so it must not decide on a cached older copy. A
+  // save still running (the editor saves as it closes) has to finish first.
+  const isSaving = useIsSavingBattleVerses(battleId);
   const { data: battle, isFetchedAfterMount } = useBattleVersesQuery(battleId, {
-    enabled: Boolean(battleId),
+    enabled: Boolean(battleId) && !isSaving,
     refetchOnMount: 'always',
+    staleTime: 0,
   });
 
   if (!battleId) {

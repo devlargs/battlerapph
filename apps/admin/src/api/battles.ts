@@ -1,5 +1,5 @@
 import { extractYoutubeVideoId, youtubeWatchUrl } from '@battlerapph/utils';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery } from '@tanstack/react-query';
 import { removeStoredImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
 import type {
@@ -912,7 +912,7 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
 
 export function useBattleVersesQuery(
   id: string,
-  options?: { enabled?: boolean; refetchOnMount?: boolean | 'always' }
+  options?: { enabled?: boolean; refetchOnMount?: boolean | 'always'; staleTime?: number }
 ) {
   return useQuery({
     queryKey: battleKeys.verses(id),
@@ -961,8 +961,22 @@ export async function saveBattleVerses(battleId: string, input: BattleVersesSave
   return unwrap(await supabase.rpc('save_battle_verses', args)) as number;
 }
 
+const saveBattleVersesKey = ['saveBattleVerses'] as const;
+
+/** Whether a verse save of this battle is running, also one started by a page already left. */
+export function useIsSavingBattleVerses(battleId: string): boolean {
+  return (
+    useIsMutating({
+      mutationKey: saveBattleVersesKey,
+      predicate: ({ state }) =>
+        (state.variables as { battleId: string } | undefined)?.battleId === battleId,
+    }) > 0
+  );
+}
+
 export function useSaveBattleVerses() {
   return useMutation({
+    mutationKey: saveBattleVersesKey,
     mutationFn: ({ battleId, input }: { battleId: string; input: BattleVersesSave }) =>
       saveBattleVerses(battleId, input),
     onSuccess: invalidateBattles,

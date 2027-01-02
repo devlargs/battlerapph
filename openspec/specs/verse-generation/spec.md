@@ -256,7 +256,7 @@ The verse editor SHALL show a "Generate verse range" button to superadmins when 
 - **THEN** the button is not shown
 
 ### Requirement: Range lines replace the lines in the range
-The lines of a range SHALL follow the same line format, cleaning and splitting rules as a generated battle, with times counted from the start of the video. They SHALL replace every line in the editor, hidden or not, whose time is at or after the start and before the end, as one edit that Undo takes back. Lines outside the range and their unsaved edits SHALL be kept, and nothing SHALL be stored until the superadmin saves.
+The lines of a range SHALL follow the same line format, cleaning and splitting rules as a generated battle, with times counted from the start of the video. They SHALL replace every line in the editor, hidden or not, whose time is at or after the start and before the end, as one edit that Undo takes back. Lines outside the range and their unsaved edits SHALL be kept, and nothing SHALL be stored until the lines are saved, by the Save button or by the automatic save after a line edit.
 
 #### Scenario: Redo a part
 - **WHEN** a superadmin generates 10:00 to 12:00 on a transcript with 40 lines in that range

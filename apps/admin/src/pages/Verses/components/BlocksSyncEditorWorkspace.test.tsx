@@ -12,6 +12,7 @@ import { useVerseRanges } from '@/pages/Verses/store/useVerseRanges';
 import type { UserRole } from '@/types/database';
 
 const commitHistory = vi.fn();
+const onLineEdit = vi.fn();
 
 vi.mock('@/pages/Verses/context/BattleVersesEditorHistoryContext', () => ({
   useBattleVersesEditorHistory: () => ({
@@ -144,6 +145,7 @@ function Editor({
       }}
       workspaceApplyUiRef={{ current: noop }}
       onLinesChange={setLines}
+      onLineEdit={onLineEdit}
       onVerseGroupsChange={setVerseGroups}
       onRhymeTagsChange={setRhymeTags}
       onReferencesChange={noop}
@@ -642,5 +644,19 @@ describe('highlight multis', () => {
     highlight('Unang bara', 'bara');
     expect(screen.queryByRole('textbox', { name: 'Syllables' })).not.toBeInTheDocument();
     expect(screen.getByText(/Add highlight reference for/)).toBeInTheDocument();
+  });
+});
+
+describe('Reporting line edits', () => {
+  it('reports an edit in the row, not a deleted line', () => {
+    onLineEdit.mockClear();
+    render(<Editor />, { wrapper: MantineProvider });
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete line' })[0]);
+    expect(onLineEdit).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByDisplayValue('Sagot'), { target: { value: 'Sagot!' } });
+    expect(onLineEdit).toHaveBeenCalledTimes(1);
+    expect(currentLines.map((line) => line.text)).toEqual(['Unang bara', 'Sagot!']);
   });
 });
