@@ -787,6 +787,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       <ReviewMultisModal
         opened={isReviewing && reviewDrafts.length > 0}
         drafts={reviewDrafts}
+        allDrafts={drafts}
         tags={rhymeTags}
         lines={lines}
         onChange={changeReviewDrafts}

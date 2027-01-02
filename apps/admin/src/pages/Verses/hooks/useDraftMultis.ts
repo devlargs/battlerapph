@@ -133,16 +133,17 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
       const { lines, rhymeTags } = getEditor();
       const isInScope = (draft: DraftMulti) => scope?.has(draft.lineUid) ?? true;
       const decided = draftsRef.current.filter(isInScope);
+      // All drafts, so the colours are those the review showed.
       // The lines can have changed under the open review, for example by a generated range.
       const usable = mergeDrafts(
-        decided.map((draft) => ({ ...draft, isCorrected: true })),
+        draftsRef.current.map((draft) => ({ ...draft, isCorrected: true })),
         [],
         rhymeTags,
         lines
       );
       const approved = isApproved
         ? colorDrafts(usable, rhymeTags, lines)
-            .filter(({ draft }) => draft.isTicked)
+            .filter(({ draft }) => draft.isTicked && isInScope(draft))
             .map(({ tag }) => tag)
         : [];
       for (const draft of decided) {

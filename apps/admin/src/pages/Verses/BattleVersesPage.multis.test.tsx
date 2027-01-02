@@ -138,6 +138,7 @@ const KUNTIAN = 'pa kuntian';
 
 beforeEach(() => {
   clearBattleVersesEditorCache('btl_1');
+  localStorage.clear();
   saveMock.mockReset().mockImplementation(async ({ input }) => input.expectedRevision + 1);
 });
 
@@ -355,6 +356,7 @@ describe('several drafts on one line', () => {
   it('lists each one and says what it rhymes with in the line', async () => {
     openEditor([LINE]);
     await press('find all');
+    fireEvent.click(screen.getByRole('radio', { name: 'One by one' }));
     expect(rows()).toEqual([
       expect.stringContaining('rhymes with “til-best-pa-hu-li” in this line'),
       expect.stringContaining('rhymes with “lif-lex-ma-bu-ti” in this line'),
@@ -384,6 +386,68 @@ describe('several drafts on one line', () => {
     expect(screen.getByRole('checkbox', { name: 'Line 1, lif-lex-ma-bu-ti' })).not.toBeChecked();
     await press('Approve 1 and save');
     expect(savedTags()[0].syllables).toHaveLength(8);
+  });
+});
+
+describe('the views of the review', () => {
+  const LINE = 'ifliflex mabuti, until best pa huli';
+  const FIRST = 'Line 1, lif-lex-ma-bu-ti';
+  const SECOND = 'Line 1, til-best-pa-hu-li';
+  const box = (name: string) => screen.getByRole('checkbox', { name });
+  const rowCount = () => review()!.querySelectorAll('li').length;
+
+  it('lists a line once with all its multis, each with its own checkbox', async () => {
+    openEditor([LINE]);
+    await press('find all');
+    expect(rowCount()).toBe(1);
+    expect(review()!.querySelectorAll('mark')).toHaveLength(10);
+
+    const whole = box('All 2 multis of line 1');
+    expect(whole).toBeChecked();
+    fireEvent.click(box(SECOND));
+    expect(whole).not.toBeChecked();
+    expect(review()!.querySelectorAll('mark[data-left-out]')).toHaveLength(5);
+    fireEvent.click(whole);
+    expect(box(SECOND)).toBeChecked();
+    fireEvent.click(whole);
+    expect(box(FIRST)).not.toBeChecked();
+    expect(box(SECOND)).not.toBeChecked();
+  });
+
+  it('keeps the ticks when the view changes, and remembers the view', async () => {
+    const { unmount } = openEditor([LINE]);
+    await press('find all');
+    fireEvent.click(box(SECOND));
+    fireEvent.click(screen.getByRole('radio', { name: 'One by one' }));
+    expect(rowCount()).toBe(2);
+    expect(box(FIRST)).toBeChecked();
+    expect(box(SECOND)).not.toBeChecked();
+
+    unmount();
+    openEditor([LINE]);
+    await press('find all');
+    expect(rowCount()).toBe(2);
+  });
+
+  const highlighted = () =>
+    [...review()!.querySelectorAll('mark[data-highlighted]')].map((mark) => mark.textContent);
+
+  it('makes the multi pointed at and what it rhymes with stand out', async () => {
+    openEditor([KEELAN, KUNTIAN]);
+    await press('find all');
+    const rhyme = screen.getByRole('button', { name: 'rhymes with line 2' });
+    fireEvent.mouseEnter(rhyme);
+    expect(highlighted()).toEqual(['daw', 'tong', 'Kee', 'lan', 'pa', 'kun', 'ti', 'an']);
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    fireEvent.mouseLeave(rhyme);
+    expect(highlighted()).toEqual([]);
+  });
+
+  it('shows the rhyming line when it is not in the list', async () => {
+    openEditor([KEELAN, KUNTIAN]);
+    await press('find in line 1');
+    fireEvent.focus(screen.getByRole('button', { name: 'rhymes with line 2' }));
+    expect(screen.getByRole('tooltip')).toHaveTextContent(`Line 2${KUNTIAN}`);
   });
 });
 

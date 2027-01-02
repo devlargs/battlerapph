@@ -311,6 +311,8 @@ lines). Drafts live in that hook only: never put one in `rhymeTags`, because the
 become tags in `handleApproveMultis`, after an admin approved them in `ReviewMultisModal`.
 Only the Save button opens the review, and only when a line changed since loading has a
 draft; an automatic save just updates the count. **Review multis** always opens it.
+`ReviewMultisList` draws both views (a row per line, or per multi). Its rows are memoised and
+share one tooltip, because a battle can have over 500 drafts: keep their props stable.
 `lib/find-multis.ts` (pure) holds the matching rule: any part of a line can rhyme with
 another part of it or of a line at most `DRAFT_LINE_DISTANCE` away. Where both parts end a
 phrase, `SHORTEST_DRAFT` syllables are enough; elsewhere it takes

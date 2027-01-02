@@ -42,9 +42,64 @@
   color: inherit;
 }
 
-.item[data-left-out] .syllable {
+.syllable[data-left-out] {
   background: none;
   box-shadow: inset 0 -1px var(--rhyme-color);
+}
+
+.view {
+  align-self: flex-start;
+}
+
+/* One of several multis of a line, below the line's text. */
+.entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--mantine-spacing-xs);
+  align-items: start;
+  margin-top: 6px;
+}
+
+.entry[data-left-out] {
+  opacity: 0.75;
+}
+
+.phraseSyllable {
+  box-shadow: inset 0 -2px var(--rhyme-color);
+}
+
+.partner {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.partner:hover,
+.partner:focus-visible {
+  color: var(--mantine-color-text);
+}
+
+.partner:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+/* The multi pointed at and what it rhymes with; also when it is left out. */
+.item .syllable[data-highlighted] {
+  background: color-mix(in srgb, var(--rhyme-color) 55%, transparent);
+  box-shadow: inset 0 -2px var(--rhyme-color);
+  color: var(--mantine-color-text);
+  outline: 2px solid var(--mantine-color-text);
+}
+
+.item[data-highlighted] {
+  background: var(--mantine-color-default-hover);
 }
 
 .sounds {
@@ -56,4 +111,19 @@
   padding: var(--mantine-spacing-sm);
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
+}
+
+.line {
+  min-width: 0;
+}
+
+.preview {
+  padding: var(--mantine-spacing-xs);
+  border: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+}
+
+.previewLine + .previewLine {
+  margin-top: 6px;
 }
