@@ -99,6 +99,7 @@ export function Events() {
         }
         advancedFilters={[
           {
+            kind: 'multi',
             key: 'videoStatus',
             label: 'Battle videos',
             placeholder: 'Any',

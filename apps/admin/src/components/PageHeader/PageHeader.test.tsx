@@ -59,4 +59,45 @@ describe('PageHeader', () => {
     fireEvent.click(screen.getByLabelText(/Most battles/));
     expect(onChange).toHaveBeenCalledWith(true);
   });
+
+  it('offers options that exclude each other in a dropdown, counted once and clearable', async () => {
+    const onChange = vi.fn();
+    const header = (value: string | null) => (
+      <MantineProvider>
+        <PageHeader
+          title={mockTitle}
+          advancedFilters={[
+            {
+              kind: 'single',
+              key: 'video',
+              label: 'Video',
+              placeholder: 'With or without',
+              options: [
+                { value: 'yes', label: 'Has video' },
+                { value: 'no', label: 'No video yet' },
+              ],
+              value,
+              onChange,
+            },
+          ]}
+        />
+      </MantineProvider>
+    );
+    const { rerender } = render(header(null));
+    expect(screen.queryByLabelText(/^\d+ on$/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /advanced filters/i }));
+
+    fireEvent.click(await screen.findByRole('textbox', { name: 'Video', hidden: true }));
+    const option = screen.getByRole('option', { name: 'Has video', hidden: true });
+    fireEvent.mouseDown(option);
+    fireEvent.click(option);
+    expect(onChange).toHaveBeenLastCalledWith('yes', expect.anything());
+
+    rerender(header('yes'));
+    expect(screen.getByLabelText('1 on')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Video', hidden: true })).toHaveValue('Has video');
+
+    fireEvent.click(screen.getByRole('option', { name: 'Has video', hidden: true }));
+    expect(onChange).toHaveBeenLastCalledWith(null, null);
+  });
 });

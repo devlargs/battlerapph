@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
 import { AuthGuard } from './components/AuthGuard/AuthGuard';
 import { Layout } from './components/Layout/Layout';
 import { NotFound, RouteError } from './components/RouteStatus';
@@ -18,11 +18,10 @@ import { Techniques } from './pages/Techniques';
 import { Tournaments } from './pages/Tournaments';
 import { TournamentBracketPage } from './pages/Tournaments/TournamentBracketPage';
 import { Users } from './pages/Users';
-import { Verses } from './pages/Verses';
 import { BattleVersesPage } from './pages/Verses/BattleVersesPage';
 import { YoutubeUploads } from './pages/YoutubeUploads';
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: '/admin',
     element: (
@@ -40,7 +39,7 @@ export const router = createBrowserRouter([
       { path: '/admin/feedbacks', element: <Feedbacks /> },
       { path: '/admin/contacts', element: <Contacts /> },
       { path: '/admin/founders', element: <Founders /> },
-      { path: '/admin/verses', element: <Verses /> },
+      { path: '/admin/verses', element: <Navigate to="/admin/battles" replace /> },
       { path: '/admin/battles/:battleId/verses', element: <BattleVersesPage /> },
       { path: '/admin/events', element: <Events /> },
       { path: '/admin/battles', element: <Battles /> },
@@ -63,4 +62,6 @@ export const router = createBrowserRouter([
     element: <NotFound standalone />,
     errorElement: <RouteError />,
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);

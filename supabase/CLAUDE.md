@@ -333,7 +333,7 @@ signing in with the same verified email is linked to their imported account.
 bucket. Run `--dry-run` first.
 
 The API's "generate verse" mutation is now the **Generate Verse** button on
-the admin console's Verses list (superadmin, local dev console only: yt-dlp +
+the admin console's Battles list (superadmin, local dev console only: yt-dlp +
 ffmpeg + whisper.cpp on your machine, saved through `save_battle_verses` with
 your own session). See `apps/admin/CLAUDE.md`.
 

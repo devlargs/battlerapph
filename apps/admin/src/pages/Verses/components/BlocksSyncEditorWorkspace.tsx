@@ -962,7 +962,8 @@ export function BlocksSyncEditorWorkspace({
     commitHistory('bulk.judging');
     notifications.show({
       title: `Moved ${count} line${count === 1 ? '' : 's'} to ${moved.speaker}`,
-      message: 'After saving, open Judging in the Verses list to pick the judge and the vote.',
+      message:
+        'After saving, open Judging from the battle’s More menu on the Battles page to pick the judge and the vote.',
       color: 'green',
     });
   }, [clearSelection, commitHistory, emceeAliases, lines, onLinesChange, selectedLineIds]);

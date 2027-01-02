@@ -27,6 +27,7 @@ None.
 - `verse-editing`: the requirements about the separate Verses list are removed.
 - `admin-content-lists`: the default-order and views-on-hover examples name the Battles page, and the Advanced filters panel may offer pick-one dropdowns.
 - `admin-live-updates`: live changes and presence markers are described for the one list.
+- `admin-access`: the sidebar no longer links to Verses.
 - `verse-generation`: Generate Verse is offered in the Battles list.
 
 ## Impact

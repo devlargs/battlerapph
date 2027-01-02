@@ -5,24 +5,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
 import { fetchBattleVerses, saveBattleVerses, useBattlesQuery } from '@/api/battles';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
-import type { UserRole } from '@/types/database';
-import { queryClient } from '@/utils/queryClient';
+import { TranscriptionQueue } from '@/pages/Verses/components/TranscriptionQueue';
 import {
   clearFinished,
   startTranscriptionQueue,
   UNAVAILABLE_RETRY_MS,
   useTranscriptionQueue,
   type QueueEntry,
-} from '../store/useTranscriptionQueue';
-import { TranscriptionQueue } from './TranscriptionQueue';
-import { VersesTable } from './VersesTable';
+} from '@/pages/Verses/store/useTranscriptionQueue';
+import type { UserRole } from '@/types/database';
+import { queryClient } from '@/utils/queryClient';
+import { BattlesTable } from './BattlesTable';
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/components/BattleLive/BattleLive', () => ({ BattleEditorsBadge: () => null }));
+vi.mock('./SetFeaturedBattleModal', () => ({ SetFeaturedBattleModal: () => null }));
 vi.mock('@/api/battles', () => ({
   battleKeys: { all: ['battles'] },
   useBattlesQuery: vi.fn(),
   useUpdateBattleFlags: () => ({ mutateAsync: vi.fn() }),
+  useDeleteBattle: () => ({ mutateAsync: vi.fn() }),
   fetchBattleVerses: vi.fn(),
   saveBattleVerses: vi.fn(),
 }));
@@ -37,6 +39,10 @@ const battle = (
   name,
   status,
   youtubeId,
+  youtubeVideoUrls: [],
+  type: 'ONE_VS_ONE',
+  event: null,
+  winners: [],
   promo: false,
   verseIsComplete: false,
   judging: [],
@@ -68,7 +74,7 @@ const showTable = (role: UserRole) => {
     <MemoryRouter>
       <QueryClientProvider client={queryClient}>
         <MantineProvider env="test">
-          <VersesTable />
+          <BattlesTable />
           {role === 'superadmin' && <TranscriptionQueue />}
         </MantineProvider>
       </QueryClientProvider>

@@ -1,8 +1,19 @@
 import { create } from 'zustand';
-import type { BattleType } from '@/types/database';
+import type { BattleType, VerseStatus } from '@/types/database';
 import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-export type BattleSortBy = 'createdAt' | 'name' | 'event' | 'date' | 'youtubeViews';
+export type BattleSortBy =
+  'createdAt' | 'updatedAt' | 'name' | 'event' | 'status' | 'date' | 'youtubeViews';
+
+/** The list's order until an admin picks another: most recently updated first. */
+export const DEFAULT_BATTLE_SORT = {
+  sortBy: 'updatedAt',
+  sortOrder: 'desc',
+} as const satisfies { sortBy: BattleSortBy; sortOrder: 'asc' | 'desc' };
+
+export type BattleVideoFilter = 'HAS_VIDEO' | 'NO_VIDEO';
+
+const STATUS_ORDER: VerseStatus[] = ['EMPTY', 'IN_PROGRESS', 'PUBLISHED'];
 
 /** The battle being edited, as the form needs it (plus what saving compares against). */
 export interface UpdateBattleFormInput {
@@ -38,16 +49,23 @@ type UseBattleStoreProps = CommonPaginationStoreProps & {
   createDefaults: CreateBattleDefaults;
   openCreate: (defaults: CreateBattleDefaults) => void;
   resetBattleStore: () => void;
-  sortBy?: BattleSortBy;
-  setSortBy: (value?: BattleSortBy) => void;
+  sortBy: BattleSortBy;
+  setSortBy: (value: BattleSortBy) => void;
+  /** The battle's own completeness, not its verses'. */
   isCompleteFilter?: boolean;
   setIsCompleteFilter: (value?: boolean) => void;
   /** Only non-promo battles with no winner recorded yet. */
   noWinnerFilter: boolean;
   setNoWinnerFilter: (value: boolean) => void;
-  /** Only battles with no YouTube video yet. */
-  noVideoFilter: boolean;
-  setNoVideoFilter: (value: boolean) => void;
+  /** Battles with, or without, a YouTube video; null lists both. */
+  videoFilter: BattleVideoFilter | null;
+  setVideoFilter: (value: BattleVideoFilter | null) => void;
+  /** Verse statuses to list, always in the same order so equal selections share a query; empty lists all. */
+  statusFilter: VerseStatus[];
+  setStatusFilter: (statuses: VerseStatus[]) => void;
+  /** Whether the battle's verses are marked complete. */
+  verseIsCompleteFilter?: boolean;
+  setVerseIsCompleteFilter: (value?: boolean) => void;
 };
 
 const initialValues: UpdateBattleFormInput = {
@@ -98,14 +116,20 @@ export const useBattle = create<UseBattleStoreProps>((set) => {
     setLimit: (value: number) => set({ limit: value }),
     page: 1,
     setPage: (page: number) => set({ page }),
+    sortOrder: DEFAULT_BATTLE_SORT.sortOrder,
     setSortOrder: (value?: 'asc' | 'desc') => set({ sortOrder: value }),
-    sortBy: undefined,
-    setSortBy: (sortBy?: BattleSortBy) => set({ sortBy }),
+    sortBy: DEFAULT_BATTLE_SORT.sortBy,
+    setSortBy: (sortBy: BattleSortBy) => set({ sortBy }),
     isCompleteFilter: undefined,
     setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
     noWinnerFilter: false,
     setNoWinnerFilter: (noWinnerFilter: boolean) => set({ noWinnerFilter }),
-    noVideoFilter: false,
-    setNoVideoFilter: (noVideoFilter: boolean) => set({ noVideoFilter }),
+    videoFilter: null,
+    setVideoFilter: (videoFilter: BattleVideoFilter | null) => set({ videoFilter }),
+    statusFilter: [],
+    setStatusFilter: (statuses: VerseStatus[]) =>
+      set({ statusFilter: STATUS_ORDER.filter((status) => statuses.includes(status)) }),
+    verseIsCompleteFilter: undefined,
+    setVerseIsCompleteFilter: (verseIsCompleteFilter?: boolean) => set({ verseIsCompleteFilter }),
   };
 });

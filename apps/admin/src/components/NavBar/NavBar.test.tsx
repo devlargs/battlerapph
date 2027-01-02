@@ -43,7 +43,7 @@ describe('Navbar', () => {
     expect(screen.getByText('Emcees')).toBeInTheDocument();
     expect(screen.getByText('Leagues')).toBeInTheDocument();
     expect(screen.getByText('Locations')).toBeInTheDocument();
-    expect(screen.getByText('Verses')).toBeInTheDocument();
+    expect(screen.queryByText('Verses')).not.toBeInTheDocument();
     expect(screen.getByText('Events')).toBeInTheDocument();
     expect(screen.getByText('Battles')).toBeInTheDocument();
   });
@@ -66,7 +66,6 @@ describe('Navbar', () => {
     expect(screen.queryByText('Emcees')).not.toBeInTheDocument();
     expect(screen.queryByText('Leagues')).not.toBeInTheDocument();
     expect(screen.queryByText('Locations')).not.toBeInTheDocument();
-    expect(screen.queryByText('Verses')).not.toBeInTheDocument();
     expect(screen.queryByText('Events')).not.toBeInTheDocument();
     expect(screen.queryByText('Battles')).not.toBeInTheDocument();
   });
@@ -74,7 +73,7 @@ describe('Navbar', () => {
   it('navigates to correct route when clicking nav items', () => {
     render(<Navbar />);
 
-    const navItems = ['Emcees', 'Leagues', 'Locations', 'Verses', 'Events', 'Battles'];
+    const navItems = ['Emcees', 'Leagues', 'Locations', 'Events', 'Battles'];
 
     navItems.forEach((item, _index) => {
       const navItem = screen.getByText(item);

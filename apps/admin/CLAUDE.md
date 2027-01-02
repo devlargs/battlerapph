@@ -84,6 +84,16 @@ header cell, render `columnsMenu`, and skip headers and cells that are not
 resize. Tables with the same column accessors would share both, so give one of
 them a `resizeKey`.
 
+## Battles list
+
+`pages/Battles` is the only list of battles; the old Verses page is merged into it
+and `/admin/verses` redirects there. `pages/Verses` holds the verse editor, the
+Judging window and the transcription queue, not a list. `isCompleteFilter` is the
+battle's own flag and `verseIsCompleteFilter` its verses'. Row actions live in
+`BattleRowActions.tsx`: daily ones are buttons, the rest go in the **More** menu.
+An advanced filter is a switch, or a dropdown with `kind: 'multi'` (pick several)
+or `kind: 'single'` (options that exclude each other).
+
 ## Floating video
 
 Every floating YouTube window is `components/YoutubeFloater/YoutubeFloater`
@@ -156,7 +166,7 @@ full form stays on the Locations page.
 
 ## Live battle updates
 
-`src/api/battleLive.ts`: the Battles, Verses and verse editor pages join the
+`src/api/battleLive.ts`: the Battles and verse editor pages join the
 private Realtime channel `admin:battles` (`useBattleLiveUpdates`, one shared
 channel). The database broadcasts `battle_changed` (`{ id, op, versesChanged,
 byId, byName }`, never lyrics) for every battle change a signed-in user makes;
@@ -307,7 +317,7 @@ time. Comments are plain text, because the website prints them as text.
 
 ## Generate Verse (local dev only)
 
-Superadmins get a **Generate Verse** button on Empty battles in the Verses
+Superadmins get a **Generate Verse** button on Empty battles in the Battles
 list, only when the console runs from `npm run admin`; it is disabled while the
 battle has no `youtubeId`. Nothing hosted can run
 yt-dlp, ffmpeg or whisper.cpp, so the Vite dev server does it:
@@ -355,7 +365,7 @@ draft just looks short. `findVerseGaps` reports a minute or more without a line,
 whatever the cause.
 
 The buttons, the queue and that code exist only behind `import.meta.env.DEV`
-in `VersesTable.tsx`, `BlocksSyncEditorWorkspace.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:
+in `BattleRowActions.tsx`, `BlocksSyncEditorWorkspace.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:
 after a change here, `npm run build` and check that
 `grep -rE "generate-verse|transcription-queue|Generate verse range" dist` finds
 nothing. Do not pass `-nt` to `whisper-cli`; it breaks the line times.

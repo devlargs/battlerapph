@@ -35,7 +35,7 @@ This template comes with the following features:
 
 ## Generate Verse (local only)
 
-Superadmins get a **Generate Verse** button on Empty battles in the Verses
+Superadmins get a **Generate Verse** button on Empty battles in the Battles
 list, but only in the console started with `npm run admin`. It transcribes the
 battle's YouTube audio on your own computer and saves a draft of the lines.
 The deployed console has no such button.

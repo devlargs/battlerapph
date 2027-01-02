@@ -128,7 +128,7 @@ The admin console SHALL have one list of battles, on the Battles page, and its m
 - **THEN** the Battles page opens, and the browser's Back button does not return to the old address
 
 #### Scenario: Leaving the editor
-- **WHEN** an admin clicks "Back to battles" or Cancel in the verse editor
+- **WHEN** an admin clicks "Back to battles" or Close in the verse editor
 - **THEN** the Battles page opens
 
 ## MODIFIED Requirements

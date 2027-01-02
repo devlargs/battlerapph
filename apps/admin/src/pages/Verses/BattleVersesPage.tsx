@@ -584,8 +584,8 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     <Stack gap="md" style={{ height: 'calc(100vh - 120px)', minHeight: 400 }}>
       <Group justify="space-between" align="flex-start" wrap="wrap">
         <Box>
-          <Anchor component={Link} to="/admin/verses" size="sm" mb="xs">
-            Back to verses
+          <Anchor component={Link} to="/admin/battles" size="sm" mb="xs">
+            Back to battles
           </Anchor>
           <Title order={2}>{battle.name}</Title>
           <Text size="sm" c="dimmed">
@@ -600,7 +600,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
 
         <Group gap="sm">
           <YoutubePlayerToggle />
-          <Button variant="default" onClick={() => navigate('/admin/verses')}>
+          <Button variant="default" onClick={() => navigate('/admin/battles')}>
             Close
           </Button>
           <Button onClick={handleSave} loading={isSavingManually}>
@@ -672,8 +672,8 @@ export function BattleVersesPage() {
     return (
       <Stack gap="md">
         <Text c="dimmed">Missing battle id.</Text>
-        <Anchor component={Link} to="/admin/verses">
-          Back to verses
+        <Anchor component={Link} to="/admin/battles">
+          Back to battles
         </Anchor>
       </Stack>
     );
@@ -687,8 +687,8 @@ export function BattleVersesPage() {
     return (
       <Stack gap="md">
         <Text c="dimmed">Battle not found.</Text>
-        <Anchor component={Link} to="/admin/verses">
-          Back to verses
+        <Anchor component={Link} to="/admin/battles">
+          Back to battles
         </Anchor>
       </Stack>
     );
