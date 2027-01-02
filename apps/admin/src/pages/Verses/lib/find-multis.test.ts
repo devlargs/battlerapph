@@ -6,6 +6,7 @@ import {
   getLineSignature,
   keepGroups,
   mergeDrafts,
+  tickAll,
   updateDraft,
   type DraftMulti,
 } from '@/pages/Verses/lib/find-multis';
@@ -359,6 +360,21 @@ describe('updateDraft', () => {
     expect(
       updateDraft([first, second, other], second.id, { ...wide, isTicked: false })[0].isTicked
     ).toBe(true);
+  });
+});
+
+describe('tickAll', () => {
+  it('keeps the ticked one of two that overlap', () => {
+    const [first, second] = find(toLines('ifliflex mabuti, until best pa huli'));
+    const wide = {
+      ...second,
+      syllables: [...first.syllables, ...second.syllables],
+      isTicked: true,
+    };
+    const ticks = (drafts: DraftMulti[]) => drafts.map((draft) => draft.isTicked);
+    expect(ticks(tickAll([first, wide], true))).toEqual([false, true]);
+    expect(ticks(tickAll([first, second], true))).toEqual([true, true]);
+    expect(ticks(tickAll([first, wide], false))).toEqual([false, false]);
   });
 });
 

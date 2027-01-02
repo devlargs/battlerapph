@@ -20,4 +20,4 @@ None.
 
 ## Impact
 
-- `apps/admin/src/pages/Verses`: `components/ReviewMultisModal.tsx`, `components/ReviewMultisList.tsx`, `lib/find-multis.ts`, tests and the changelog. No other app, database or dependency change.
+- `apps/admin/src/pages/Verses`: `components/ReviewMultisModal.tsx`, `lib/find-multis.ts`, tests and the changelog. No other app, database or dependency change.

@@ -552,6 +552,21 @@ export function updateDraft(
     : updated;
 }
 
+/** Ticks or unticks all of these. Of two that overlap, the one already ticked stays. */
+export function tickAll(drafts: DraftMulti[], isTicked: boolean): DraftMulti[] {
+  if (!isTicked) {
+    return drafts.map((draft) => ({ ...draft, isTicked }));
+  }
+  const ticked = drafts.filter((draft) => draft.isTicked);
+  for (const draft of drafts) {
+    if (!draft.isTicked && !ticked.some((other) => isOverlappingDraft(draft, other))) {
+      ticked.push(draft);
+    }
+  }
+  const ids = new Set(ticked.map((draft) => draft.id));
+  return drafts.map((draft) => ({ ...draft, isTicked: ids.has(draft.id) }));
+}
+
 const isWordAt = (text: string, word: string, start: number, end: number) =>
   text.slice(start, end).toLowerCase() === word.toLowerCase();
 

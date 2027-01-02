@@ -439,6 +439,38 @@ describe('the lines of the review', () => {
   });
 });
 
+describe('ticking all', () => {
+  const ticked = () =>
+    within(review()!)
+      .getAllByRole('checkbox', { name: /^Line/ })
+      .map((box) => (box as HTMLInputElement).checked);
+
+  it('ticks and unticks every draft, without saving', async () => {
+    openEditor([KEELAN, KUNTIAN, 'wala', 'iba', 'bago', 'threat sa loonie', 'best pa huli']);
+    await press('find all');
+    expect(ticked()).toEqual([true, true, false, false]);
+    expect(review()).toHaveTextContent('2 of 4 ticked');
+
+    await press('Select all');
+    expect(ticked()).toEqual([true, true, true, true]);
+    expect(screen.getByRole('button', { name: 'Select all' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Approve 4 ticked' })).toBeInTheDocument();
+
+    await press('Deselect all');
+    expect(ticked()).toEqual([false, false, false, false]);
+    expect(screen.getByRole('button', { name: 'Deselect all' })).toBeDisabled();
+    expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it('leaves drafts outside the review alone', async () => {
+    openEditor([KEELAN, KUNTIAN]);
+    await press('find in line 1');
+    await press('Deselect all');
+    await press('review');
+    expect(ticked()).toEqual([false, true]);
+  });
+});
+
 describe('approving one multi', () => {
   const PAIR = ['Palupitan na ng bara', 'Kahit paborito ka ng masa', 'tanga di na to kagaya'];
   const names = () =>

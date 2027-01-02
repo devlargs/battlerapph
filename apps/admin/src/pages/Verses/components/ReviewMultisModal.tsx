@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { MultiSoundsNotice } from '@/pages/Verses/components/MultiSoundsNotice';
 import { ReviewMultisList } from '@/pages/Verses/components/ReviewMultisList';
-import { colorDrafts, type DraftMulti } from '@/pages/Verses/lib/find-multis';
+import { colorDrafts, tickAll, type DraftMulti } from '@/pages/Verses/lib/find-multis';
 import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
@@ -46,6 +46,27 @@ function Review({
         which is highlighted when you point at it. Nothing is on the website until you approve it.
       </Text>
       <MultiSoundsNotice />
+      <Group gap="xs">
+        <Text size="sm" c="dimmed">
+          {ticked.length.toLocaleString()} of {drafts.length.toLocaleString()} ticked
+        </Text>
+        <Button
+          size="compact-sm"
+          variant="subtle"
+          disabled={ticked.length === drafts.length}
+          onClick={() => onChange(tickAll(drafts, true))}
+        >
+          Select all
+        </Button>
+        <Button
+          size="compact-sm"
+          variant="subtle"
+          disabled={ticked.length === 0}
+          onClick={() => onChange(tickAll(drafts, false))}
+        >
+          Deselect all
+        </Button>
+      </Group>
       <ReviewMultisList
         drafts={drafts}
         colored={colored}
