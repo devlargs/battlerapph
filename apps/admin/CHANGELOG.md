@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: in the verse editor, an emcee can now be referenced only once per battle. If you highlight text and pick an emcee that was already referenced, a message says so and names the line, and the reference cannot be added. Repeated references from before stay until you delete them
 - feat: the verse editor now finds multis for you. After you click **Save**, **Draft multis** lists the multis it found at the start, middle and end of each line, also several in one line, with their syllables, sounds and colours. Untick the wrong ones, press **Edit** to fix the syllables, sounds or colours of one, then **Approve**. Rows that start unticked are less certain: when two lines rhyme at the end, like "ka ng masa" and "to kagaya", they show what may also rhyme before it, like "kahit pa" and "nga di na". Tick the ones you want. Nothing is saved or shown on the website until you approve it. When the editor saves by itself, no window opens; **Review multis** shows how many are waiting. For lyrics that were already there, use **Find multis**, on the selected lines or on all of them
 - feat: the new **Multi Sounds** page lists how words are split and said in a multi, for words that are not said as they are spelled, like imagery (I-I-I) and blades of chaos (E-O-E-O). Draft multis and the **Highlight multis** form use it. When you correct a multi, tick **Remember** to add the word there
 - feat: a saved multi can now be edited. Open the line's rhyme window and press the pencil next to it

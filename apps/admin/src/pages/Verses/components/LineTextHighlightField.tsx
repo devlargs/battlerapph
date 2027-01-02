@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MdDelete, MdLink } from 'react-icons/md';
-import { Button, Group, Popover, Text, Textarea } from '@mantine/core';
+import { Alert, Button, Group, Popover, Text, Textarea } from '@mantine/core';
 import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
 import {
   createReferenceId,
+  findSameEmceeReference,
   formatReferenceSummary,
   REFERENCE_KIND_LABELS,
   REFERENCE_KINDS_BY_SCOPE,
@@ -29,6 +30,8 @@ type LineTextHighlightFieldProps = {
   rhymeSyllables?: EditableRhymeSyllable[];
   /** Every multi of the battle; set while highlighting text tags a multi. */
   multiTags?: EditableLineRhymeTag[];
+  /** Every reference of the battle. */
+  allReferences: EditableVerseReference[];
   lineReferences: EditableVerseReference[];
   highlightReferences: EditableVerseReference[];
   onTextChange: (text: string) => void;
@@ -71,6 +74,7 @@ export function LineTextHighlightField({
   lines,
   rhymeSyllables,
   multiTags,
+  allReferences,
   lineReferences,
   highlightReferences,
   onTextChange,
@@ -186,8 +190,13 @@ export function LineTextHighlightField({
     return () => document.removeEventListener('mousedown', handleDocumentMouseDown);
   }, [closePopover, popoverOpened, textInputId]);
 
+  const sameEmceeReference = draftReference
+    ? findSameEmceeReference(allReferences, draftReference)
+    : undefined;
+  const sameEmceeLineIndex = lines.findIndex((item) => item.id === sameEmceeReference?.lineId);
+
   const handleSaveReference = () => {
-    if (!draftReference) {
+    if (!draftReference || sameEmceeReference) {
       return;
     }
 
@@ -297,6 +306,15 @@ export function LineTextHighlightField({
                     setDraftReference((current) => (current ? { ...current, ...patch } : current))
                   }
                 />
+                {sameEmceeReference ? (
+                  <Alert color="red" variant="light" p="xs" mt="sm">
+                    <Text size="sm">
+                      This emcee was already referenced
+                      {sameEmceeLineIndex >= 0 ? ` on line ${sameEmceeLineIndex + 1}` : ''}. An
+                      emcee can only be referenced once per battle.
+                    </Text>
+                  </Alert>
+                ) : null}
                 <Group gap="xs" mt="sm" grow>
                   {isEditing ? (
                     <Button
@@ -312,6 +330,7 @@ export function LineTextHighlightField({
                   <Button
                     size="xs"
                     leftSection={<MdLink size={14} />}
+                    disabled={sameEmceeReference !== undefined}
                     onClick={handleSaveReference}
                   >
                     {isEditing ? 'Save changes' : 'Add highlight reference'}

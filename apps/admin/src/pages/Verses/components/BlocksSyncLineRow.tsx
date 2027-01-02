@@ -52,6 +52,8 @@ type BlocksSyncLineRowProps = {
   /** Every multi of the battle; set while highlighting text tags a multi. */
   multiTags?: EditableLineRhymeTag[];
   hasReferences: boolean;
+  /** Every reference of the battle. */
+  allReferences: EditableVerseReference[];
   lineReferences: EditableVerseReference[];
   highlightReferences: EditableVerseReference[];
   onToggleSelect: (lineId: number, shiftKey: boolean) => void;
@@ -99,6 +101,7 @@ export const BlocksSyncLineRow = memo(
     rhymeSyllables,
     multiTags,
     hasReferences,
+    allReferences,
     lineReferences,
     highlightReferences,
     onToggleSelect,
@@ -274,6 +277,7 @@ export const BlocksSyncLineRow = memo(
             lines={allLines}
             rhymeSyllables={rhymeSyllables}
             multiTags={multiTags}
+            allReferences={allReferences}
             lineReferences={lineReferences}
             highlightReferences={highlightReferences}
             onTextChange={(text) => onLineChange(line.id, { text })}

@@ -286,6 +286,23 @@ export function getHighlightReferencesForLine(
   );
 }
 
+/** Another reference of the battle to the emcee this one points at: an emcee is referenced once. */
+export function findSameEmceeReference(
+  references: EditableVerseReference[],
+  reference: EditableVerseReference
+): EditableVerseReference | undefined {
+  if (reference.kind !== 'highlight-emcee' || !reference.targetEmceeId) {
+    return undefined;
+  }
+
+  return references.find(
+    (other) =>
+      other.id !== reference.id &&
+      other.kind === 'highlight-emcee' &&
+      other.targetEmceeId === reference.targetEmceeId
+  );
+}
+
 export function formatReferenceSummary(
   reference: EditableVerseReference,
   options?: {

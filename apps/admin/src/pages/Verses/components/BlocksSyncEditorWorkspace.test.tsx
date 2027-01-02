@@ -5,6 +5,7 @@ import { MantineProvider } from '@mantine/core';
 import type { YoutubePlayback } from '@/hooks/useYoutubePlayer';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
+import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
@@ -67,7 +68,16 @@ vi.mock('@/pages/Verses/components/VerseGroupModal', () => ({
 }));
 
 vi.mock('@/pages/Verses/components/ReferenceFormFields', () => ({
-  ReferenceFormFields: () => null,
+  ReferenceFormFields: ({
+    onChange,
+  }: {
+    onChange: (patch: Partial<EditableVerseReference>) => void;
+  }) =>
+    ['Loonie', 'Abra'].map((name) => (
+      <button key={name} type="button" onClick={() => onChange({ targetEmceeId: name })}>
+        Pick {name}
+      </button>
+    )),
 }));
 
 // jsdom has no layout, so the real virtualizer would render no rows.
@@ -94,16 +104,19 @@ vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 let currentLines: EditableVerseLine[] = [];
 let currentTags: EditableLineRhymeTag[] = [];
 let currentGroups: EditableVerseGroup[] = [];
+let currentReferences: EditableVerseReference[] = [];
 
 function Editor({
   verseGroups: initialGroups = [],
   canMoveToJudging = true,
   speakers = ['Speaker 0', 'Speaker 1', 'Speaker 2'],
   rhymeTags: initialTags = [],
+  references: initialReferences = [],
   draftMultiCount,
 }: {
   draftMultiCount?: number;
   rhymeTags?: EditableLineRhymeTag[];
+  references?: EditableVerseReference[];
   speakers?: string[];
   verseGroups?: EditableVerseGroup[];
   canMoveToJudging?: boolean;
@@ -122,6 +135,8 @@ function Editor({
   currentTags = rhymeTags;
   const [verseGroups, setVerseGroups] = useState(initialGroups);
   currentGroups = verseGroups;
+  const [references, setReferences] = useState(initialReferences);
+  currentReferences = references;
   const noop = () => {};
   return (
     <BlocksSyncEditorWorkspace
@@ -131,7 +146,7 @@ function Editor({
       lines={lines}
       verseGroups={verseGroups}
       rhymeTags={rhymeTags}
-      references={[]}
+      references={references}
       emceeAliases={[]}
       extraSpeakers={[]}
       removedSpeakers={[]}
@@ -155,7 +170,7 @@ function Editor({
       draftMultiCount={draftMultiCount}
       onFindMultis={onFindMultis}
       onReviewMultis={onReviewMultis}
-      onReferencesChange={noop}
+      onReferencesChange={setReferences}
       onExtraSpeakersChange={noop}
       onRemovedSpeakersChange={noop}
       onExtraRoundsChange={noop}
@@ -651,6 +666,72 @@ describe('highlight multis', () => {
     highlight('Unang bara', 'bara');
     expect(screen.queryByRole('textbox', { name: 'Syllables' })).not.toBeInTheDocument();
     expect(screen.getByText(/Add highlight reference for/)).toBeInTheDocument();
+  });
+});
+
+describe('referencing an emcee', () => {
+  const toLoonie = (id: string, lineId: number): EditableVerseReference => ({
+    id,
+    scope: 'highlight',
+    kind: 'highlight-emcee',
+    lineId,
+    start: 0,
+    end: 5,
+    targetEmceeId: 'Loonie',
+  });
+  const highlightSagot = () => {
+    const field = screen.getByDisplayValue<HTMLTextAreaElement>('Sagot');
+    field.setSelectionRange(0, 5);
+    fireEvent.mouseUp(field);
+  };
+  const pick = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name: `Pick ${name}` }));
+  const addButton = () => screen.getByRole('button', { name: 'Add highlight reference' });
+
+  it('refuses an emcee the battle already references, and says where', () => {
+    render(<Editor references={[toLoonie('a', 1)]} />, { wrapper: InstantMantine });
+    highlightSagot();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    pick('Loonie');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'This emcee was already referenced on line 2.'
+    );
+    expect(addButton()).toBeDisabled();
+
+    pick('Abra');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(addButton());
+    expect(currentReferences.map((reference) => reference.targetEmceeId)).toEqual([
+      'Loonie',
+      'Abra',
+    ]);
+  });
+
+  it('lets the only reference be saved, then deleted and added again', () => {
+    render(<Editor references={[toLoonie('a', 1)]} />, { wrapper: InstantMantine });
+    const open = () => fireEvent.click(screen.getByRole('button', { name: /Emcee reference/ }));
+    open();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(currentReferences).toEqual([]);
+
+    highlightSagot();
+    pick('Loonie');
+    fireEvent.click(addButton());
+    expect(currentReferences).toHaveLength(1);
+  });
+
+  it('keeps repeats from before, which can be deleted', () => {
+    render(<Editor references={[toLoonie('a', 1), toLoonie('b', 2)]} />, {
+      wrapper: InstantMantine,
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Sagot · Emcee reference/ }));
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(currentReferences.map((reference) => reference.id)).toEqual(['a']);
   });
 });
 

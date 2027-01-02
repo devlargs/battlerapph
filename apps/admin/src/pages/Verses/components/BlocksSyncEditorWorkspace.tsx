@@ -1714,6 +1714,7 @@ export function BlocksSyncEditorWorkspace({
                       rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
                       multiTags={highlightsMultis ? rhymeTags : undefined}
                       hasReferences={(referenceCountByLineId.get(line.id) ?? 0) > 0}
+                      allReferences={references}
                       lineReferences={lineReferencesByLineId.get(line.id) ?? []}
                       highlightReferences={highlightReferencesByLineId.get(line.id) ?? []}
                       allLines={lines}

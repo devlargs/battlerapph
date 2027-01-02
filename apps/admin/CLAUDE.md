@@ -275,6 +275,10 @@ Its rhyme colours are painted by a layer behind the textarea
 (`LineTextHighlightField`); style the text only through the shared `.text` class,
 or the two wrap differently and the marks slip off their syllables.
 
+An emcee is referenced once per battle: the highlight reference form refuses a second one
+(`findSameEmceeReference`). Saving does not check it, because older battles have repeats and
+a refused save would stop every edit there.
+
 **Highlight multis** makes a text highlight open `components/MultiForm` instead
 of the reference form (the line's rhyme window uses the same form).
 `lib/multis.ts` (pure) splits the text into syllables, guesses each one's vowel
