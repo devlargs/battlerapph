@@ -51,11 +51,15 @@ export function BattleRowActions({ battle, onUpdate, onFeature }: BattleRowActio
       <Button size="compact-xs" color="yellow" autoContrast onClick={onUpdate}>
         Update
       </Button>
-      {!battle.promo && (
-        <Button size="compact-xs" color="cyan" onClick={() => openJudging(battle)}>
-          Judging
-        </Button>
-      )}
+      <Button
+        size="compact-xs"
+        color="cyan"
+        disabled={battle.promo}
+        title={battle.promo ? 'Promo battles have no judging' : undefined}
+        onClick={() => openJudging(battle)}
+      >
+        Judging
+      </Button>
       {battle.status === 'IN_PROGRESS' && (
         <Button size="compact-xs" color="green" onClick={publish}>
           Publish

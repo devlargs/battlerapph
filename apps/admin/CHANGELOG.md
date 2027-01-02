@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: on the Battles page, promo battles now show **Judging** greyed out instead of leaving it out, so the buttons line up from row to row
 - feat: the verse editor has a **Collapse all** button that folds every speaker's lines into one row each, so you can see the whole battle at a glance. Press it again (**Expand all**) to open them. The toolbar is also tidier: undo, **Add line**, **Generate verse range** and search are on the first row; collapsing, the columns to show and the multi tools are on the second. The two **Manage** buttons are now gear icons beside **Speakers** and **Rounds**
 - feat: on the Battles page, every action is now a button in the row, each with its own colour, so there is no **More** menu to open. **Edit verses** is now called **Verses**. **Mark verses complete** moved to the verse editor, next to **Save**
 - feat: in the verse editor, a line or highlighted text can now point to a verse group of any battle, like Mhot's "12 month bars". Highlight the text, pick **Verse group**, and every group is listed right away. Type any part of its name, its emcee or its battle to find it; "12-month-bars" and "bars mhot" both work. The label on the line then shows the group's name and battle instead of a code

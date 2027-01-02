@@ -70,9 +70,18 @@ describe('Battle row actions', () => {
     expect(actions()).toEqual(['Verses', 'Update', 'Judging', 'Publish', 'Feature', 'Delete']);
   });
 
-  it('leaves out judging and publishing on an Empty promo battle', () => {
-    show({ status: 'EMPTY', promo: true });
-    expect(actions()).toEqual(['Verses', 'Update', 'Feature', 'Delete']);
+  it('keeps judging in place but disabled on a promo battle', () => {
+    show({ promo: true });
+    expect(actions()).toEqual(['Verses', 'Update', 'Judging', 'Publish', 'Feature', 'Delete']);
+    const judging = screen.getByRole('button', { name: 'Judging' });
+    expect(judging).toBeDisabled();
+    expect(judging).toHaveAttribute('title', 'Promo battles have no judging');
+  });
+
+  it('leaves out publishing on an Empty battle', () => {
+    show({ status: 'EMPTY' });
+    expect(actions()).toEqual(['Verses', 'Update', 'Judging', 'Feature', 'Delete']);
+    expect(screen.getByRole('button', { name: 'Judging' })).toBeEnabled();
   });
 
   it.each([
