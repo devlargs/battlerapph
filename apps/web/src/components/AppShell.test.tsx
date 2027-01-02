@@ -14,6 +14,7 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
+import { formatShortDate } from "@battlerapph/utils";
 import AppShell from "./AppShell";
 import About from "./About";
 import Contact from "./Contact";
@@ -151,9 +152,10 @@ describe("footer", () => {
 
 describe("legal pages", () => {
   it.each([
-    ["/privacy", "2026-12-29", "Dec 29, 2026"],
-    ["/terms", "2026-12-07", "Dec 07, 2026"],
-  ])("shows when %s was last updated", async (path, day, text) => {
+    ["/privacy", PRIVACY_POLICY.lastUpdated],
+    ["/terms", TERMS.lastUpdated],
+  ])("shows when %s was last updated", async (path, day) => {
+    const text = formatShortDate(day);
     renderAt(path);
     const date = await screen.findByText(text);
 

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the terms page now shows the day its text last changed
 - fix: links to a battle's watch page, your account pages and missing pages now show a proper preview card when shared on Facebook, Messenger, Discord and other apps
 - feat: on an emcee's page, 2v2, three-way and Royal Rumble battles now link to every opponent's profile, not just 1v1s
 - feat: a user's page now shows their profile picture beside their name, or their initials when they have none
