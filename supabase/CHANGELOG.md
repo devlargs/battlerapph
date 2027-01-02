@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.15.0] (2027-01-02)
+
 - feat: admins can keep a list of how words and phrases are said in a multi, such as "blades of chaos" as E-O-E-O; only admins can read or change it
 - feat: the featured battle's YouTube views and likes are recounted every 30 minutes instead of once a day
 
