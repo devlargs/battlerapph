@@ -985,21 +985,6 @@ The toolbar SHALL keep its controls in named groups: editing (undo, redo, Add li
 - **WHEN** the editor is too narrow for a row
 - **THEN** the groups that do not fit continue below, and every control can be reached
 
-### Requirement: Views of the review
-The review SHALL have a By line view, which it starts with, and a One by one view with a row per draft. By line SHALL list each line once, with all its drafts highlighted in its text, and below it each draft's checkbox, syllables, sounds, rhyme and Edit button. A line with several drafts SHALL also have a checkbox for all of them. Changing the view SHALL keep what was ticked and edited. The browser SHALL remember the view.
-
-#### Scenario: Line with four multis
-- **WHEN** line 128 has four drafts and the admin is in the By line view
-- **THEN** its text is listed once with the four multis highlighted, and each can be unticked or edited alone
-
-#### Scenario: Whole line
-- **WHEN** an admin unticks the line's own checkbox
-- **THEN** all drafts of that line are left out, and ticking it again takes them all
-
-#### Scenario: Changing the view
-- **WHEN** an admin unticks a draft and picks One by one
-- **THEN** each draft has its own row, that draft is still unticked, and the next review opens in One by one
-
 ### Requirement: Showing what a draft rhymes with
 Pointing at the text that says what a draft rhymes with, or focusing it, SHALL make the draft's syllables and those it rhymes with stand out in the list. A rhyming multi that cannot be seen in the list SHALL be shown with its line next to that text. Pressing the text SHALL scroll the list to the rhyming multi.
 
@@ -1010,3 +995,33 @@ Pointing at the text that says what a draft rhymes with, or focusing it, SHALL m
 #### Scenario: Rhyming line out of sight
 - **WHEN** the rhyming multi is scrolled out of the list or was saved before
 - **THEN** its line is shown next to the text with its syllables highlighted
+
+### Requirement: Lines in the review
+The review SHALL list each line once, with all its drafts highlighted in its text, and below it each draft's checkbox, syllables, sounds, rhyme, and Approve and Edit buttons. A line with several drafts SHALL also have a checkbox for all of them.
+
+#### Scenario: Line with four multis
+- **WHEN** line 128 has four drafts
+- **THEN** its text is listed once with the four multis highlighted, and each can be unticked, edited or approved alone
+
+#### Scenario: Whole line
+- **WHEN** an admin unticks the line's own checkbox
+- **THEN** all drafts of that line are left out, and ticking it again takes them all
+
+### Requirement: Approving one multi
+The Approve button of a draft SHALL approve that draft and the drafts it rhymes with, ticked or not, as one edit that can be undone. They SHALL be saved without closing the review and SHALL leave the list; the others SHALL stay with their ticks and corrections. Pointing at the button SHALL highlight what it approves. The review SHALL show whether the verses are saved, and SHALL close when no draft is left.
+
+#### Scenario: Rhyme over two lines
+- **WHEN** an admin presses Approve on a draft of line 127 that may rhyme with line 128
+- **THEN** both multis are saved and gone from the list, and the other drafts of lines 127 and 128 are still there
+
+#### Scenario: Rhyming with an approved multi
+- **WHEN** a draft of line 129 rhymes with the multi just approved on line 128
+- **THEN** it stays in the list, still says that it rhymes with line 128, and can be approved alone
+
+#### Scenario: Save refused
+- **WHEN** the save is refused
+- **THEN** the review shows the reason, and the multis stay in the editor as unsaved changes
+
+#### Scenario: Last one
+- **WHEN** an admin approves the last draft
+- **THEN** the review closes
