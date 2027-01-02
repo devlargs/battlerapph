@@ -85,25 +85,19 @@ describe('useYoutubePlayer playback reports', () => {
     expect(reports[0]).toEqual({ time: 60, isPlaying: true, started: true });
   });
 
-  it('resumes where it paused, or from the line when the video was moved or ended', () => {
-    player.seekTo.mockClear();
+  it('pauses, and plays from the given time after a pause', () => {
     changeState(PlayerState.PLAYING);
     player.time = 12;
     api.pause();
     expect(player.pauseVideo).toHaveBeenCalledTimes(1);
     changeState(PlayerState.PAUSED);
+    reports.length = 0;
 
-    api.resume(10);
-    expect(player.playVideo).toHaveBeenCalled();
-    expect(player.seekTo).not.toHaveBeenCalled();
-
-    player.time = 60;
-    api.resume(10);
+    api.seekTo(10);
     expect(player.seekTo).toHaveBeenLastCalledWith(10, true);
-
+    expect(player.playVideo).toHaveBeenCalled();
+    player.time = 10;
     changeState(PlayerState.PLAYING);
-    changeState(PlayerState.ENDED);
-    api.resume(20);
-    expect(player.seekTo).toHaveBeenLastCalledWith(20, true);
+    expect(reports).toEqual([{ time: 10, isPlaying: true, started: true }]);
   });
 });

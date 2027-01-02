@@ -47,7 +47,6 @@ export type SubscribeToPlayback = (callback: (playback: YoutubePlayback) => void
 const PLAYBACK_REPORT_MS = 250;
 const SEEK_TOLERANCE_SECONDS = 1.5;
 const SEEK_SETTLE_MS = 3000;
-const RESUME_TOLERANCE_SECONDS = 0.5;
 
 let apiLoadPromise: Promise<void> | null = null;
 
@@ -99,7 +98,6 @@ export function useYoutubePlayer(videoId: string) {
   const isPlayingRef = useRef(false);
   const hasStartedRef = useRef(false);
   const pendingSeekRef = useRef<{ seconds: number; until: number } | null>(null);
-  const pausedAtRef = useRef<number | null>(null);
 
   const subscribeToPlayback = useCallback<SubscribeToPlayback>((callback) => {
     subscribersRef.current.add(callback);
@@ -149,7 +147,6 @@ export function useYoutubePlayer(videoId: string) {
       }
 
       const time = playerRef.current?.getCurrentTime?.() ?? 0;
-      pausedAtRef.current = time;
       subscribersRef.current.forEach((callback) =>
         callback({ time, isPlaying: false, started: false })
       );
@@ -173,24 +170,6 @@ export function useYoutubePlayer(videoId: string) {
   const pause = useCallback(() => {
     playerRef.current?.pauseVideo();
   }, []);
-
-  /** Goes on from the pause, or from `seconds` if the video was moved or ended since. */
-  const resume = useCallback(
-    (seconds: number) => {
-      const player = playerRef.current;
-      const pausedAt = pausedAtRef.current;
-      if (
-        player &&
-        pausedAt !== null &&
-        Math.abs(player.getCurrentTime() - pausedAt) <= RESUME_TOLERANCE_SECONDS
-      ) {
-        player.playVideo();
-        return;
-      }
-      seekTo(seconds);
-    },
-    [seekTo]
-  );
 
   useEffect(() => {
     if (!videoId.trim()) {
@@ -236,9 +215,6 @@ export function useYoutubePlayer(videoId: string) {
             }
 
             setPlaying(event.data === states.PLAYING);
-            if (event.data === states.ENDED) {
-              pausedAtRef.current = null;
-            }
           },
         },
       });
@@ -251,7 +227,6 @@ export function useYoutubePlayer(videoId: string) {
       window.clearInterval(reportTimer);
       setPlaying(false);
       pendingSeekRef.current = null;
-      pausedAtRef.current = null;
       playerRef.current?.destroy();
       playerRef.current = null;
       setIsReady(false);
@@ -263,7 +238,6 @@ export function useYoutubePlayer(videoId: string) {
     isReady,
     seekTo,
     pause,
-    resume,
     subscribeToPlayback,
   };
 }

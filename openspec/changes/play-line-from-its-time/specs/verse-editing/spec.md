@@ -9,7 +9,7 @@ For battles with a video, each line's play button in the editor SHALL be a play/
 - **WHEN** the video is playing the 14:10 line and the admin clicks that line's button
 - **THEN** the video pauses and the button shows a play icon
 
-#### Scenario: Playing the paused line
+#### Scenario: Resuming
 - **WHEN** the video was paused at 14:12 on the 14:10 line and the admin clicks that line's button
 - **THEN** the video plays from 14:10 and the button shows a pause icon
 

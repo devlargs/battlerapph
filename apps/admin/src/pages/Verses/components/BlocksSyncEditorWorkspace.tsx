@@ -414,7 +414,7 @@ export function BlocksSyncEditorWorkspace({
     },
   });
 
-  const playingLine = usePlayingLine(subscribeToPlayback, tabLines);
+  const playingTimestamp = usePlayingLine(subscribeToPlayback, tabLines);
 
   const { adoptSelection, remapFollowedLine, isFollowedSelection } = usePlaybackFollow({
     subscribeToPlayback,
@@ -1704,9 +1704,7 @@ export function BlocksSyncEditorWorkspace({
                       showSpeakers={showSpeakers}
                       showRounds={showRounds}
                       marksJudging={marksJudging}
-                      playback={
-                        playingLine?.timestamp === line.timestamp ? playingLine.playback : undefined
-                      }
+                      isPlaying={playingTimestamp === line.timestamp}
                       isSelected={isSelected}
                       isGroupHovered={isGroupHovered}
                       isSearchMatch={matchingLineIdSet.has(line.id)}

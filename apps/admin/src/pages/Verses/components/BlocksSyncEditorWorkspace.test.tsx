@@ -32,7 +32,6 @@ const video = vi.hoisted(() => ({
   hasVideo: false,
   seekTo: vi.fn(),
   pause: vi.fn(),
-  resume: vi.fn(),
   listeners: new Set<(playback: YoutubePlayback) => void>(),
   subscribeToPlayback: (callback: (playback: YoutubePlayback) => void) => {
     video.listeners.add(callback);
@@ -493,7 +492,7 @@ describe('line play button', () => {
     video.hasVideo = false;
   });
 
-  it('plays, pauses and resumes the line the video is on', () => {
+  it('pauses the line being said and plays it again from its time', () => {
     render(<Editor />, { wrapper: MantineProvider });
     fireEvent.click(row(1).getByLabelText('Play video at 0:01'));
     expect(video.seekTo).toHaveBeenCalledWith(1);
@@ -503,8 +502,9 @@ describe('line play button', () => {
     expect(video.pause).toHaveBeenCalledTimes(1);
 
     report(1.4, false);
-    fireEvent.click(row(1).getByLabelText('Resume video'));
-    expect(video.resume).toHaveBeenCalledWith(1);
+    video.seekTo.mockClear();
+    fireEvent.click(row(1).getByLabelText('Play video at 0:01'));
+    expect(video.seekTo).toHaveBeenCalledWith(1);
 
     report(2, true);
     expect(row(1).getByLabelText('Play video at 0:01')).toBeInTheDocument();
