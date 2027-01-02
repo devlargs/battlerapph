@@ -3,11 +3,11 @@ import {
   colorMulti,
   findRhymingMulti,
   getOtherMultis,
+  getPalette,
   getWords,
   readSyllables,
   soundOf,
   toRhymeKey,
-  type MultiMatch,
   type SoundBook,
   type SoundedSyllable,
   type Word,
@@ -22,20 +22,26 @@ import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 /**
  * With only three distinct sounds, shorter or more distant matches are mostly chance, and more
- * so in the middle of a phrase. The measurements are in the openspec change
- * find-multis-anywhere-in-line, design.md.
+ * so in the middle of a phrase. The measurements are in the openspec changes
+ * find-multis-anywhere-in-line and find-multis-before-rhyming-ends, design.md.
  */
 export const SHORTEST_DRAFT = 3;
 export const SHORTEST_DRAFT_INSIDE_PHRASE = 5;
 export const DRAFT_LINE_DISTANCE = 2;
 const DISTINCT_SOUNDS = 3;
+/** Before a rhyming end: how far apart two parts may start, and their fewest distinct sounds. */
+const POSSIBLE_OFFSET = 2;
+const POSSIBLE_DISTINCT_SOUNDS = 2;
+
+/** Syllables of a possible multi with the same `group` rhyme with each other. */
+export type DraftSyllable = SoundedSyllable & { color?: RhymeColorId; group?: string };
 
 /** A multi that was found but not approved; it is never saved. */
 export type DraftMulti = {
   id: string;
   lineUid: string;
   lineId: number;
-  syllables: (SoundedSyllable & { color?: RhymeColorId })[];
+  syllables: DraftSyllable[];
   isTicked: boolean;
   /** Changed by the admin, so a later search keeps it. */
   isCorrected: boolean;
@@ -80,7 +86,13 @@ type ReadLine = {
   endsPhrase: boolean[];
   /** Syllables that cannot be in a draft: in a saved multi, or left out before. */
   isReserved: boolean[];
+  /** Each syllable's own rhyme group; that of a saved multi's syllable is known to `colorDrafts`. */
+  groups: string[];
 };
+
+const SAVED_GROUP = 'saved:';
+const toSavedGroup = (tag: EditableLineRhymeTag, index: number) =>
+  `${SAVED_GROUP}${tag.id}:${index}`;
 
 function prepareLine(
   line: EditableVerseLine,
@@ -91,6 +103,11 @@ function prepareLine(
   const syllables = readLine(line, tags, book);
   const words = getWords(line.text);
   const tagEnds = new Set(tags.map((tag) => tag.syllables.at(-1)?.end));
+  const savedGroups = new Map(
+    tags.flatMap((tag) =>
+      tag.syllables.map((syllable, index) => [syllable.start, toSavedGroup(tag, index)] as const)
+    )
+  );
   const reserved = [...tags.flatMap((tag) => tag.syllables), ...leftOut];
   return {
     line,
@@ -103,6 +120,9 @@ function prepareLine(
       return tagEnds.has(end) || PHRASE_END.test(rest) || !HAS_WORDS.test(rest);
     }),
     isReserved: syllables.map((syllable) => reserved.some((span) => isOverlapping(span, syllable))),
+    groups: syllables.map(
+      ({ start }) => savedGroups.get(start) ?? `${line.uid ?? line.id}:${start}`
+    ),
   };
 }
 
@@ -182,7 +202,7 @@ function findPairs(
   return pairs;
 }
 
-type Part = { from: number; to: number };
+type Part = { from: number; to: number; isPossible?: boolean };
 
 /** How many syllables up to this end are free, or already the draft that ends there. */
 function countRoom({ read, end }: Side, parts: Part[]): number {
@@ -195,6 +215,110 @@ function countRoom({ read, end }: Side, parts: Part[]): number {
     count += 1;
   }
   return count;
+}
+
+/** Which syllables rhyme with each other, across any number of lines. */
+function createGroups() {
+  const parents = new Map<string, string>();
+  const find = (group: string): string => {
+    const parent = parents.get(group);
+    return parent === undefined ? group : find(parent);
+  };
+  return {
+    find,
+    join(a: string, b: string) {
+      // A saved multi's colour is fixed, so it leads its group.
+      const [child, parent] = find(a).startsWith(SAVED_GROUP) ? [b, a] : [a, b];
+      if (find(child) !== find(parent)) {
+        parents.set(find(child), find(parent));
+      }
+    },
+  };
+}
+
+type PossibleSide = { read: ReadLine; parts: Part[]; canDraft: boolean };
+
+/** Whether this syllable is free for a draft, only good to rhyme with, or in another draft. */
+function getUse({ read, parts, canDraft }: PossibleSide, index: number) {
+  if (parts.some(({ from, to, isPossible }) => !isPossible && from <= index && index <= to)) {
+    return 'taken';
+  }
+  return canDraft && !read.isReserved[index] ? 'free' : 'partner';
+}
+
+/** Adds a possible multi, joined with those on its line that it overlaps. */
+function addPossible(parts: Part[], added: Part) {
+  const isApart = ({ from, to, isPossible }: Part) =>
+    !isPossible || to < added.from || added.to < from;
+  const overlapping = parts.filter((part) => !isApart(part));
+  const joined = {
+    from: Math.min(added.from, ...overlapping.map((part) => part.from)),
+    to: Math.max(added.to, ...overlapping.map((part) => part.to)),
+    isPossible: true,
+  };
+  parts.splice(0, parts.length, ...parts.filter(isApart), joined);
+}
+
+/**
+ * Where two lines in a row rhyme at the end, they often rhyme before it too. Such a match is
+ * short and mostly chance, so it is only a possible multi, and needs about the same place.
+ */
+function addPossibleMultis(
+  a: PossibleSide,
+  b: PossibleSide,
+  groups: ReturnType<typeof createGroups>
+) {
+  const keys = a.read.rhymeKeys;
+  const others = b.read.rhymeKeys;
+  const isRhyme = (index: number, other: number) =>
+    keys[index] != null && keys[index] === others[other];
+
+  let ending = 0;
+  while (isRhyme(keys.length - 1 - ending, others.length - 1 - ending)) {
+    ending += 1;
+  }
+  if (ending < SHORTEST_DRAFT || (!a.canDraft && !b.canDraft)) {
+    return;
+  }
+
+  const addRun = (from: number, offset: number, count: number) => {
+    const indexes = Array.from({ length: count }, (_, index) => from + index);
+    const uses = [getUse(a, from), getUse(b, from + offset)];
+    const word = (read: ReadLine, index: number) => read.syllables[index]!.word.toLowerCase();
+    if (
+      count < SHORTEST_DRAFT ||
+      !uses.includes('free') ||
+      new Set(indexes.map((index) => keys[index])).size < POSSIBLE_DISTINCT_SOUNDS ||
+      indexes.every((index) => word(a.read, index) === word(b.read, index + offset))
+    ) {
+      return;
+    }
+    indexes.forEach((index) => groups.join(a.read.groups[index]!, b.read.groups[index + offset]!));
+    if (uses[0] === 'free') {
+      addPossible(a.parts, { from, to: from + count - 1 });
+    }
+    if (uses[1] === 'free') {
+      addPossible(b.parts, { from: from + offset, to: from + offset + count - 1 });
+    }
+  };
+
+  for (let offset = -POSSIBLE_OFFSET; offset <= POSSIBLE_OFFSET; offset += 1) {
+    const first = Math.max(0, -offset);
+    const last = Math.min(keys.length, others.length - offset) - ending;
+    let from = first;
+    let use = '';
+    for (let index = first; index <= last; index += 1) {
+      const isInRun = index < last && isRhyme(index, index + offset);
+      const nextUse = isInRun ? `${getUse(a, index)} ${getUse(b, index + offset)}` : '';
+      if (nextUse !== use) {
+        if (use && !use.includes('taken')) {
+          addRun(from, offset, index - from);
+        }
+        from = index;
+        use = nextUse;
+      }
+    }
+  }
 }
 
 type FindOptions = {
@@ -263,18 +387,42 @@ export function findMultis({
     }
   }
 
+  const groups = createGroups();
+  shown.slice(1).forEach((read, index) => {
+    const before = shown[index]!;
+    if (
+      read.line.roundNumber !== JUDGING_ROUND &&
+      before.line.roundNumber === read.line.roundNumber &&
+      before.line.speaker.trim() === read.line.speaker.trim()
+    ) {
+      addPossibleMultis(
+        {
+          read: before,
+          parts: partsByLine.get(before)!,
+          canDraft: canDraft(before.line, read.line),
+        },
+        { read, parts: partsByLine.get(read)!, canDraft: canDraft(read.line, before.line) },
+        groups
+      );
+    }
+  });
+
   return shown.flatMap((read) =>
     partsByLine
       .get(read)!
       .sort((a, b) => a.from - b.from)
-      .map(({ from, to }) => ({
+      .map(({ from, to, isPossible = false }) => ({
         id: createRhymeTagId(),
         lineUid: read.line.uid ?? '',
         lineId: read.line.id,
-        syllables: read.syllables
-          .slice(from, to + 1)
-          .map(({ word, start, end, sound }) => ({ word, start, end, sound })),
-        isTicked: true,
+        syllables: read.syllables.slice(from, to + 1).map(({ word, start, end, sound }, index) => ({
+          word,
+          start,
+          end,
+          sound,
+          ...(isPossible ? { group: groups.find(read.groups[from + index]!) } : {}),
+        })),
+        isTicked: !isPossible,
         isCorrected: false,
       }))
   );
@@ -348,48 +496,119 @@ export function mergeDrafts(
 export type ColoredDraft = {
   draft: DraftMulti;
   tag: EditableLineRhymeTag;
-  match: MultiMatch | null;
+  /** The multis it rhymes with. */
+  partners: EditableLineRhymeTag[];
+  /** Less certain than the others, so it starts unticked. */
+  isPossible: boolean;
 };
+
+const isPossibleMulti = (draft: DraftMulti) => draft.syllables.some((syllable) => syllable.group);
+
+/** One colour per rhyme group; the other syllables get colours of their own. */
+function colorByGroup(
+  draft: DraftMulti,
+  groupColors: Map<string, RhymeColorId>,
+  palette: RhymeColorId[]
+): RhymeColorId[] {
+  const colors = draft.syllables.map(
+    ({ color, group }) => color ?? (group ? groupColors.get(group) : undefined)
+  );
+  draft.syllables.forEach(({ group }, index) => {
+    const known = colors[index] ?? (group ? groupColors.get(group) : undefined);
+    const color =
+      known ??
+      palette.find((item) => !colors.includes(item)) ??
+      palette.find((item) => item !== colors[index - 1] && item !== colors[index + 1])!;
+    colors[index] = color;
+    if (group && !groupColors.has(group)) {
+      groupColors.set(group, color);
+    }
+  });
+  return colors as RhymeColorId[];
+}
 
 /**
  * Colours the drafts from top to bottom, each after the saved multis and the ticked drafts
- * before it. Colours the admin picked stay. The match also looks at the drafts below.
+ * before it. Colours the admin picked stay. The partners are also looked for below. Possible
+ * multis come last, so they never change the colours of the others.
  */
 export function colorDrafts(
   drafts: DraftMulti[],
   tags: EditableLineRhymeTag[],
   lines: EditableVerseLine[]
 ): ColoredDraft[] {
-  const colored: EditableLineRhymeTag[] = [];
+  const coloredById = new Map<string, EditableLineRhymeTag>();
   const tickedTags = [...tags];
-  for (const draft of drafts) {
-    const { colors } = colorMulti(
-      draft.syllables.map((syllable) => syllable.sound),
-      draft.lineId,
-      tickedTags,
-      lines
-    );
+  const addColored = (draft: DraftMulti, colors: RhymeColorId[]) => {
     const tag = {
       id: draft.id,
       lineId: draft.lineId,
-      syllables: draft.syllables.map((syllable, index) => ({
-        ...syllable,
-        color: syllable.color ?? colors[index]!,
+      syllables: draft.syllables.map(({ word, start, end, sound, color }, index) => ({
+        word,
+        start,
+        end,
+        sound,
+        color: color ?? colors[index]!,
       })),
     };
-    colored.push(tag);
+    coloredById.set(draft.id, tag);
     if (draft.isTicked) {
       tickedTags.push(tag);
     }
+  };
+
+  for (const draft of drafts.filter((item) => !isPossibleMulti(item))) {
+    const sounds = draft.syllables.map((syllable) => syllable.sound);
+    addColored(draft, colorMulti(sounds, draft.lineId, tickedTags, lines).colors);
   }
-  return drafts.map((draft, index) => ({
+
+  const possible = drafts.filter(isPossibleMulti);
+  const groupColors = new Map(
+    tags.flatMap((tag) =>
+      tag.syllables.map(({ color }, index) => [toSavedGroup(tag, index), color] as const)
+    )
+  );
+  for (const draft of possible) {
+    const palette = getPalette(draft.lineId, [...tags, ...coloredById.values()], lines);
+    addColored(draft, colorByGroup(draft, groupColors, palette));
+  }
+
+  const getPartners = (draft: DraftMulti): EditableLineRhymeTag[] => {
+    if (!isPossibleMulti(draft)) {
+      const match = findRhymingMulti(
+        draft.syllables.map((syllable) => syllable.sound),
+        draft.lineId,
+        tickedTags.filter((tag) => tag.id !== draft.id),
+        lines
+      );
+      return match ? [match.tag] : [];
+    }
+    const groups = new Set(draft.syllables.map((syllable) => syllable.group));
+    // Two that share one syllable with a third do not rhyme with each other.
+    const isPartner = (others: (string | undefined)[]) =>
+      others.filter((group) => group && groups.has(group)).length >= SHORTEST_DRAFT;
+    return [
+      ...tags.filter((tag) => isPartner(tag.syllables.map((_, index) => toSavedGroup(tag, index)))),
+      ...possible
+        .filter((other) => other !== draft && isPartner(other.syllables.map(({ group }) => group)))
+        .map((other) => coloredById.get(other.id)!),
+    ];
+  };
+  return drafts.map((draft) => ({
     draft,
-    tag: colored[index]!,
-    match: findRhymingMulti(
-      draft.syllables.map((syllable) => syllable.sound),
-      draft.lineId,
-      tickedTags.filter((tag) => tag.id !== draft.id),
-      lines
-    ),
+    tag: coloredById.get(draft.id)!,
+    partners: getPartners(draft),
+    isPossible: isPossibleMulti(draft),
   }));
+}
+
+/** The corrected syllables, still grouped with what they rhymed with where nothing changed. */
+export function keepGroups(before: DraftSyllable[], corrected: DraftSyllable[]): DraftSyllable[] {
+  return corrected.map((syllable) => {
+    const same = before.find(
+      ({ start, end, sound }) =>
+        start === syllable.start && end === syllable.end && sound === syllable.sound
+    );
+    return same?.group ? { ...syllable, group: same.group } : syllable;
+  });
 }

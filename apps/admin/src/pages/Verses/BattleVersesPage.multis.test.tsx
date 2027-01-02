@@ -341,6 +341,25 @@ describe('several drafts on one line', () => {
   });
 });
 
+describe('possible multis', () => {
+  it('are saved only when the admin ticks them', async () => {
+    openEditor(['Palupitan na ng bara', 'Kahit paborito ka ng masa', 'tanga di na to kagaya']);
+    await press('find all');
+    const box = screen.getByRole('checkbox', { name: 'Line 2, Ka-hit-pa-bo-ri' });
+    expect(box).not.toBeChecked();
+    expect(box.closest('li')).toHaveTextContent('may rhyme with lines 1 and 3');
+    fireEvent.click(box);
+    await press('Approve 4 and save');
+    expect(savedTags().map((tag) => tag.syllables.map(({ word }) => word).join('-'))).toEqual([
+      'na-ng-ba-ra',
+      'Ka-hit-pa-bo-ri',
+      'ka-ng-ma-sa',
+      'ka-ga-ya',
+    ]);
+    expect(savedTags()[1].syllables[0]).not.toHaveProperty('group');
+  });
+});
+
 describe('Find multis', () => {
   it('drafts only the given lines', async () => {
     openEditor([KEELAN, KUNTIAN]);

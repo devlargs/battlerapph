@@ -336,6 +336,15 @@ function orderPalette(tags: NearTag[]): RhymeColorId[] {
   return RHYME_COLORS.map((color) => color.id).sort((a, b) => rank(b) - rank(a));
 }
 
+/** The palette for a multi on this line, the colours used least nearby first. */
+export function getPalette(
+  lineId: number,
+  tags: EditableLineRhymeTag[],
+  lines: EditableVerseLine[]
+): RhymeColorId[] {
+  return orderPalette(byDistance(lineId, tags, lines));
+}
+
 /**
  * Colours for a new multi, one per sound. The end that rhymes with another multi takes that
  * multi's colours; the rest gets colours of its own. `tags` are the battle's other multis.

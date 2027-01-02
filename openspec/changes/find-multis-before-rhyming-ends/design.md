@@ -16,6 +16,8 @@ Measured read-only on 40 battles: of 2038 pairs of neighbouring lines that share
 
 No variant separates real rhymes from chance by sound alone, so a person has to decide.
 
+The finished finder, on the same 40 battles (17662 lines): 1155 possible multis beside 11165 other drafts, which are the same as before in every battle, colours included. Only 14 lines are new in the review. Three in four possible multis have three or four syllables; the longest has 14. The slowest battle takes 31 ms to search and 122 ms to colour.
+
 ## Goals / Non-Goals
 
 **Goals:** offer these rhymes without making wrong ones easy to approve, and without adding lines to the review that are not in it already.
@@ -24,7 +26,7 @@ No variant separates real rhymes from chance by sound alone, so a person has to 
 
 ## Decisions
 
-- **Only beside a rhyming end.** Both lines must already rhyme on their last three syllables and follow each other. Such lines are in the review anyway.
+- **Only beside a rhyming end.** Both lines must already rhyme on their last three syllables and follow each other. Nearly all such lines are in the review anyway.
 - **Same place, counted from the start of the line,** at most two syllables apart. "Palupi" and "pabori" are exactly two apart.
 - **Unticked at first.** Ticked, one click on Approve would publish mostly chance matches.
 - **They get the room that is left.** The other drafts are placed first and keep their colours.

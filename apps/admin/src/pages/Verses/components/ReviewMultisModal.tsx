@@ -4,6 +4,7 @@ import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import { MultiSoundsNotice } from '@/pages/Verses/components/MultiSoundsNotice';
 import {
   colorDrafts,
+  keepGroups,
   updateDraft,
   type ColoredDraft,
   type DraftMulti,
@@ -42,7 +43,7 @@ function ReviewList({
   const update = (id: string, patch: Partial<DraftMulti>) =>
     onChange(updateDraft(drafts, id, patch));
 
-  const renderItem = ({ draft, tag, match }: ColoredDraft) => {
+  const renderItem = ({ draft, tag, partners, isPossible }: ColoredDraft) => {
     const index = indexById.get(draft.lineId);
     const line = index === undefined ? undefined : lines[index];
     if (!line) {
@@ -50,13 +51,19 @@ function ReviewList({
     }
     const number = index! + 1;
     const phrase = toHyphenPhrase(draft.syllables);
-    const describeMatch = (found: typeof match) => {
-      if (!found) {
+    const describePartners = () => {
+      const verb = isPossible ? 'may rhyme' : 'rhymes';
+      const [first] = partners;
+      if (!first) {
         return 'rhymes with no other multi';
       }
-      return found.tag.lineId === draft.lineId
-        ? `rhymes with “${toHyphenPhrase(found.tag.syllables)}” in this line`
-        : `rhymes with line ${indexById.get(found.tag.lineId)! + 1}`;
+      if (first.lineId === draft.lineId) {
+        return `${verb} with “${toHyphenPhrase(first.syllables)}” in this line`;
+      }
+      const numbers = [...new Set(partners.map((partner) => indexById.get(partner.lineId)! + 1))];
+      return `${verb} with line${numbers.length > 1 ? 's' : ''} ${numbers
+        .sort((a, b) => a - b)
+        .join(' and ')}`;
     };
     const isCorrecting = correctingId === draft.id;
 
@@ -92,7 +99,7 @@ function ReviewList({
               <span className={classes.sounds}>
                 {draft.syllables.map((syllable) => syllable.sound).join('-')}
               </span>{' '}
-              · {describeMatch(match)}
+              · {describePartners()}
             </Text>
           </div>
           <Button
@@ -124,13 +131,16 @@ function ReviewList({
                 update(draft.id, {
                   isTicked: true,
                   isCorrected: true,
-                  syllables: corrected.syllables.map(({ word, start, end, sound, color }) => ({
-                    word,
-                    start,
-                    end,
-                    sound: sound!,
-                    ...(hasPickedColors ? { color } : {}),
-                  })),
+                  syllables: keepGroups(
+                    draft.syllables,
+                    corrected.syllables.map(({ word, start, end, sound, color }) => ({
+                      word,
+                      start,
+                      end,
+                      sound: sound!,
+                      ...(hasPickedColors ? { color } : {}),
+                    }))
+                  ),
                 });
                 setCorrectingId(null);
               }}
@@ -162,7 +172,8 @@ export function ReviewMultisModal({
       <Stack gap="sm">
         <Text size="sm">
           Found by sound, so some are only chance. Untick the wrong ones and correct the rest. None
-          of them is on the website until you approve it.
+          of them is on the website until you approve it. Those that start unticked are less
+          certain: they come before an ending that rhymes, where many matches are chance.
         </Text>
         <MultiSoundsNotice />
         <ReviewList drafts={drafts} tags={tags} lines={lines} onChange={onChange} />

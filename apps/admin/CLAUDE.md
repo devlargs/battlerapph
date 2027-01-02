@@ -298,8 +298,13 @@ Only the Save button opens the review; an automatic save just updates the count.
 another part of it or of a line at most `DRAFT_LINE_DISTANCE` away. Where both parts end a
 phrase, `SHORTEST_DRAFT` syllables are enough; elsewhere it takes
 `SHORTEST_DRAFT_INSIDE_PHRASE` with all three sounds, because shorter ones are mostly chance.
-How that was measured is in the archived openspec change `find-multis-anywhere-in-line`,
-`design.md`; measure again before changing a length. A line can have several drafts, so match
+Where two lines in a row rhyme at the end, `addPossibleMultis` also takes three syllables
+before it at about the same place, even inside a word. Those are **possible multis**: about
+as common between unrelated lines, so they start unticked and are placed and coloured after
+the others. Overlapping ones are joined, and each syllable's `group` says what it rhymes with
+(one group, one colour). How all this was measured is in the archived openspec changes
+`find-multis-anywhere-in-line` and `find-multis-before-rhyming-ends`, `design.md`; measure
+again before changing a length. A line can have several drafts, so match
 drafts by line and place, never by line alone.
 
 A save first puts multis back on their syllables when their line's text changed
