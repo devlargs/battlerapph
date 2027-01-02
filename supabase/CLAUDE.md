@@ -44,7 +44,7 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 
 - **Ids keep the Mongo shape**: text `<prefix>_<uuid>` (`btl_`, `emc_`, `evt_`,
   `leg_`, `loc_`, `rpn_`, `tch_`, `jdg_`, `fnd_`, `vgr_`, `vrf_`,
-  `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`, `rev_`, `ytu_`) via `public.prefixed_id(prefix)`, so
+  `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`, `rev_`, `ytu_`, `msd_`) via `public.prefixed_id(prefix)`, so
   every URL and stored reference from the Mongo era still resolves. Users are
   the exception: `profiles.id` is the `auth.users` uuid and `legacy_id` keeps
   the old `usr_` id.
@@ -240,6 +240,11 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   names the later of a record's last editor and the author of its latest
   approved feedback, skipping superadmins and authors who do not share.
   `web_user_annotations` lists the user's annotations whether or not they share.
+- **`multi_sounds`** is the verse editor's knowledge base: how a word or phrase is
+  split and said in a multi. Only admins read, add, edit and delete it (a plain
+  admin may delete here). `phrase_key` is generated and unique; the editor's
+  `toPhraseKey` (`apps/admin/src/pages/Verses/lib/multis.ts`) must normalise the
+  same way. The website never reads it, and saved multis do not follow it.
 - **Likes, dislikes and props**: `contribution_votes` holds one vote per account
   on an annotation or a feedback; clients reach it only through
   `web_contribution_votes(ids)` and `set_contribution_vote(id, 1 | -1 | 0)`, so

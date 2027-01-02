@@ -13,6 +13,8 @@ import type { UserRole } from '@/types/database';
 
 const commitHistory = vi.fn();
 const onLineEdit = vi.fn();
+const onFindMultis = vi.fn();
+const onReviewMultis = vi.fn();
 
 vi.mock('@/pages/Verses/context/BattleVersesEditorHistoryContext', () => ({
   useBattleVersesEditorHistory: () => ({
@@ -98,7 +100,9 @@ function Editor({
   canMoveToJudging = true,
   speakers = ['Speaker 0', 'Speaker 1', 'Speaker 2'],
   rhymeTags: initialTags = [],
+  draftMultiCount,
 }: {
+  draftMultiCount?: number;
   rhymeTags?: EditableLineRhymeTag[];
   speakers?: string[];
   verseGroups?: EditableVerseGroup[];
@@ -148,6 +152,9 @@ function Editor({
       onLineEdit={onLineEdit}
       onVerseGroupsChange={setVerseGroups}
       onRhymeTagsChange={setRhymeTags}
+      draftMultiCount={draftMultiCount}
+      onFindMultis={onFindMultis}
+      onReviewMultis={onReviewMultis}
       onReferencesChange={noop}
       onExtraSpeakersChange={noop}
       onRemovedSpeakersChange={noop}
@@ -658,5 +665,29 @@ describe('Reporting line edits', () => {
     fireEvent.change(screen.getByDisplayValue('Sagot'), { target: { value: 'Sagot!' } });
     expect(onLineEdit).toHaveBeenCalledTimes(1);
     expect(currentLines.map((line) => line.text)).toEqual(['Unang bara', 'Sagot!']);
+  });
+});
+
+describe('finding multis', () => {
+  const find = () => fireEvent.click(screen.getByRole('button', { name: 'Find multis' }));
+
+  it('looks in every line, or in the selected ones', () => {
+    onFindMultis.mockClear();
+    render(<Editor />, { wrapper: MantineProvider });
+    find();
+    expect(onFindMultis).toHaveBeenLastCalledWith(null);
+
+    select(0);
+    select(2);
+    find();
+    expect(onFindMultis).toHaveBeenLastCalledWith(new Set([0, 2]));
+  });
+
+  it('offers the review only while drafts are waiting', () => {
+    const view = render(<Editor />, { wrapper: MantineProvider });
+    expect(screen.queryByRole('button', { name: /^Review multis/ })).not.toBeInTheDocument();
+    view.rerender(<Editor draftMultiCount={3} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Review multis (3)' }));
+    expect(onReviewMultis).toHaveBeenCalledTimes(1);
   });
 });

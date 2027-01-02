@@ -4,7 +4,7 @@ import { FaFlag, FaMicrophoneAlt, FaTools, FaTrophy, FaUserTie } from 'react-ico
 import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
 import { ImStatsBars } from 'react-icons/im';
 import { LuMessageSquare, LuPhone, LuSettings } from 'react-icons/lu';
-import { MdLocationOn, MdOutlineNewReleases } from 'react-icons/md';
+import { MdLocationOn, MdOutlineGraphicEq, MdOutlineNewReleases } from 'react-icons/md';
 import { PiUsersThreeFill } from 'react-icons/pi';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Badge, Box, NavLink, Tooltip } from '@mantine/core';
@@ -24,6 +24,7 @@ const data = [
   { icon: PiUsersThreeFill, label: 'Users', href: '/admin/users' },
   { icon: FaFlag, label: 'Reppin', href: '/admin/reppin' },
   { icon: FaTools, label: 'Techniques', href: '/admin/techniques' },
+  { icon: MdOutlineGraphicEq, label: 'Multi Sounds', href: '/admin/multi-sounds' },
   { icon: LuMessageSquare, label: 'Feedback', href: '/admin/feedbacks' },
   { icon: LuPhone, label: 'Contact', href: '/admin/contacts' },
   { icon: FaUserTie, label: 'Founders', href: '/admin/founders' },

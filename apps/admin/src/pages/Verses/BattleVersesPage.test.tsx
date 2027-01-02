@@ -24,6 +24,11 @@ vi.mock('@/api/battles', () => ({
   useSaveBattleVerses: () => ({ mutateAsync: saveMock, isPending: false }),
 }));
 
+vi.mock('@/api/multiSounds', () => ({
+  useEveryMultiSound: () => ({ data: [], isError: false }),
+  rememberMultiSounds: vi.fn(),
+}));
+
 vi.mock('@/pages/Verses/components/YoutubePlayerToggle', () => ({
   YoutubePlayerToggle: () => null,
 }));

@@ -282,6 +282,25 @@ and colours the multi: it is compared with the battle's other multis from the
 last syllable back, by sound (E = I, O = U), and the rhyming end takes their
 colours. The vowel is stored as `sound` on the syllable; tags from before that
 have none and are read by their spelling, so never assume it is set.
+`readSyllables` is the one function that turns text into syllables and sounds: entries of
+the **Multi Sounds** page (`multi_sounds`, `src/api/multiSounds.ts`, loaded once by
+`context/MultiSoundsContext`) come first, longest first, and the spelling only for the rest.
+Fix a wrongly read word with an entry, not with a spelling rule: a rule for English breaks
+Tagalog words. `toPhraseKey` mirrors the generated column `multi_sounds.phrase_key`; change
+both together. Saved multis never follow an entry.
+
+**Draft multis.** After each successful save `hooks/useDraftMultis.ts` looks for multis in
+the lines changed in this visit (**Find multis** does it for any line). Drafts live in that
+hook only: never put one in `rhymeTags`, because the website shows every rhyme tag. They
+become tags in `handleApproveMultis`, after an admin approved them in `ReviewMultisModal`.
+Only the Save button opens the review; an automatic save just updates the count.
+`lib/find-multis.ts` (pure) holds the matching rule and its two constants, `SHORTEST_DRAFT`
+and `DRAFT_LINE_DISTANCE`; how they were measured is in the archived openspec change
+`auto-highlight-multis`, `design.md`.
+
+A save first puts multis back on their syllables when their line's text changed
+(`fitRhymeTags`) and drops those whose syllables are gone.
+
 `hooks/useBlocksSyncDragSelect.ts` turns a drag that reaches another line into a
 line selection, by line index (rows are virtualized), and scrolls at the list's
 edges. It listens in the capture phase because rows stop the mouse press.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  fitRhymeTags,
   getRhymeSyllablesByLineId,
   resolveSyllableSpans,
   RHYME_COLORS,
@@ -95,5 +96,50 @@ describe('splitTextByRhymes', () => {
     const [pa, ...rest] = syllables;
     const paku = { ...pa!, word: 'paku', end: pa!.start + 4 };
     expect(marked(text, [paku, ...rest])).toEqual(['paku', 'ti', 'an']);
+  });
+});
+
+describe('fitRhymeTags', () => {
+  const text = 'at pakuntian';
+  const tag = {
+    id: 't1',
+    lineId: 4,
+    syllables: resolveSyllableSpans(text, ['pa', 'kun', 'ti', 'an'])!.map((span, index) => ({
+      ...span,
+      color: RHYME_COLORS[index].id,
+      sound: 'AUIA'[index],
+    })),
+  };
+
+  it('returns the same tags while they fit', () => {
+    const tags = [tag];
+    expect(fitRhymeTags(tags, [{ id: 4, text }])).toBe(tags);
+  });
+
+  it('moves a multi with its syllables and keeps its colours and sounds', () => {
+    const longer = `Pare, ${text}`;
+    const [moved] = fitRhymeTags([tag], [{ id: 4, text: longer }]);
+    expect(moved.syllables.map(({ start, end }) => longer.slice(start, end))).toEqual([
+      'pa',
+      'kun',
+      'ti',
+      'an',
+    ]);
+    expect(moved.syllables.map(({ color, sound }) => [color, sound])).toEqual(
+      tag.syllables.map(({ color, sound }) => [color, sound])
+    );
+  });
+
+  it('removes a multi whose words were replaced, and no other', () => {
+    const other = { ...tag, id: 't2', lineId: 5 };
+    expect(
+      fitRhymeTags(
+        [tag, other],
+        [
+          { id: 4, text: 'iba na ito' },
+          { id: 5, text },
+        ]
+      )
+    ).toEqual([other]);
   });
 });

@@ -18,6 +18,7 @@ export type BattleVersesHistoryLabel =
   | 'verseGroups.delete'
   | 'verseGroups.update'
   | 'rhymeTags.update'
+  | 'rhymeTags.approve'
   | 'references.update'
   | 'speakers.manage'
   | 'rounds.manage'
@@ -88,6 +89,7 @@ const HISTORY_LABEL_MESSAGES: Record<BattleVersesHistoryLabel, string> = {
   'verseGroups.delete': 'Deleted verse group',
   'verseGroups.update': 'Updated verse group',
   'rhymeTags.update': 'Updated rhyme tags',
+  'rhymeTags.approve': 'Approved multis',
   'references.update': 'Updated references',
   'speakers.manage': 'Updated speakers',
   'rounds.manage': 'Updated rounds',

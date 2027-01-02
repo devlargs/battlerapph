@@ -46,6 +46,7 @@ describe('Navbar', () => {
     expect(screen.queryByText('Verses')).not.toBeInTheDocument();
     expect(screen.getByText('Events')).toBeInTheDocument();
     expect(screen.getByText('Battles')).toBeInTheDocument();
+    expect(screen.getByText('Multi Sounds')).toBeInTheDocument();
   });
 
   it('shows how many uploads are waiting, and no count when there are none', () => {

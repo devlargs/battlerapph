@@ -135,6 +135,11 @@ type BlocksSyncEditorWorkspaceProps = {
   onLineEdit?: () => void;
   onVerseGroupsChange: (groups: EditableVerseGroup[]) => void;
   onRhymeTagsChange: (tags: EditableLineRhymeTag[]) => void;
+  /** Multis found but not approved yet. */
+  draftMultiCount?: number;
+  /** Looks for multis in these lines, or in every line for null. */
+  onFindMultis?: (lineIds: ReadonlySet<number> | null) => void;
+  onReviewMultis?: () => void;
   onReferencesChange: (references: EditableVerseReference[]) => void;
   onExtraSpeakersChange: (speakers: string[]) => void;
   onRemovedSpeakersChange: (speakers: string[]) => void;
@@ -192,6 +197,9 @@ export function BlocksSyncEditorWorkspace({
   onLineEdit,
   onVerseGroupsChange,
   onRhymeTagsChange,
+  draftMultiCount = 0,
+  onFindMultis,
+  onReviewMultis,
   onReferencesChange,
   onExtraSpeakersChange,
   onRemovedSpeakersChange,
@@ -911,6 +919,14 @@ export function BlocksSyncEditorWorkspace({
     [handleRhymeTagsChange, rhymeTags]
   );
 
+  // The line a playing video selected was not picked by the admin.
+  const handleFindMultis = () =>
+    onFindMultis?.(
+      selectedLineIds.size === 0 || isFollowedSelection(selectedLineIds, -1)
+        ? null
+        : selectedLineIds
+    );
+
   const applyBulkSpeaker = useCallback(
     (speaker: string) => {
       if (!speaker || selectedLineIds.size === 0) {
@@ -1419,6 +1435,22 @@ export function BlocksSyncEditorWorkspace({
                   onChange={(event) => setHighlightsMultis(event.currentTarget.checked)}
                 />
               </Tooltip>
+              {activeTab === 'lyrics' && onFindMultis ? (
+                <Tooltip
+                  label="Look for multis in the selected lines, or in all of them when none is selected"
+                  withArrow
+                  openDelay={400}
+                >
+                  <Button size="compact-xs" variant="subtle" onClick={handleFindMultis}>
+                    Find multis
+                  </Button>
+                </Tooltip>
+              ) : null}
+              {draftMultiCount > 0 ? (
+                <Button size="compact-xs" variant="light" onClick={onReviewMultis}>
+                  Review multis ({draftMultiCount.toLocaleString()})
+                </Button>
+              ) : null}
             </Group>
 
             <Group gap="sm" align="center">

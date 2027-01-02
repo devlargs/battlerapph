@@ -14,6 +14,15 @@ Measured on the 89 saved tags with a throwaway prototype (no speaker or round li
 - Line endings, up to 2 lines apart: at 3 syllables 69% of the tags are found and 43% of lines flagged; at 4 syllables 61% and 28%.
 - Current syllable splits match 80 of the 89 tags.
 
+Measured again with the finished finder (same speaker and round, first entries loaded), read-only on the same 89 tags:
+
+| Shortest draft | Tags found | Lines flagged |
+| --- | --- | --- |
+| 3 syllables | 65 (73%) | 41% |
+| 4 syllables | 59 (66%) | 27% |
+
+3 is kept. 4 flags fewer lines but misses 6 more saved tags, and unticking a wrong draft is quicker than tagging a missed one; "imagery" itself has only three syllables. All four battles together take about 0.1 s.
+
 Nearly all lines with tags are in one battle, and untagged lines may hold real multis, so these are a starting point and not an accuracy figure.
 
 ## Goals / Non-Goals

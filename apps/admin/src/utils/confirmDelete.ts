@@ -14,6 +14,7 @@ interface ConfirmDeleteProps {
     | 'Battle'
     | 'Verse'
     | 'Technique'
+    | 'Multi Sound'
     | 'Reppin'
     | 'Feedback'
     | 'Founder'

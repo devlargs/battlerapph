@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   addMulti,
   colorMulti,
+  createSoundBook,
+  getCorrections,
+  getEntryProblem,
   guessSound,
   parseSounds,
+  readSyllables,
   splitIntoSyllables,
+  toHyphenPhrase,
+  toPhraseKey,
 } from '@/pages/Verses/lib/multis';
 import { RHYME_COLORS, type EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
@@ -154,5 +160,122 @@ describe('addMulti', () => {
       })),
     };
     expect(addMulti([after], added)).toEqual([after, added]);
+  });
+});
+
+const entry = (phrase: string, syllables: string, sounds: string) => ({
+  phrase,
+  syllables: syllables.split('-'),
+  sounds: sounds.split('-'),
+});
+const book = createSoundBook([
+  entry('imagery', 'i-mage-ry', 'I-I-I'),
+  entry('blades', 'blades', 'E'),
+  entry('chaos', 'cha-os', 'E-O'),
+  entry('blades of chaos', 'blades-of-cha-os', 'E-O-E-O'),
+  entry('cut', 'cut', 'A'),
+]);
+const said = (text: string, sounds = book) => {
+  const syllables = readSyllables(text, sounds);
+  return [toHyphenPhrase(syllables), syllables.map(({ sound }) => sound).join('-')];
+};
+
+describe('readSyllables', () => {
+  it.each([
+    ['yung imagery', 'yung-i-mage-ry', 'U-I-I-I'],
+    ['Blades of Chaos', 'Blades-of-Cha-os', 'E-O-E-O'],
+    ['BLADES, of  chaos!', 'BLADES-of-cha-os', 'E-O-E-O'],
+    ['chaos', 'cha-os', 'E-O'],
+    ['cute', 'cu-te', 'U-E'],
+  ])('reads "%s" with the entries', (text, phrase, sounds) => {
+    expect(said(text)).toEqual([phrase, sounds]);
+  });
+
+  it('uses the entry with the most words where entries overlap', () => {
+    const overlapping = createSoundBook([
+      entry('blades', 'blades', 'E'),
+      entry('blades of chaos', 'blades-of-cha-os', 'I-O-I-O'),
+    ]);
+    expect(said('blades of chaos', overlapping)[1]).toBe('I-O-I-O');
+  });
+
+  it('guesses from the spelling without entries', () => {
+    expect(said('Blades of Chaos', createSoundBook([]))).toEqual([
+      'Bla-des-of-Cha-os',
+      'A-E-O-A-O',
+    ]);
+  });
+
+  it('places every syllable on its own text', () => {
+    const text = 'Ang imagery, blades of chaos';
+    readSyllables(text, book).forEach(({ word, start, end }) =>
+      expect(text.slice(start, end)).toBe(word)
+    );
+  });
+});
+
+describe('multi sound entries', () => {
+  it('treats phrases that differ in case, punctuation or spaces as one', () => {
+    expect(toPhraseKey('  Blades  of-Chaos! ')).toBe('blades of chaos');
+    expect(toPhraseKey("It’o'y")).toBe('itoy');
+  });
+
+  it.each([
+    [entry('imagery', 'i-mage-ry', 'I-I-I'), null],
+    [entry('imagery', 'i-mage-ry', 'I-I'), '3 syllables need 3 sounds; there are 2.'],
+    [entry('imagery', 'i-mij-ry', 'I-I-I'), 'The syllables do not spell “imagery”.'],
+    [entry('cut', 'cut', 'X'), 'Each sound is A, E, I, O or U.'],
+    [entry(' ', '', ''), 'Enter a word or phrase.'],
+  ])('checks %o', (value, problem) => {
+    expect(getEntryProblem(value)).toBe(problem);
+  });
+});
+
+describe('getCorrections', () => {
+  const none = createSoundBook([]);
+  const place = (text: string, parts: [string, string][]) => {
+    let from = 0;
+    return parts.map(([word, sound]) => {
+      const start = text.indexOf(word, from);
+      from = start + word.length;
+      return { word, sound, start, end: from };
+    });
+  };
+
+  it('gives one entry per corrected word, and the book then reads it that way', () => {
+    const text = 'Blades of Chaos';
+    const corrections = getCorrections(
+      text,
+      place(text, [
+        ['Blades', 'E'],
+        ['of', 'O'],
+        ['Cha', 'E'],
+        ['os', 'O'],
+      ]),
+      none
+    );
+    expect(corrections).toEqual([entry('blades', 'blades', 'E'), entry('chaos', 'cha-os', 'E-O')]);
+    expect(said('chaos', createSoundBook(corrections))[1]).toBe('E-O');
+  });
+
+  it('joins the words a syllable runs across', () => {
+    const text = 'iyong stilo';
+    expect(
+      getCorrections(
+        text,
+        place(text, [
+          ['i', 'I'],
+          ['yong s', 'O'],
+          ['ti', 'I'],
+          ['lo', 'O'],
+        ]),
+        none
+      )
+    ).toEqual([entry('iyong stilo', 'i-yongs-ti-lo', 'I-O-I-O')]);
+  });
+
+  it('leaves out words that are only partly covered or unchanged', () => {
+    expect(getCorrections('chaos', place('chaos', [['os', 'A']]), none)).toEqual([]);
+    expect(getCorrections('chaos', readSyllables('chaos'), none)).toEqual([]);
   });
 });

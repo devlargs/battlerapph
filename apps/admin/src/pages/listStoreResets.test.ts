@@ -8,6 +8,7 @@ import { useFeedback } from './Feedbacks/store/useFeedback';
 import { useFounder } from './Founders/store/useFounder';
 import { useLeague } from './Leagues/store/useLeague';
 import { useLocation } from './Locations/store/useLocation';
+import { useMultiSound } from './MultiSounds/store/useMultiSound';
 import { useReppin } from './Reppin/store/useReppin';
 import { useTechnique } from './Techniques/store/useTechnique';
 import { useTournament } from './Tournaments/store/useTournament';
@@ -58,6 +59,7 @@ const cases: Case[] = [
   drawerCase('founders', useFounder, 'resetFounderStore'),
   drawerCase('leagues', useLeague, 'resetLeagueStore', { isCompleteFilter: true }),
   drawerCase('locations', useLocation, 'resetLocationStore', { isCompleteFilter: true }),
+  drawerCase('multi sounds', useMultiSound, 'resetMultiSoundStore'),
   drawerCase('reppin', useReppin, 'resetReppinStore'),
   drawerCase('techniques', useTechnique, 'resetTechniqueStore'),
   drawerCase('tournaments', useTournament, 'resetTournamentStore'),

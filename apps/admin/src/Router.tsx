@@ -12,6 +12,7 @@ import { Feedbacks } from './pages/Feedbacks';
 import { Founders } from './pages/Founders';
 import { Leagues } from './pages/Leagues';
 import { Locations } from './pages/Locations';
+import { MultiSounds } from './pages/MultiSounds';
 import { Reppin } from './pages/Reppin';
 import { SiteSettings } from './pages/SiteSettings';
 import { Techniques } from './pages/Techniques';
@@ -36,6 +37,7 @@ export const routes: RouteObject[] = [
       { path: '/admin/locations', element: <Locations /> },
       { path: '/admin/reppin', element: <Reppin /> },
       { path: '/admin/techniques', element: <Techniques /> },
+      { path: '/admin/multi-sounds', element: <MultiSounds /> },
       { path: '/admin/feedbacks', element: <Feedbacks /> },
       { path: '/admin/contacts', element: <Contacts /> },
       { path: '/admin/founders', element: <Founders /> },
