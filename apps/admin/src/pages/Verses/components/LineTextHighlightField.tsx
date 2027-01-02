@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MdDelete, MdLink } from 'react-icons/md';
+import { MdDelete, MdErrorOutline, MdLink } from 'react-icons/md';
 import { Alert, Button, Group, Popover, Text, Textarea } from '@mantine/core';
 import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
@@ -7,6 +7,9 @@ import {
   createReferenceId,
   findSameEmceeReference,
   formatReferenceSummary,
+  getMissingTargets,
+  isReferenceComplete,
+  listMissingTargets,
   REFERENCE_KIND_LABELS,
   REFERENCE_KINDS_BY_SCOPE,
   type EditableVerseReference,
@@ -48,6 +51,12 @@ type SelectionState = {
   end: number;
   text: string;
 };
+
+/** A chip of a reference that stops the save stands out from the finished ones. */
+const getChipLook = (reference: EditableVerseReference, color: string) =>
+  isReferenceComplete(reference)
+    ? { variant: 'light', color }
+    : { variant: 'filled', color: 'red', leftSection: <MdErrorOutline size={14} /> };
 
 function isInsideHighlightReferenceUi(target: HTMLElement, textInputId: string) {
   if (target.closest('[data-highlight-reference-popover]')) {
@@ -195,8 +204,11 @@ export function LineTextHighlightField({
     : undefined;
   const sameEmceeLineIndex = lines.findIndex((item) => item.id === sameEmceeReference?.lineId);
 
+  const missingTargets = draftReference ? getMissingTargets(draftReference) : [];
+  const canSaveReference = !sameEmceeReference && missingTargets.length === 0;
+
   const handleSaveReference = () => {
-    if (!draftReference || sameEmceeReference) {
+    if (!draftReference || !canSaveReference) {
       return;
     }
 
@@ -302,6 +314,7 @@ export function LineTextHighlightField({
                   lines={lines}
                   currentBattleId={currentBattleId}
                   embedDropdowns
+                  showsMissing={isEditing}
                   onChange={(patch) =>
                     setDraftReference((current) => (current ? { ...current, ...patch } : current))
                   }
@@ -314,6 +327,11 @@ export function LineTextHighlightField({
                       emcee can only be referenced once per battle.
                     </Text>
                   </Alert>
+                ) : null}
+                {missingTargets.length > 0 ? (
+                  <Text size="xs" c={isEditing ? 'red' : 'dimmed'} mt="sm">
+                    No {listMissingTargets(missingTargets)} yet.
+                  </Text>
                 ) : null}
                 <Group gap="xs" mt="sm" grow>
                   {isEditing ? (
@@ -330,7 +348,7 @@ export function LineTextHighlightField({
                   <Button
                     size="xs"
                     leftSection={<MdLink size={14} />}
-                    disabled={sameEmceeReference !== undefined}
+                    disabled={!canSaveReference}
                     onClick={handleSaveReference}
                   >
                     {isEditing ? 'Save changes' : 'Add highlight reference'}
@@ -348,8 +366,7 @@ export function LineTextHighlightField({
             <Button
               key={reference.id}
               size="compact-xs"
-              variant="light"
-              color="orange"
+              {...getChipLook(reference, 'orange')}
               className={classes.lineReferenceChip}
               data-line-reference-chip
               onClick={(event) => {
@@ -387,8 +404,7 @@ export function LineTextHighlightField({
               <Button
                 key={reference.id}
                 size="compact-xs"
-                variant="light"
-                color="yellow"
+                {...getChipLook(reference, 'yellow')}
                 className={classes.highlightChip}
                 data-highlight-reference-chip
                 onClick={() => openEditPopover(reference)}

@@ -14,7 +14,7 @@ import { ActionIcon, Badge, Checkbox, Select, TextInput, Tooltip } from '@mantin
 import { JudgingMark } from '@/pages/Verses/components/JudgingMark';
 import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighlightField';
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
-import type { EditableVerseReference } from '@/pages/Verses/lib/references';
+import { isReferenceComplete, type EditableVerseReference } from '@/pages/Verses/lib/references';
 import type { EditableLineRhymeTag, EditableRhymeSyllable } from '@/pages/Verses/lib/rhyme-tags';
 import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
@@ -151,6 +151,8 @@ export const BlocksSyncLineRow = memo(
               : classes.rowDefault,
     ].join(' ');
 
+    const isUnfinished = ![...lineReferences, ...highlightReferences].every(isReferenceComplete);
+
     const handleRowMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
       if (event.button !== 0) {
         return;
@@ -168,7 +170,12 @@ export const BlocksSyncLineRow = memo(
     return (
       // Drag-select surface; each control inside stays keyboard reachable.
       // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-      <div className={rowClassName} data-line-id={line.id} onMouseDown={handleRowMouseDown}>
+      <div
+        className={rowClassName}
+        data-line-id={line.id}
+        data-unfinished={isUnfinished || undefined}
+        onMouseDown={handleRowMouseDown}
+      >
         <div className={classes.runToggle} data-row-control={runToggle ? '' : undefined}>
           {runToggle}
         </div>
@@ -305,7 +312,7 @@ export const BlocksSyncLineRow = memo(
         <div className={classes.rowActions} data-row-control>
           <ActionIcon
             variant="subtle"
-            color={hasReferences ? 'yellow' : 'gray'}
+            color={isUnfinished ? 'red' : hasReferences ? 'yellow' : 'gray'}
             size="sm"
             aria-label="Edit line references"
             onClick={() => onOpenReferences(line.id)}

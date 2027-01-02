@@ -279,6 +279,11 @@ An emcee is referenced once per battle: the highlight reference form refuses a s
 (`findSameEmceeReference`). Saving does not check it, because older battles have repeats and
 a refused save would stop every edit there.
 
+What stops a save is found in `lib/save-problem.ts`, always with the line or verse group it
+is in. **Save** and the status's **Show me** go there through `showProblemRef`; an automatic
+save never moves the editor. What a reference still needs comes only from `getMissingTargets`:
+the red row, chips, field errors and the message all read it.
+
 **Highlight multis** makes a text highlight open `components/MultiForm` instead
 of the reference form (the line's rhyme window uses the same form).
 `lib/multis.ts` (pure) splits the text into syllables, guesses each one's vowel

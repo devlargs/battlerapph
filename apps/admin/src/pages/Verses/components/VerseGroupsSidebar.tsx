@@ -14,6 +14,7 @@ import {
 import {
   formatReferenceSummary,
   getReferencesForVerseGroup,
+  isReferenceComplete,
   REFERENCE_KIND_LABELS,
   type EditableVerseReference,
 } from '@/pages/Verses/lib/references';
@@ -77,6 +78,7 @@ export function VerseGroupsSidebar({
               const endLineIdx = lines.findIndex((line) => line.id === group.endLineId);
               const groupReferences = getReferencesForVerseGroup(references, group.id);
               const groupReferenceCount = groupReferences.length;
+              const isUnfinished = !groupReferences.every(isReferenceComplete);
 
               const referenceSummaryOptions = {
                 lineLabel: (lineId: number) => {
@@ -102,8 +104,9 @@ export function VerseGroupsSidebar({
                   onMouseLeave={() => onHoverGroup(null)}
                   style={{
                     cursor: 'pointer',
-                    borderColor:
-                      activeGroupId === group.id
+                    borderColor: isUnfinished
+                      ? 'var(--mantine-color-error)'
+                      : activeGroupId === group.id
                         ? 'var(--mantine-color-blue-6)'
                         : hoveredGroupId === group.id
                           ? 'var(--mantine-color-blue-5)'
@@ -198,8 +201,8 @@ export function VerseGroupsSidebar({
                         <Button
                           key={reference.id}
                           size="compact-xs"
-                          variant="light"
-                          color="orange"
+                          variant={isReferenceComplete(reference) ? 'light' : 'filled'}
+                          color={isReferenceComplete(reference) ? 'orange' : 'red'}
                           onClick={(event) => {
                             event.stopPropagation();
                             onOpenReferences(group);

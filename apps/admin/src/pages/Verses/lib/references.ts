@@ -303,6 +303,47 @@ export function findSameEmceeReference(
   );
 }
 
+type MissingTarget = { field: keyof EditableVerseReference; label: string };
+
+const LINE_TARGETS: MissingTarget[] = [
+  { field: 'targetBattleId', label: 'target battle' },
+  { field: 'targetLineId', label: 'target line' },
+];
+const VERSE_GROUP_TARGETS: MissingTarget[] = [
+  { field: 'targetVerseGroupId', label: 'target verse group' },
+];
+
+const TARGETS_BY_KIND: Record<VerseReferenceKind, MissingTarget[]> = {
+  'line-reference': LINE_TARGETS,
+  'line-parody': LINE_TARGETS,
+  'line-verse-group': VERSE_GROUP_TARGETS,
+  'highlight-verse-group': VERSE_GROUP_TARGETS,
+  'verse-group-parody': VERSE_GROUP_TARGETS,
+  'highlight-emcee': [{ field: 'targetEmceeId', label: 'emcee' }],
+  'highlight-league': [{ field: 'targetLeagueId', label: 'league' }],
+  'highlight-battle': [{ field: 'targetBattleId', label: 'battle' }],
+  'highlight-event': [{ field: 'targetEventId', label: 'event' }],
+  external: [
+    { field: 'externalLabel', label: 'label' },
+    { field: 'externalUrl', label: 'URL' },
+  ],
+};
+
+/** The fields still to be filled in. A reference with any of them stops the save. */
+export function getMissingTargets(reference: EditableVerseReference): MissingTarget[] {
+  return TARGETS_BY_KIND[reference.kind].filter(
+    ({ field }) => !String(reference[field] ?? '').trim()
+  );
+}
+
+export function listMissingTargets(missing: MissingTarget[]): string {
+  return missing.map(({ label }) => label).join(' or ');
+}
+
+export function isReferenceComplete(reference: EditableVerseReference): boolean {
+  return getMissingTargets(reference).length === 0;
+}
+
 export function formatReferenceSummary(
   reference: EditableVerseReference,
   options?: {
@@ -312,6 +353,11 @@ export function formatReferenceSummary(
 ): string {
   const lineLabel = options?.lineLabel ?? ((id) => `Line ${id}`);
   const groupLabel = options?.groupLabel ?? ((id) => `Group ${id.slice(0, 8)}`);
+
+  const missing = getMissingTargets(reference);
+  if (missing.length > 0) {
+    return `No ${listMissingTargets(missing)}`;
+  }
 
   switch (reference.kind) {
     case 'line-reference':
@@ -335,29 +381,5 @@ export function formatReferenceSummary(
       return reference.externalLabel ?? 'External link';
     default:
       return REFERENCE_KIND_LABELS[reference.kind];
-  }
-}
-
-export function isReferenceComplete(reference: EditableVerseReference): boolean {
-  switch (reference.kind) {
-    case 'line-reference':
-    case 'line-parody':
-      return Boolean(reference.targetBattleId?.trim()) && reference.targetLineId != null;
-    case 'line-verse-group':
-    case 'highlight-verse-group':
-    case 'verse-group-parody':
-      return Boolean(reference.targetVerseGroupId?.trim());
-    case 'highlight-emcee':
-      return Boolean(reference.targetEmceeId?.trim());
-    case 'highlight-league':
-      return Boolean(reference.targetLeagueId?.trim());
-    case 'highlight-battle':
-      return Boolean(reference.targetBattleId?.trim());
-    case 'highlight-event':
-      return Boolean(reference.targetEventId?.trim());
-    case 'external':
-      return Boolean(reference.externalLabel?.trim() && reference.externalUrl?.trim());
-    default:
-      return false;
   }
 }

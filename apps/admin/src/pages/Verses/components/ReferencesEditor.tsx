@@ -108,7 +108,7 @@ export function ReferencesEditor({
             gap="xs"
             p="sm"
             style={{
-              border: '1px solid var(--mantine-color-default-border)',
+              border: `1px solid var(${isReferenceComplete(reference) ? '--mantine-color-default-border' : '--mantine-color-error'})`,
               borderRadius: 'var(--mantine-radius-sm)',
             }}
           >
@@ -144,6 +144,7 @@ export function ReferencesEditor({
               verseGroups={verseGroups}
               lines={lines}
               currentBattleId={currentBattleId}
+              showsMissing
               onChange={(patch) => updateReference(reference.id, patch)}
             />
           </Stack>

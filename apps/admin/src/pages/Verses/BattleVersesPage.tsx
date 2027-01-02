@@ -38,7 +38,6 @@ import type {
   BattleVersesWorkspaceUiSnapshot,
 } from '@/pages/Verses/lib/battle-verses-history';
 import {
-  isReferenceComplete,
   mapApiReferences,
   remapReferenceLineIds,
   toReferenceInput,
@@ -51,6 +50,12 @@ import {
   toRhymeTagInput,
   type EditableLineRhymeTag,
 } from '@/pages/Verses/lib/rhyme-tags';
+import {
+  findLineProblem,
+  findReferenceProblem,
+  type SaveProblem,
+  type SaveProblemPlace,
+} from '@/pages/Verses/lib/save-problem';
 import {
   mapApiVerseGroups,
   remapVerseGroupLineIds,
@@ -134,17 +139,21 @@ const isSameVerses = (saved: EditorVerses | null, current: EditorVerses) =>
 function prepareSave(
   data: EditorVerses,
   battleId: string
-): { problem: string } | { input: Omit<BattleVersesSave, 'expectedRevision'> } {
-  const verses = toVerseLineInput(data.lines);
-  if (verses.some((line) => !line.speaker || !line.text)) {
-    return { problem: 'Every line needs a speaker and text before saving.' };
+): { problem: SaveProblem } | { input: Omit<BattleVersesSave, 'expectedRevision'> } {
+  const lineProblem = findLineProblem(data.lines);
+  if (lineProblem) {
+    return { problem: lineProblem };
   }
+
+  const verses = toVerseLineInput(data.lines);
 
   const verseGroups = toVerseGroupInput(data.verseGroups, data.lines);
   if (
     verseGroups.some((group) => !group.id || !group.speaker || group.startLineId > group.endLineId)
   ) {
-    return { problem: 'Each verse group needs an id, speaker, and a valid line id range.' };
+    return {
+      problem: { message: 'Each verse group needs an id, speaker, and a valid line id range.' },
+    };
   }
 
   const rhymeTags = toRhymeTagInput(fitRhymeTags(data.rhymeTags, verses));
@@ -153,13 +162,14 @@ function prepareSave(
       (tag) => !tag.id || !tag.syllables.length || tag.syllables.some((syllable) => !syllable.word)
     )
   ) {
-    return { problem: 'Each rhyme tag needs an id and at least one syllable with a word.' };
+    return {
+      problem: { message: 'Each rhyme tag needs an id and at least one syllable with a word.' },
+    };
   }
 
-  if (data.references.some((reference) => !isReferenceComplete(reference))) {
-    return {
-      problem: 'Line references need both a target battle and target line before saving.',
-    };
+  const referenceProblem = findReferenceProblem(data.references, data.lines, data.verseGroups);
+  if (referenceProblem) {
+    return { problem: referenceProblem };
   }
 
   return {
@@ -174,15 +184,29 @@ function prepareSave(
 
 const AUTOSAVE_DELAY_MS = 1000;
 
-type SaveState = { kind: 'idle' | 'saving' | 'saved' } | { kind: 'failed'; reason: string };
+/** `blocked`: the verses have a problem to fix, looked up again on every render. */
+type SaveState =
+  { kind: 'idle' | 'saving' | 'saved' | 'blocked' } | { kind: 'failed'; reason: string };
 
-function SaveStatus({ state, hasUnsavedEdits }: { state: SaveState; hasUnsavedEdits: boolean }) {
-  const isFailed = state.kind === 'failed' && hasUnsavedEdits;
+function SaveStatus({
+  state,
+  problem,
+  hasUnsavedEdits,
+  onShowProblem,
+}: {
+  state: SaveState;
+  problem: SaveProblem | null;
+  hasUnsavedEdits: boolean;
+  onShowProblem: (place: SaveProblemPlace) => void;
+}) {
+  const reason = problem?.message ?? (state.kind === 'failed' ? state.reason : null);
+  const isFailed = reason !== null && (problem !== null || hasUnsavedEdits);
+  const place = problem?.place;
   const label =
     state.kind === 'saving'
       ? 'Saving…'
       : isFailed
-        ? `Not saved: ${state.reason}`
+        ? `Not saved: ${reason}`
         : hasUnsavedEdits
           ? 'Unsaved changes'
           : state.kind === 'idle'
@@ -190,9 +214,22 @@ function SaveStatus({ state, hasUnsavedEdits }: { state: SaveState; hasUnsavedEd
             : 'All changes saved';
 
   return (
-    <Text span inherit role="status" c={isFailed ? 'red' : undefined}>
-      {label ? ` · ${label}` : ''}
-    </Text>
+    <>
+      <Text span inherit role="status" c={isFailed ? 'red' : undefined}>
+        {label ? ` · ${label}` : ''}
+      </Text>
+      {place ? (
+        <Button
+          size="compact-xs"
+          variant="light"
+          color="red"
+          ml="xs"
+          onClick={() => onShowProblem(place)}
+        >
+          Show me
+        </Button>
+      ) : null}
+    </>
   );
 }
 
@@ -250,6 +287,8 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     selectedLineIds: initialCache?.selectedLineIds ?? [],
   });
   const workspaceApplyUiRef = useRef<(ui: BattleVersesWorkspaceUiSnapshot) => void>(() => {});
+
+  const showProblemRef = useRef<(place: SaveProblemPlace) => void>(() => {});
 
   const dataStateRef = useRef({
     lines,
@@ -543,9 +582,17 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       const prepared = prepareSave(data, battleId);
       if ('problem' in prepared) {
         if (isManual) {
-          notifications.show({ title: 'Validation', message: prepared.problem, color: 'red' });
+          notifications.show({
+            title: 'Not saved',
+            message: prepared.problem.message,
+            color: 'red',
+            autoClose: 10000,
+          });
+          if (prepared.problem.place) {
+            showProblemRef.current(prepared.problem.place);
+          }
         }
-        setSaveState({ kind: 'failed', reason: prepared.problem });
+        setSaveState({ kind: 'blocked' });
         return false;
       }
       if (data.rhymeTags !== edited.rhymeTags) {
@@ -648,6 +695,10 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     return hidden > 0 ? `${total} · ${hidden.toLocaleString()} hidden` : total;
   }, [lines]);
 
+  const prepared =
+    saveState.kind === 'blocked' ? prepareSave(pickVerses(dataStateRef.current), battleId) : null;
+  const problem = prepared && 'problem' in prepared ? prepared.problem : null;
+
   if (!isHydrated) {
     return <Loader mt="md" size="sm" />;
   }
@@ -665,6 +716,8 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
             {battle.youtubeId ? ` · ${battle.youtubeId}` : ''}
             <SaveStatus
               state={saveState}
+              problem={problem}
+              onShowProblem={(place) => showProblemRef.current(place)}
               hasUnsavedEdits={!isSameVerses(baselineRef.current, dataStateRef.current)}
             />
           </Text>
@@ -711,6 +764,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
           roundOptions={roundOptions}
           workspaceUiRef={workspaceUiRef}
           workspaceApplyUiRef={workspaceApplyUiRef}
+          showProblemRef={showProblemRef}
           onLinesChange={handleLinesChange}
           onLineEdit={autosave}
           onVerseGroupsChange={setVerseGroups}

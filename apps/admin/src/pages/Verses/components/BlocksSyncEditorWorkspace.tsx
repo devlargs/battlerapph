@@ -76,6 +76,7 @@ import {
 import { getJudgingMove, moveLinesToJudging } from '@/pages/Verses/lib/judging-lines';
 import { addMulti } from '@/pages/Verses/lib/multis';
 import {
+  isReferenceComplete,
   remapReferenceLineIds,
   removeReferencesForLineIds,
   removeReferencesForVerseGroupIds,
@@ -87,6 +88,7 @@ import {
   removeRhymeTagsForLineIds,
   type EditableLineRhymeTag,
 } from '@/pages/Verses/lib/rhyme-tags';
+import type { SaveProblemPlace } from '@/pages/Verses/lib/save-problem';
 import { getSpeakerColors } from '@/pages/Verses/lib/speaker-colors';
 import {
   buildEditorRows,
@@ -130,6 +132,8 @@ type BlocksSyncEditorWorkspaceProps = {
   roundOptions: { value: string; label: string }[];
   workspaceUiRef: MutableRefObject<BattleVersesWorkspaceUiSnapshot>;
   workspaceApplyUiRef: MutableRefObject<(ui: BattleVersesWorkspaceUiSnapshot) => void>;
+  /** Set here: goes to what stops a save. */
+  showProblemRef?: MutableRefObject<(place: SaveProblemPlace) => void>;
   onLinesChange: (lines: EditableVerseLine[]) => void;
   /** A line was edited in its own row, after `onLinesChange`. */
   onLineEdit?: () => void;
@@ -193,6 +197,7 @@ export function BlocksSyncEditorWorkspace({
   roundOptions,
   workspaceUiRef,
   workspaceApplyUiRef,
+  showProblemRef,
   onLinesChange,
   onLineEdit,
   onVerseGroupsChange,
@@ -584,6 +589,11 @@ export function BlocksSyncEditorWorkspace({
     return map;
   }, [references]);
 
+  const getLineReferences = (lineId: number) => [
+    ...(lineReferencesByLineId.get(lineId) ?? []),
+    ...(highlightReferencesByLineId.get(lineId) ?? []),
+  ];
+
   const rhymeModalLine = useMemo(
     () => lines.find((line) => line.id === rhymeModalLineId) ?? null,
     [lines, rhymeModalLineId]
@@ -749,6 +759,36 @@ export function BlocksSyncEditorWorkspace({
     setReferenceModalLineId(lineId);
     setReferenceModalDisplayIndex(displayIndex);
   }, []);
+
+  useEffect(() => {
+    if (!showProblemRef) {
+      return;
+    }
+
+    showProblemRef.current = (place) => {
+      if ('verseGroupId' in place) {
+        setVerseGroupReferenceModalGroup(
+          verseGroups.find((group) => group.id === place.verseGroupId) ?? null
+        );
+        return;
+      }
+
+      const lineIndex = lines.findIndex((line) => line.id === place.lineId);
+      const line = lines[lineIndex];
+      if (!line) {
+        return;
+      }
+
+      const tab = line.hidden ? 'hidden' : 'lyrics';
+      if (tab !== activeTab) {
+        changeTab(tab);
+      }
+      setPendingReveal({ lineId: line.id, align: 'center' });
+      if (place.opensReferences) {
+        handleOpenReferences(line.id, lineIndex + 1);
+      }
+    };
+  }, [activeTab, changeTab, handleOpenReferences, lines, showProblemRef, verseGroups]);
 
   const handleHighlightReferenceSave = useCallback(
     (reference: EditableVerseReference) => {
@@ -1682,6 +1722,9 @@ export function BlocksSyncEditorWorkspace({
                       selectedLineIds={selectedLineIds}
                       isGroupHovered={isGroupHovered}
                       isSearchMatch={runLines.some((runLine) => matchingLineIdSet.has(runLine.id))}
+                      isUnfinished={runLines.some(
+                        (runLine) => !getLineReferences(runLine.id).every(isReferenceComplete)
+                      )}
                       toggle={runToggle}
                       onToggleSelect={(firstLineId, shiftKey) =>
                         handleToggleSelectRun(

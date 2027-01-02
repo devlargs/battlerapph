@@ -6,6 +6,7 @@ import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect
 import { VerseGroupSearchSelect } from '@/components/@lib/select/VerseGroupSearchSelect/VerseGroupSearchSelect';
 import { TargetLineReferenceFields } from '@/pages/Verses/components/TargetLineReferenceFields';
 import {
+  getMissingTargets,
   REFERENCE_KIND_LABELS,
   REFERENCE_KINDS_BY_SCOPE,
   type EditableVerseReference,
@@ -24,6 +25,8 @@ type ReferenceFormFieldsProps = {
   onChange: (patch: Partial<EditableVerseReference>) => void;
   /** Keep select dropdowns inside the parent popover so search inputs stay focusable */
   embedDropdowns?: boolean;
+  /** Marks every field that is not filled in */
+  showsMissing?: boolean;
 };
 
 const EMBEDDED_COMBOBOX_PROPS: SelectProps['comboboxProps'] = {
@@ -38,8 +41,14 @@ export function ReferenceFormFields({
   currentBattleId,
   onChange,
   embedDropdowns = false,
+  showsMissing = false,
 }: ReferenceFormFieldsProps) {
   const comboboxProps = embedDropdowns ? EMBEDDED_COMBOBOX_PROPS : undefined;
+  const missingTargets = showsMissing ? getMissingTargets(reference) : [];
+  const getError = (field: keyof EditableVerseReference) => {
+    const missing = missingTargets.find((target) => target.field === field);
+    return missing ? `Missing ${missing.label}` : undefined;
+  };
   const kindOptions = REFERENCE_KINDS_BY_SCOPE[scope].map((kind) => ({
     value: kind,
     label: REFERENCE_KIND_LABELS[kind],
@@ -84,6 +93,8 @@ export function ReferenceFormFields({
           reference={reference}
           currentBattleId={currentBattleId}
           localLines={lines}
+          battleError={getError('targetBattleId')}
+          lineError={getError('targetLineId')}
           comboboxProps={comboboxProps}
           onChange={onChange}
         />
@@ -96,6 +107,7 @@ export function ReferenceFormFields({
           value={reference.targetVerseGroupId ?? ''}
           currentBattleId={currentBattleId}
           localGroups={localGroupOptions}
+          error={getError('targetVerseGroupId')}
           comboboxProps={comboboxProps}
           onChange={(value) => onChange({ targetVerseGroupId: value ?? undefined })}
         />
@@ -106,7 +118,7 @@ export function ReferenceFormFields({
           label="Emcee"
           name="targetEmceeId"
           required={false}
-          error={undefined}
+          error={getError('targetEmceeId')}
           onBlur={() => {}}
           value={reference.targetEmceeId ?? ''}
           onChange={(value) => onChange({ targetEmceeId: value ?? undefined })}
@@ -118,7 +130,7 @@ export function ReferenceFormFields({
         <LeagueSelect
           name="targetLeagueId"
           required={false}
-          error={undefined}
+          error={getError('targetLeagueId')}
           onBlur={() => {}}
           value={reference.targetLeagueId ?? ''}
           onChange={(value) => onChange({ targetLeagueId: value ?? undefined })}
@@ -131,7 +143,7 @@ export function ReferenceFormFields({
           label="Battle"
           name="targetBattleId"
           required={false}
-          error={undefined}
+          error={getError('targetBattleId')}
           onBlur={() => {}}
           value={reference.targetBattleId ?? ''}
           onChange={(value) => onChange({ targetBattleId: value ?? undefined })}
@@ -143,7 +155,7 @@ export function ReferenceFormFields({
         <EventSelect
           name="targetEventId"
           required={false}
-          error={undefined}
+          error={getError('targetEventId')}
           onBlur={() => {}}
           value={reference.targetEventId ?? ''}
           onChange={(value) => onChange({ targetEventId: value ?? undefined })}
@@ -157,12 +169,14 @@ export function ReferenceFormFields({
             label="Label"
             placeholder="e.g. Original song, news article..."
             value={reference.externalLabel ?? ''}
+            error={getError('externalLabel')}
             onChange={(event) => onChange({ externalLabel: event.currentTarget.value })}
           />
           <TextInput
             label="URL"
             placeholder="https://..."
             value={reference.externalUrl ?? ''}
+            error={getError('externalUrl')}
             onChange={(event) => onChange({ externalUrl: event.currentTarget.value })}
           />
         </>

@@ -8,11 +8,14 @@ import {
   clearBattleVersesEditorCache,
   readBattleVersesEditorCache,
 } from '@/pages/Verses/lib/battle-verses-editor-cache';
+import type { EditableVerseReference } from '@/pages/Verses/lib/references';
+import type { SaveProblemPlace } from '@/pages/Verses/lib/save-problem';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 const server: { battle: BattleVerses } = { battle: undefined as unknown as BattleVerses };
 const saveMock = vi.fn();
 const queryOptions = vi.fn();
+const showProblem = vi.fn();
 let isSaving = false;
 
 vi.mock('@/api/battles', () => ({
@@ -40,12 +43,30 @@ vi.mock('@/pages/Verses/components/BlocksSyncEditorWorkspace', () => ({
     lines,
     onLinesChange,
     onLineEdit,
+    onReferencesChange,
+    showProblemRef,
   }: {
     lines: EditableVerseLine[];
     onLinesChange: (lines: EditableVerseLine[]) => void;
     onLineEdit: () => void;
+    onReferencesChange: (references: EditableVerseReference[]) => void;
+    showProblemRef: { current: (place: SaveProblemPlace) => void };
   }) => (
     <div>
+      <button
+        type="button"
+        onClick={() => {
+          showProblemRef.current = showProblem;
+          onReferencesChange([
+            { id: 'r', scope: 'line', kind: 'line-reference', lineId: lines[0].id },
+          ]);
+        }}
+      >
+        add reference
+      </button>
+      <button type="button" onClick={() => onReferencesChange([])}>
+        delete reference
+      </button>
       {lines.map((line) => (
         <p key={line.id}>{line.text}</p>
       ))}
@@ -280,6 +301,30 @@ describe('BattleVersesPage automatic saving', () => {
     await wait(1000);
     expect(screen.getByRole('status')).toHaveTextContent('changed somewhere else');
     expect(readBattleVersesEditorCache('btl_1')?.lines[0].text).toBe('?');
+  });
+
+  it('names an unfinished reference and goes to it only when asked', async () => {
+    showProblem.mockReset();
+    openEditor();
+    click('add reference');
+    click('type');
+    await wait(1000);
+    expect(saveMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Line 1: the “References line” reference has no target battle or target line.'
+    );
+    expect(showProblem).not.toHaveBeenCalled();
+
+    click('Show me');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })));
+    expect(showProblem.mock.calls).toEqual([
+      [{ lineId: 0, opensReferences: true }],
+      [{ lineId: 0, opensReferences: true }],
+    ]);
+
+    click('delete reference');
+    expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes');
+    expect(screen.queryByText('Show me')).not.toBeInTheDocument();
   });
 
   it('keeps the identity of an added line when another is inserted above it', async () => {

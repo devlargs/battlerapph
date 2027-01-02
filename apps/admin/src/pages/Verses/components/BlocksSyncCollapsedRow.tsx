@@ -18,6 +18,8 @@ type BlocksSyncCollapsedRowProps = {
   selectedLineIds: Set<number>;
   isGroupHovered: boolean;
   isSearchMatch: boolean;
+  /** A line of the run has a reference that is not filled in. */
+  isUnfinished: boolean;
   toggle: ReactNode;
   onToggleSelect: (firstLineId: number, shiftKey: boolean) => void;
 };
@@ -42,6 +44,7 @@ export function BlocksSyncCollapsedRow({
   selectedLineIds,
   isGroupHovered,
   isSearchMatch,
+  isUnfinished,
   toggle,
   onToggleSelect,
 }: BlocksSyncCollapsedRowProps) {
@@ -65,6 +68,7 @@ export function BlocksSyncCollapsedRow({
     <div
       className={`${classes.row} ${stateClassName}`}
       data-line-id={first.id}
+      data-unfinished={isUnfinished || undefined}
       onMouseDown={(event) => {
         if (event.button !== 0 || (event.target as HTMLElement).closest('[data-row-control]')) {
           return;

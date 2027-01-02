@@ -11,6 +11,8 @@ type TargetLineReferenceFieldsProps = {
   localLines?: EditableVerseLine[];
   onChange: (patch: Partial<EditableVerseReference>) => void;
   comboboxProps?: SelectProps['comboboxProps'];
+  battleError?: string;
+  lineError?: string;
 };
 
 function buildLineOptions(
@@ -28,6 +30,8 @@ export function TargetLineReferenceFields({
   localLines = [],
   onChange,
   comboboxProps,
+  battleError,
+  lineError,
 }: TargetLineReferenceFieldsProps) {
   const selectedBattleId = reference.targetBattleId?.trim() ?? '';
 
@@ -70,7 +74,7 @@ export function TargetLineReferenceFields({
         label="Target battle"
         name="targetBattleId"
         required={false}
-        error={undefined}
+        error={battleError}
         onBlur={() => {}}
         value={selectedBattleId}
         placeholder="Search and select battle"
@@ -103,6 +107,7 @@ export function TargetLineReferenceFields({
             : 'Select a battle first'
         }
         data={lineOptions}
+        error={lineError}
         value={reference.targetLineId != null ? String(reference.targetLineId) : null}
         searchable
         disabled={!selectedBattleId || linesLoading}

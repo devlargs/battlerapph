@@ -8,6 +8,7 @@ type VerseGroupSearchSelectProps = {
   value: string;
   onChange: (value: string | null) => void;
   label?: string;
+  error?: string;
   placeholder?: string;
   currentBattleId?: string;
   localGroups?: Array<{ id: string; label: string }>;
@@ -18,6 +19,7 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
   value,
   onChange,
   label = 'Target verse group',
+  error,
   placeholder = 'Search verse groups across battles',
   currentBattleId,
   localGroups = [],
@@ -66,7 +68,7 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
       placeholder={placeholder}
       name="targetVerseGroupId"
       required={false}
-      error={undefined}
+      error={error}
       value={value}
       onChange={onChange}
       onBlur={() => {}}

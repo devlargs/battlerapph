@@ -7,6 +7,7 @@ import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
 import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
+import type { SaveProblemPlace } from '@/pages/Verses/lib/save-problem';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import { useVerseRanges } from '@/pages/Verses/store/useVerseRanges';
@@ -112,7 +113,9 @@ function Editor({
   rhymeTags: initialTags = [],
   references: initialReferences = [],
   draftMultiCount,
+  showProblemRef,
 }: {
+  showProblemRef?: { current: (place: SaveProblemPlace) => void };
   draftMultiCount?: number;
   rhymeTags?: EditableLineRhymeTag[];
   references?: EditableVerseReference[];
@@ -162,6 +165,7 @@ function Editor({
         },
       }}
       workspaceApplyUiRef={{ current: noop }}
+      showProblemRef={showProblemRef}
       onLinesChange={setLines}
       onLineEdit={onLineEdit}
       onVerseGroupsChange={setVerseGroups}
@@ -770,5 +774,54 @@ describe('finding multis', () => {
     view.rerender(<Editor draftMultiCount={3} />);
     fireEvent.click(screen.getByRole('button', { name: 'Review multis (3)' }));
     expect(onReviewMultis).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('unfinished references', () => {
+  const unfinished: EditableVerseReference = {
+    id: 'a',
+    scope: 'line',
+    kind: 'line-reference',
+    lineId: 1,
+  };
+  const isMarked = (lineId: number) =>
+    document.querySelector(`[data-line-id="${lineId}"]`)!.hasAttribute('data-unfinished');
+
+  it('marks the line and says on the chip what is missing', () => {
+    render(<Editor references={[unfinished]} />, { wrapper: InstantMantine });
+    expect(isMarked(1)).toBe(true);
+    expect(isMarked(0)).toBe(false);
+    expect(row(1).getByText(/No target battle or target line/)).toBeInTheDocument();
+  });
+
+  it('does not mark a line whose reference is filled in', () => {
+    render(<Editor references={[{ ...unfinished, targetBattleId: 'btl', targetLineId: 0 }]} />, {
+      wrapper: InstantMantine,
+    });
+    expect(isMarked(1)).toBe(false);
+  });
+
+  it('opens the references of a hidden line in its own tab', () => {
+    const showProblemRef = { current: (_place: SaveProblemPlace) => {} };
+    render(<Editor references={[unfinished]} showProblemRef={showProblemRef} />, {
+      wrapper: InstantMantine,
+    });
+    hide(1);
+    act(() => showProblemRef.current({ lineId: 1, opensReferences: true }));
+    expect(listedLines()).toEqual([1]);
+    expect(screen.getByRole('dialog')).toHaveTextContent('Line references — line 02');
+  });
+
+  it('cannot add a highlight reference before it is filled in', () => {
+    render(<Editor />, { wrapper: InstantMantine });
+    const field = screen.getByDisplayValue<HTMLTextAreaElement>('Sagot');
+    field.setSelectionRange(0, 5);
+    fireEvent.mouseUp(field);
+    const addButton = screen.getByRole('button', { name: 'Add highlight reference' });
+    expect(addButton).toBeDisabled();
+    expect(screen.getByText('No emcee yet.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pick Abra' }));
+    expect(addButton).toBeEnabled();
   });
 });
