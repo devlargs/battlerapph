@@ -311,6 +311,10 @@ lines). Drafts live in that hook only: never put one in `rhymeTags`, because the
 become tags in `handleApproveMultis`, after an admin approved them in `ReviewMultisModal`.
 Only the Save button opens the review, and only when a line changed since loading has a
 draft; an automatic save just updates the count. **Review multis** always opens it.
+Most matches of vowels are coincidence, so a draft says "rhymes with" (and starts ticked) only
+when `getCertainty` is at least 95% sure; the rest says "may rhyme with". The weights were
+measured on real lyrics: measure again before changing them (openspec change
+trust-rhymes-with, design.md).
 `ReviewMultisList` draws one row per line. Its rows are memoised and share one tooltip,
 because a battle can have over 500 drafts: keep their props stable. Its Approve button saves
 one multi with its partners through the automatic save (`approveDrafts`). Do not search again

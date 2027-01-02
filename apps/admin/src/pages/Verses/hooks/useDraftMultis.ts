@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   approveDrafts,
-  colorDrafts,
   findMultis,
   getLineSignature,
-  keepUsable,
   mergeDrafts,
   type DraftMulti,
 } from '@/pages/Verses/lib/find-multis';
@@ -143,43 +141,28 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
     [getEditor, setDrafts]
   );
 
-  /** Ends the review and returns the approved multis; the rest stays away until its line changes. */
-  const finish = useCallback(
-    (isApproved: boolean): EditableLineRhymeTag[] => {
-      const { lines, rhymeTags } = getEditor();
-      const isInScope = (draft: DraftMulti) => scope?.has(draft.lineUid) ?? true;
-      const decided = draftsRef.current.filter(isInScope);
-      // All drafts, so the colours are those the review showed.
-      const usable = keepUsable(draftsRef.current, rhymeTags, lines);
-      const approved = isApproved
-        ? colorDrafts(usable, rhymeTags, lines)
-            .filter(({ draft }) => draft.isTicked && isInScope(draft))
-            .map(({ tag }) => tag)
-        : [];
-      for (const draft of decided) {
-        if (!isApproved || !draft.isTicked) {
-          const signature = searchedRef.current.get(draft.lineUid) ?? '';
-          const before = leftOutRef.current.get(draft.lineUid);
-          leftOutRef.current.set(draft.lineUid, {
-            signature,
-            spans: [
-              ...(before?.signature === signature ? before.spans : []),
-              ...draft.syllables.map(({ word, start, end }) => ({ word, start, end })),
-            ],
-          });
-        }
-      }
-      for (const uid of scope ?? searchedRef.current.keys()) {
-        const signature = searchedRef.current.get(uid) ?? '';
-        reviewedRef.current.set(uid, signature);
-        loadedRef.current.set(uid, signature);
-        requestedRef.current.delete(uid);
-      }
-      setDrafts(draftsRef.current.filter((draft) => !isInScope(draft)));
-      return approved;
-    },
-    [getEditor, scope, setDrafts]
-  );
+  /** Drops the drafts under review; they stay away until their line changes. */
+  const discard = useCallback(() => {
+    const isInScope = (draft: DraftMulti) => scope?.has(draft.lineUid) ?? true;
+    for (const draft of draftsRef.current.filter(isInScope)) {
+      const signature = searchedRef.current.get(draft.lineUid) ?? '';
+      const before = leftOutRef.current.get(draft.lineUid);
+      leftOutRef.current.set(draft.lineUid, {
+        signature,
+        spans: [
+          ...(before?.signature === signature ? before.spans : []),
+          ...draft.syllables.map(({ word, start, end }) => ({ word, start, end })),
+        ],
+      });
+    }
+    for (const uid of scope ?? searchedRef.current.keys()) {
+      const signature = searchedRef.current.get(uid) ?? '';
+      reviewedRef.current.set(uid, signature);
+      loadedRef.current.set(uid, signature);
+      requestedRef.current.delete(uid);
+    }
+    setDrafts(draftsRef.current.filter((draft) => !isInScope(draft)));
+  }, [scope, setDrafts]);
 
   return {
     drafts,
@@ -191,6 +174,6 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
     hasDraftOnChangedLine,
     request,
     approve,
-    finish,
+    discard,
   };
 }

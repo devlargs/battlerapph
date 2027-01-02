@@ -7,6 +7,7 @@ import {
   keepGroups,
   mergeDrafts,
   updateDraft,
+  type DraftMulti,
 } from '@/pages/Verses/lib/find-multis';
 import { createSoundBook, EMPTY_SOUND_BOOK, toHyphenPhrase } from '@/pages/Verses/lib/multis';
 import {
@@ -51,6 +52,73 @@ const toTag = (line: EditableVerseLine, phrase: string, sounds: string): Editabl
     color: RHYME_COLORS[RHYME_COLORS.length - 1 - index].id,
     sound: sounds[index],
   })),
+});
+
+const isPossible = (draft: DraftMulti) => draft.syllables.some(({ group }) => group);
+
+describe('certain rhymes', () => {
+  const describeAll = (...texts: string[]) => {
+    const lines = toLines(...texts);
+    return colorDrafts(find(lines), [], lines).map(
+      ({ draft, isCertain, partners }) =>
+        `${draft.lineId} ${toHyphenPhrase(draft.syllables)} ${isCertain ? 'rhymes' : 'may'} ${partners.map((tag) => tag.lineId).join()}`
+    );
+  };
+
+  it('are line endings that share consonants too', () => {
+    expect(describeAll(KEELAN, KUNTIAN)).toEqual([
+      '1 daw-tong-Kee-lan rhymes 2',
+      '2 pa-kun-ti-an rhymes 1',
+    ]);
+    expect(describeAll('siya yung nakatakas', 'umiwas siya sa talas')).toEqual([
+      expect.stringMatching(/^1 .*-ta-kas rhymes 2$/),
+      expect.stringMatching(/^2 .*-ta-las rhymes 1$/),
+    ]);
+  });
+
+  it('are not those with the same vowels only, a repeated last word, or inside a line', () => {
+    const isNever = (...texts: string[]) => {
+      const all = describeAll(...texts);
+      expect(all).not.toHaveLength(0);
+      expect(all.filter((text) => text.includes('rhymes'))).toEqual([]);
+    };
+    isNever('ito ay masaya', 'doon nagpataba');
+    isNever('ang mga nakatakas', 'sila pa ang nakatakas');
+    isNever(`${KEELAN}, sige`, `${KUNTIAN}, bro`);
+  });
+
+  it('name the line they are certain of, not a longer match of vowels', () => {
+    const all = describeAll('yung pagtakas', 'umiwas sa talas', 'hindi na sa bahay');
+    expect(all.find((text) => text.startsWith('2'))).toMatch(/rhymes 1$/);
+  });
+
+  it('are no longer certain once the sounds are corrected away', () => {
+    const lines = toLines(KEELAN, KUNTIAN);
+    const [first, second] = find(lines);
+    const syllables = second.syllables.map((syllable) => ({ ...syllable, sound: 'O' }));
+    const changed = updateDraft([first, second], second.id, { syllables });
+    expect(colorDrafts(changed, [], lines).map(({ isCertain }) => isCertain)).toEqual([
+      false,
+      false,
+    ]);
+  });
+
+  it('can be with a saved multi', () => {
+    const lines = toLines(KEELAN, KUNTIAN);
+    const tags = [toTag(lines[0], 'daw-tong-Kee-lan', 'AOIA')];
+    const [colored] = colorDrafts(find(lines, { tags }), tags, lines);
+    expect(colored).toMatchObject({ isCertain: true, partners: tags });
+  });
+
+  it('change the tick when a new search changes the certainty', () => {
+    const lines = toLines(KEELAN, KUNTIAN);
+    const [first] = find(lines);
+    const before = { ...first, rhymesWith: undefined, isTicked: false };
+    expect(mergeDrafts([before], [first], [], lines)[0].isTicked).toBe(true);
+    expect(mergeDrafts([{ ...first, isTicked: false }], [first], [], lines)[0].isTicked).toBe(
+      false
+    );
+  });
 });
 
 describe('findMultis', () => {
@@ -187,8 +255,7 @@ describe('possible multis before a rhyming end', () => {
   const PALUPI = 'Palupitan na ng bara';
   const PABORI = 'Kahit paborito ka ng masa,';
   const KAGAYA = 'tanga di na to kagaya';
-  const findPossible = (...args: Parameters<typeof find>) =>
-    find(...args).filter((draft) => !draft.isTicked);
+  const findPossible = (...args: Parameters<typeof find>) => find(...args).filter(isPossible);
   const possible = (...args: Parameters<typeof find>) =>
     findPossible(...args).map((draft) => [draft.lineId, toHyphenPhrase(draft.syllables)]);
 
@@ -198,7 +265,8 @@ describe('possible multis before a rhyming end', () => {
       [1, 'Pa-lu-pi'],
       [2, 'pa-bo-ri'],
     ]);
-    const endings = find(lines).filter((draft) => draft.isTicked);
+    expect(find(lines).some((draft) => draft.isTicked)).toBe(false);
+    const endings = find(lines).filter((draft) => !isPossible(draft));
     expect(endings.map((draft) => toHyphenPhrase(draft.syllables))).toEqual([
       'na-ng-ba-ra',
       'ka-ng-ma-sa',
@@ -212,7 +280,7 @@ describe('possible multis before a rhyming end', () => {
       [2, 'Ka-hit-pa-bo-ri'],
       [3, 'nga-di-na-to'],
     ]);
-    const colored = colorDrafts(find(lines), [], lines).filter((item) => item.isPossible);
+    const colored = colorDrafts(find(lines), [], lines).filter(({ draft }) => isPossible(draft));
     const [palupi, pabori, ngadina] = colored.map(({ tag }) =>
       tag.syllables.map(({ color }) => color)
     );
@@ -262,7 +330,7 @@ describe('possible multis before a rhyming end', () => {
   it('keeps the colours of a shortened one', () => {
     const lines = toLines(PABORI, KAGAYA);
     const drafts = find(lines);
-    const ngadina = drafts.find((draft) => draft.lineId === 2 && !draft.isTicked)!;
+    const ngadina = drafts.find((draft) => draft.lineId === 2 && isPossible(draft))!;
     const colorsOf = (list: typeof drafts) =>
       colorDrafts(list, [], lines)
         .find((item) => item.draft.id === ngadina.id)!
@@ -283,7 +351,7 @@ describe('updateDraft', () => {
   it('unticks only the drafts that the changed one overlaps', () => {
     const [first, second, other] = find(
       toLines('ifliflex mabuti, until best pa huli', 'threat sa Loonie')
-    );
+    ).map((draft) => ({ ...draft, isTicked: true }));
     const wide = { syllables: [...first.syllables, ...second.syllables] };
     expect(
       updateDraft([first, second, other], second.id, wide).map((draft) => draft.isTicked)
@@ -308,7 +376,7 @@ describe('drafts next to saved multis', () => {
     expect(partners).toEqual([saved]);
   });
 
-  it('gives drafts that rhyme the same colours, and an unticked partner does not count', () => {
+  it('gives drafts that rhyme the same colours, and an unticked partner is still named', () => {
     const drafts = find(lines);
     const [first, second] = colorDrafts(drafts, [], lines);
     expect(second.tag.syllables.map(({ color }) => color)).toEqual(
@@ -318,7 +386,7 @@ describe('drafts next to saved multis', () => {
 
     const [unticked, alone] = drafts;
     const [, left] = colorDrafts([{ ...unticked, isTicked: false }, alone], [], lines);
-    expect(left.partners).toEqual([]);
+    expect(left.partners).toEqual([expect.objectContaining({ id: unticked.id })]);
     expect(left.draft.isTicked).toBe(true);
   });
 });

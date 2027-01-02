@@ -218,7 +218,7 @@ describe('reviewing drafts', () => {
 
   it('approves the ticked ones in one save and one undo', async () => {
     await openReview();
-    await press('Approve 2 and save');
+    await press('Approve all “rhymes with” (2)');
     expect(saveMock).toHaveBeenCalledTimes(1);
     expect(savedLines()).toEqual([1, 2]);
     expect(savedTags()[1].syllables.map(({ word, sound }) => word + sound)).toEqual([
@@ -234,21 +234,24 @@ describe('reviewing drafts', () => {
     expect(tagLines()).toBe('');
   });
 
-  it('keeps a left-out draft away until its line changes', async () => {
+  it('keeps what is not ticked in the review', async () => {
     await openReview();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Line 1, daw-tong-Kee-lan' }));
-    await press('Approve 1 and save');
+    await press('Approve all “rhymes with” (1)');
     expect(savedLines()).toEqual([2]);
+    expect(screen.getByRole('checkbox', { name: 'Line 1, daw-tong-Kee-lan' })).not.toBeChecked();
+    expect(review()).toHaveTextContent('rhymes with line 2');
+    expect(screen.getByRole('button', { name: 'Approve all “rhymes with” (0)' })).toBeDisabled();
+  });
 
+  it('keeps a discarded draft away until its line changes', async () => {
+    await openReview();
+    await press('Discard all');
     type(2, `at ${KUNTIAN}`);
     await press('Save');
-    expect(savedLines()).toEqual([2]);
-    expect(review()).toBeNull();
-
-    type(1, `ay ${KEELAN}`);
-    await press('Save');
-    // Both lines now have one more rhyming syllable in front.
-    expect(screen.getByRole('checkbox', { name: 'Line 1, ay-daw-tong-Kee-lan' })).toBeChecked();
+    // Its rhyme was discarded, so it is no longer certain.
+    expect(screen.getByRole('checkbox', { name: 'Line 2, pa-kun-ti-an' })).not.toBeChecked();
+    expect(within(review()!).queryByRole('checkbox', { name: /Line 1/ })).toBeNull();
   });
 
   it('shows corrected syllables and sounds, and approves them', async () => {
@@ -258,7 +261,8 @@ describe('reviewing drafts', () => {
     fireEvent.change(field, { target: { value: 'E-O-E-O' } });
     await press('Use this');
     expect(review()).toHaveTextContent('Line 2 · pa-kun-ti-an · E-O-E-O · rhymes with no other');
-    await press('Approve 2 and save');
+    expect(review()).not.toHaveTextContent('rhymes with line');
+    await press('Approve 2 ticked');
     expect(
       savedTags()[1]
         .syllables.map(({ sound }) => sound)
@@ -323,7 +327,7 @@ describe('reviewing drafts', () => {
     await openReview();
     const user = userEvent.setup();
     const tabTo = async (element: HTMLElement) => {
-      for (let count = 0; count < 20 && document.activeElement !== element; count += 1) {
+      for (let count = 0; count < 30 && document.activeElement !== element; count += 1) {
         await user.tab();
       }
       expect(element).toHaveFocus();
@@ -334,7 +338,7 @@ describe('reviewing drafts', () => {
     await user.keyboard('{Enter}');
     expect(screen.getByRole('textbox', { name: 'Syllables' })).toHaveFocus();
     await user.keyboard('{Enter}');
-    await tabTo(screen.getByRole('button', { name: 'Approve 1 and save' }));
+    await tabTo(screen.getByRole('button', { name: 'Approve all “rhymes with” (1)' }));
     await user.keyboard('{Enter}');
     expect(savedLines()).toEqual([2]);
   });
@@ -342,7 +346,7 @@ describe('reviewing drafts', () => {
   it('keeps approved multis as unsaved changes when the save is refused', async () => {
     saveMock.mockRejectedValue({ message: 'battle_verses_stale: expected revision 1' });
     await openReview();
-    await press('Approve 2 and save');
+    await press('Approve all “rhymes with” (2)');
     expect(tagLines()).toBe('1,2');
     expect(screen.getByText(/changed somewhere else/)).toBeInTheDocument();
   });
@@ -357,32 +361,31 @@ describe('several drafts on one line', () => {
     await press('find all');
     expect(rows()).toHaveLength(1);
     expect(rows()[0]).toMatch(
-      /rhymes with “til-best-pa-hu-li” in this line.*rhymes with “lif-lex-ma-bu-ti” in this line/
+      /may rhyme with “til-best-pa-hu-li” in this line.*may rhyme with “lif-lex-ma-bu-ti” in this line/
     );
   });
 
-  it('leaves out one and still drafts the rest of the line later', async () => {
+  it('approves one and keeps the rest of the line', async () => {
     openEditor([LINE, 'wala']);
     await press('find all');
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Line 1, til-best-pa-hu-li' }));
-    await press('Approve 1 and save');
+    expect(screen.queryByRole('button', { name: /ticked$/ })).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Line 1, lif-lex-ma-bu-ti' }));
+    await press('Approve 1 ticked');
     expect(savedTags()).toHaveLength(1);
-
-    type(2, 'threat sa loonie');
-    await press('Save');
-    expect(rows()).toEqual([expect.stringContaining('threat-sa-loo-nie')]);
+    expect(rows()).toEqual([expect.stringContaining('til-best-pa-hu-li')]);
   });
 
   it('unticks a draft that a correction covers', async () => {
     openEditor([LINE]);
     await press('find all');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Line 1, lif-lex-ma-bu-ti' }));
     await press('Edit line 1, til-best-pa-hu-li');
     fireEvent.change(screen.getByRole('textbox', { name: 'Syllables' }), {
       target: { value: 'bu-ti-un-til-best-pa-hu-li' },
     });
     await press('Use this');
     expect(screen.getByRole('checkbox', { name: 'Line 1, lif-lex-ma-bu-ti' })).not.toBeChecked();
-    await press('Approve 1 and save');
+    await press('Approve 1 ticked');
     expect(savedTags()[0].syllables).toHaveLength(8);
   });
 });
@@ -401,6 +404,8 @@ describe('the lines of the review', () => {
     expect(review()!.querySelectorAll('mark')).toHaveLength(10);
 
     const whole = box('All 2 multis of line 1');
+    expect(whole).not.toBeChecked();
+    fireEvent.click(whole);
     expect(whole).toBeChecked();
     fireEvent.click(box(SECOND));
     expect(whole).not.toBeChecked();
@@ -455,7 +460,7 @@ describe('approving one multi', () => {
     expect(review()!.querySelectorAll('mark[data-highlighted]')).toHaveLength(8);
     fireEvent.click(button);
     expect(names()).toEqual(['Line 6, threat-sa-loo-nie', 'Line 7, best-pa-hu-li']);
-    expect(screen.getByRole('checkbox', { name: 'Line 6, threat-sa-loo-nie' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Line 6, threat-sa-loo-nie' })).toBeChecked();
     expect(review()!.querySelector('mark[data-highlighted]')).not.toBeNull();
     expect(saveMock).not.toHaveBeenCalled();
 
@@ -466,12 +471,10 @@ describe('approving one multi', () => {
     expect(names()).toHaveLength(2);
 
     await press('Approve line 7, best-pa-hu-li');
-    expect(review()).not.toBeNull();
-    await press('Approve line 6, threat-sa-loo-nie');
     expect(review()).toBeNull();
     expect(drafts()).toBe('0');
     await press('undo');
-    expect(tagLines()).toBe('1,2,7');
+    expect(tagLines()).toBe('1,2');
   });
 
   it('also approves a possible multi, and the others then rhyme with the saved one', async () => {
@@ -485,7 +488,9 @@ describe('approving one multi', () => {
       'Line 3, nga-di-na-to',
       'Line 3, ka-ga-ya',
     ]);
-    expect(screen.getByRole('button', { name: 'may rhyme with line 2' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: 'Line 3, nga-di-na-to' }).closest('div[class*=entry]')
+    ).toHaveTextContent('may rhyme with line 2');
     await press('Approve line 3, nga-di-na-to');
     await waitForSave();
     expect(saveMock).toHaveBeenCalledTimes(1);
@@ -521,32 +526,30 @@ describe('possible multis', () => {
     expect(box).not.toBeChecked();
     expect(box.closest('li')).toHaveTextContent('may rhyme with lines 1 and 3');
     fireEvent.click(box);
-    await press('Approve 4 and save');
+    await press('Approve 1 ticked');
     expect(savedTags().map((tag) => tag.syllables.map(({ word }) => word).join('-'))).toEqual([
-      'na-ng-ba-ra',
       'Ka-hit-pa-bo-ri',
-      'ka-ng-ma-sa',
-      'ka-ga-ya',
     ]);
-    expect(savedTags()[1].syllables[0]).not.toHaveProperty('group');
+    expect(savedTags()[0].syllables[0]).not.toHaveProperty('group');
   });
 });
 
 describe('Find multis', () => {
-  it.each(['Approve 1 and save', 'Discard all'])(
-    'reviews only the given lines and keeps the others waiting after %s',
-    async (action) => {
-      openEditor([KEELAN, KUNTIAN]);
-      await press('find in line 1');
-      expect(within(review()!).getAllByRole('checkbox')).toHaveLength(1);
-      await press(action);
-      expect(review()).toBeNull();
-      expect(drafts()).toBe('1');
+  it.each([
+    ['Approve all “rhymes with” (1)', 'rhymes with line 1'],
+    ['Discard all', 'rhymes with no other multi'],
+  ])('reviews only the given lines and keeps the others waiting after %s', async (action, left) => {
+    openEditor([KEELAN, KUNTIAN]);
+    await press('find in line 1');
+    expect(within(review()!).getAllByRole('checkbox')).toHaveLength(1);
+    await press(action);
+    expect(review()).toBeNull();
+    expect(drafts()).toBe('1');
 
-      await press('review');
-      expect(screen.getByRole('checkbox', { name: 'Line 2, pa-kun-ti-an' })).toBeChecked();
-    }
-  );
+    await press('review');
+    expect(within(review()!).getAllByRole('checkbox')).toHaveLength(1);
+    expect(review()).toHaveTextContent(`Line 2 · pa-kun-ti-an · A-U-I-A · ${left}`);
+  });
 
   it('says when there is none', async () => {
     const show = vi.spyOn(notifications, 'show').mockReturnValue('');

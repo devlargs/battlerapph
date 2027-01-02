@@ -3,7 +3,6 @@ import { MdEdit } from 'react-icons/md';
 import { Button, Checkbox, Text, Tooltip } from '@mantine/core';
 import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import {
-  colorDrafts,
   keepGroups,
   updateDraft,
   type ColoredDraft,
@@ -21,7 +20,7 @@ import classes from './ReviewMultisModal.module.css';
 type ReviewMultisListProps = {
   drafts: DraftMulti[];
   /** Also those that are not listed, which the listed ones can rhyme with. */
-  allDrafts: DraftMulti[];
+  colored: ColoredDraft[];
   /** The multis the battle already has. */
   tags: EditableLineRhymeTag[];
   lines: EditableVerseLine[];
@@ -103,10 +102,10 @@ function HighlightedText({ text, tags, highlighted = '', leftOut = [] }: Highlig
 }
 
 function describePartners(
-  { draft, partners, isPossible }: ColoredDraft,
+  { draft, partners, isCertain }: ColoredDraft,
   indexById: Map<number, number>
 ) {
-  const verb = isPossible ? 'may rhyme' : 'rhymes';
+  const verb = isCertain ? 'rhymes' : 'may rhyme';
   const [first] = partners;
   if (!first) {
     return 'rhymes with no other multi';
@@ -323,7 +322,7 @@ const ReviewRow = memo(
 /** The drafts to check, in transcript order. */
 export function ReviewMultisList({
   drafts,
-  allDrafts,
+  colored,
   tags,
   lines,
   onChange,
@@ -332,7 +331,6 @@ export function ReviewMultisList({
   const listRef = useRef<HTMLUListElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pointed, setPointed] = useState<Pointed | null>(null);
-  const colored = useMemo(() => colorDrafts(allDrafts, tags, lines), [allDrafts, lines, tags]);
   const indexById = useMemo(() => new Map(lines.map((line, index) => [line.id, index])), [lines]);
   const rows = useMemo(() => {
     const byLineId = new Map<number, ColoredDraft[]>();

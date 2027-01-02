@@ -328,8 +328,8 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     review: reviewBattle,
     hasDraftOnChangedLine,
     request: requestDrafts,
-    approve: approveSomeDrafts,
-    finish: finishDrafts,
+    approve: approveDrafts,
+    discard: discardDrafts,
   } = useDraftMultis(
     useCallback(() => dataStateRef.current, []),
     book
@@ -684,32 +684,20 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     notifications.show({ message: 'No new multis were found.', color: 'gray' });
   };
 
-  const addApprovedMultis = (approved: EditableLineRhymeTag[]) => {
-    flushSync(() => setRhymeTags([...dataStateRef.current.rhymeTags, ...approved]));
-    history.commitHistory('rhymeTags.approve');
-  };
-
-  const handleApproveMultis = () => {
-    setReviewing(false);
-    const approved = finishDrafts(true);
-    if (approved.length > 0) {
-      addApprovedMultis(approved);
-      void saveNow();
-    }
-  };
-
-  /** The review stays open; the automatic save takes several approvals in a row together. */
-  const handleApproveSome = (ids: string[]) => {
-    addApprovedMultis(approveSomeDrafts(ids));
+  /** The review stays open with the rest. */
+  const handleApproveMultis = (ids: string[], save: () => void) => {
+    const approved = approveDrafts(ids);
     if (reviewDrafts.every((draft) => ids.includes(draft.id))) {
       setReviewing(false);
     }
-    autosave();
+    flushSync(() => setRhymeTags([...dataStateRef.current.rhymeTags, ...approved]));
+    history.commitHistory('rhymeTags.approve');
+    save();
   };
 
   const handleDiscardMultis = () => {
     setReviewing(false);
-    finishDrafts(false);
+    discardDrafts();
   };
 
   const lineCountLabel = useMemo(() => {
@@ -816,8 +804,9 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         lines={lines}
         onChange={changeReviewDrafts}
         status={<SaveStatus {...saveStatus} />}
-        onApproveSome={handleApproveSome}
-        onApprove={handleApproveMultis}
+        // One save for several approvals in a row.
+        onApproveOne={(ids) => handleApproveMultis(ids, autosave)}
+        onApproveMany={(ids) => handleApproveMultis(ids, saveNow)}
         onDiscard={handleDiscardMultis}
         onClose={() => {
           setReviewing(false);
