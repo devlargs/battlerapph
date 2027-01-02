@@ -5,6 +5,7 @@ import {
   findMultis,
   getLineSignature,
   mergeDrafts,
+  updateDraft,
 } from '@/pages/Verses/lib/find-multis';
 import { createSoundBook, EMPTY_SOUND_BOOK, toHyphenPhrase } from '@/pages/Verses/lib/multis';
 import {
@@ -35,8 +36,9 @@ const find = (
     tags = [],
     book = EMPTY_SOUND_BOOK,
     canDraft = () => true,
+    getLeftOut,
   }: Partial<Parameters<typeof findMultis>[0]> = {}
-) => findMultis({ lines, tags, book, canDraft });
+) => findMultis({ lines, tags, book, canDraft, getLeftOut });
 const found = (...args: Parameters<typeof find>) =>
   find(...args).map((draft) => [draft.lineId, toHyphenPhrase(draft.syllables)]);
 
@@ -116,6 +118,85 @@ describe('findMultis', () => {
   });
 });
 
+describe('multis anywhere in a line', () => {
+  const phrases = (...args: Parameters<typeof find>) => found(...args).map(([, text]) => text);
+
+  it('finds every multi of one line', () => {
+    const line =
+      'O forget the doobie, ifliflex mabuti, until best pa huli, hanggang tugmaan ay umabot maging threat sa Loonie.';
+    expect(phrases(toLines(line))).toEqual([
+      expect.stringMatching(/lex-ma-bu-ti$/),
+      expect.stringMatching(/best-pa-hu-li$/),
+      expect.stringMatching(/threat-sa-Loo-nie$/),
+    ]);
+  });
+
+  it('matches the middle of a line with the end of the next', () => {
+    expect(found(toLines('undefeated daw tong Keelan, sabi ko', KUNTIAN))).toEqual([
+      [1, 'daw-tong-Kee-lan'],
+      [2, 'pa-kun-ti-an'],
+    ]);
+  });
+
+  it('matches long starts without punctuation', () => {
+    expect(found(toLines('pakuntian na lang yung mic', 'daw tong Keelan ka sumulat'))).toEqual([
+      [1, 'pa-kun-ti-an-na'],
+      [2, 'daw-tong-Kee-lan-ka'],
+    ]);
+  });
+
+  it('needs five syllables and all three sounds inside a phrase', () => {
+    expect(found(toLines('sa pakuntian yung', 'daw tong Keelan sana mo'))).toEqual([]);
+    expect(found(toLines('mga bata na lang yung', 'sa tatay ng bata mo sana'))).toEqual([]);
+  });
+
+  it('does not take the hyphen in a word for the end of a phrase', () => {
+    expect(found(toLines('sabay nag-overdrive', 'kalabaw mo'))).toEqual([]);
+  });
+
+  it('skips words repeated in the line', () => {
+    expect(found(toLines('speaking of Abra, speaking of Abra'))).toEqual([]);
+  });
+
+  it('never ends in the middle of a word, nor overlaps itself', () => {
+    const text = 'na na na na na na, na na na';
+    const drafts = find(toLines('pakuntiang daw tong Keelan', KUNTIAN, text));
+    for (const draft of drafts) {
+      const line = ['pakuntiang daw tong Keelan', KUNTIAN, text][draft.lineId - 1];
+      expect(line.slice(draft.syllables.at(-1)!.end)).not.toMatch(/^[a-z]/i);
+    }
+    const spans = drafts.filter((draft) => draft.lineId === 3).flatMap((draft) => draft.syllables);
+    expect(new Set(spans.map((span) => span.start)).size).toBe(spans.length);
+  });
+
+  it('keeps away from saved and left-out parts but still rhymes with them', () => {
+    const lines = toLines('undefeated daw tong Keelan sabi ko', KUNTIAN);
+    const saved = toTag(lines[0], 'daw-tong-Kee-lan', 'AOIA');
+    expect(found(lines, { tags: [saved] })).toEqual([[2, 'pa-kun-ti-an']]);
+
+    const inLine = toLines('ifliflex mabuti, until best pa huli');
+    const [first, second] = find(inLine);
+    expect(phrases(inLine, { getLeftOut: () => first.syllables })).toEqual([
+      toHyphenPhrase(second.syllables),
+    ]);
+  });
+});
+
+describe('updateDraft', () => {
+  it('unticks only the drafts that the changed one overlaps', () => {
+    const [first, second, other] = find(
+      toLines('ifliflex mabuti, until best pa huli', 'threat sa Loonie')
+    );
+    const wide = { syllables: [...first.syllables, ...second.syllables] };
+    expect(
+      updateDraft([first, second, other], second.id, wide).map((draft) => draft.isTicked)
+    ).toEqual([false, true, true]);
+    expect(
+      updateDraft([first, second, other], second.id, { ...wide, isTicked: false })[0].isTicked
+    ).toBe(true);
+  });
+});
+
 describe('drafts next to saved multis', () => {
   const lines = toLines(KEELAN, KUNTIAN);
   const saved = toTag(lines[0], 'daw-tong-Kee-lan', 'AOIA');
@@ -153,6 +234,14 @@ describe('mergeDrafts', () => {
     const corrected = { ...second, isCorrected: true, syllables: second.syllables.slice(1) };
     const merged = mergeDrafts([{ ...first, isTicked: false }, corrected], find(lines), [], lines);
     expect(merged).toEqual([expect.objectContaining({ id: first.id, isTicked: false }), corrected]);
+  });
+
+  it('keeps the other drafts of a line with a correction', () => {
+    const line = toLines('ifliflex mabuti, until best pa huli');
+    const [first, second] = find(line);
+    const corrected = { ...first, isCorrected: true, syllables: first.syllables.slice(1) };
+    const merged = mergeDrafts([corrected, { ...second, isTicked: false }], find(line), [], line);
+    expect(merged).toEqual([corrected, { ...second, isTicked: false }]);
   });
 
   it('follows a line that got another number', () => {

@@ -294,9 +294,13 @@ the lines changed in this visit (**Find multis** does it for any line). Drafts l
 hook only: never put one in `rhymeTags`, because the website shows every rhyme tag. They
 become tags in `handleApproveMultis`, after an admin approved them in `ReviewMultisModal`.
 Only the Save button opens the review; an automatic save just updates the count.
-`lib/find-multis.ts` (pure) holds the matching rule and its two constants, `SHORTEST_DRAFT`
-and `DRAFT_LINE_DISTANCE`; how they were measured is in the archived openspec change
-`auto-highlight-multis`, `design.md`.
+`lib/find-multis.ts` (pure) holds the matching rule: any part of a line can rhyme with
+another part of it or of a line at most `DRAFT_LINE_DISTANCE` away. Where both parts end a
+phrase, `SHORTEST_DRAFT` syllables are enough; elsewhere it takes
+`SHORTEST_DRAFT_INSIDE_PHRASE` with all three sounds, because shorter ones are mostly chance.
+How that was measured is in the archived openspec change `find-multis-anywhere-in-line`,
+`design.md`; measure again before changing a length. A line can have several drafts, so match
+drafts by line and place, never by line alone.
 
 A save first puts multis back on their syllables when their line's text changed
 (`fitRhymeTags`) and drops those whose syllables are gone.

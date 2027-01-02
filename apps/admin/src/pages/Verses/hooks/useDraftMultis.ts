@@ -7,7 +7,7 @@ import {
   type DraftMulti,
 } from '@/pages/Verses/lib/find-multis';
 import type { SoundBook } from '@/pages/Verses/lib/multis';
-import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
+import type { EditableLineRhymeTag, SyllableSpan } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 type EditorState = { lines: EditableVerseLine[]; rhymeTags: EditableLineRhymeTag[] };
@@ -30,8 +30,8 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
   /** Lines by uid, as they were when they were last reviewed or loaded. */
   const reviewedRef = useRef(new Map<string, string>());
   const searchedRef = useRef(new Map<string, string>());
-  /** Lines whose draft was left out, as they were then. */
-  const leftOutRef = useRef(new Map<string, string>());
+  /** The parts left out of each line, as the line was then. */
+  const leftOutRef = useRef(new Map<string, { signature: string; spans: SyllableSpan[] }>());
   /** Lines asked for with Find multis, changed or not. */
   const requestedRef = useRef(new Set<string>());
 
@@ -45,23 +45,26 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
     searchedRef.current = signatures;
     const isChanged = ({ uid = '' }: EditableVerseLine) =>
       reviewedRef.current.get(uid) !== signatures.get(uid);
-    const isLeftOut = ({ uid = '' }: EditableVerseLine) =>
-      leftOutRef.current.get(uid) === signatures.get(uid);
+    const isRequested = ({ uid = '' }: EditableVerseLine) => requestedRef.current.has(uid);
 
     const found = findMultis({
       lines,
       tags: rhymeTags,
       book,
-      canDraft: (line, other) =>
-        requestedRef.current.has(line.uid ?? '') ||
-        ((isChanged(line) || isChanged(other)) && !isLeftOut(line)),
+      canDraft: (line, other) => isRequested(line) || isChanged(line) || isChanged(other),
+      getLeftOut: (line) => {
+        const leftOut = leftOutRef.current.get(line.uid ?? '');
+        return leftOut && !isRequested(line) && leftOut.signature === signatures.get(line.uid ?? '')
+          ? leftOut.spans
+          : [];
+      },
     });
     const next = mergeDrafts(draftsRef.current, found, rhymeTags, lines);
     setDrafts(next);
     return next;
   }, [book, getEditor, setDrafts]);
 
-  /** Looks at these lines, or all of them, and returns how many of them have a draft. */
+  /** Looks at these lines, or all of them, and returns how many drafts they have. */
   const request = useCallback(
     (lineIds: ReadonlySet<number> | null) => {
       const { lines } = getEditor();
@@ -96,7 +99,15 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
         : [];
       for (const draft of draftsRef.current) {
         if (!isApproved || !draft.isTicked) {
-          leftOutRef.current.set(draft.lineUid, searchedRef.current.get(draft.lineUid) ?? '');
+          const signature = searchedRef.current.get(draft.lineUid) ?? '';
+          const before = leftOutRef.current.get(draft.lineUid);
+          leftOutRef.current.set(draft.lineUid, {
+            signature,
+            spans: [
+              ...(before?.signature === signature ? before.spans : []),
+              ...draft.syllables.map(({ word, start, end }) => ({ word, start, end })),
+            ],
+          });
         }
       }
       reviewedRef.current = searchedRef.current;

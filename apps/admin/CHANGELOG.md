@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- feat: the verse editor now finds multis for you. After you click **Save**, **Draft multis** lists the line endings that rhyme, with their syllables, sounds and colours. Untick the wrong ones, press **Correct** to fix one, then **Approve**. Nothing is saved or shown on the website until you approve it. When the editor saves by itself, no window opens; **Review multis** shows how many are waiting. For lyrics that were already there, use **Find multis**, on the selected lines or on all of them
+- feat: the verse editor now finds multis for you. After you click **Save**, **Draft multis** lists the multis it found at the start, middle and end of each line, also several in one line, with their syllables, sounds and colours. Untick the wrong ones, press **Correct** to fix one, then **Approve**. Nothing is saved or shown on the website until you approve it. When the editor saves by itself, no window opens; **Review multis** shows how many are waiting. For lyrics that were already there, use **Find multis**, on the selected lines or on all of them
 - feat: the new **Multi Sounds** page lists how words are split and said in a multi, for words that are not said as they are spelled, like imagery (I-I-I) and blades of chaos (E-O-E-O). Draft multis and the **Highlight multis** form use it. When you correct a multi, tick **Remember** to add the word there
 - feat: a saved multi can now be edited. Open the line's rhyme window and press the pencil next to it
 - fix: changing the words of a line that has a multi no longer stops the verses from saving. The multi stays on its syllables, and is removed if they are gone

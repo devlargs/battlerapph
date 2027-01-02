@@ -265,7 +265,7 @@ export function isSound(sound: string): boolean {
 const SAME_SOUND: Record<string, string> = { E: 'I', U: 'O' };
 
 /** Null for a sound nobody knows, which rhymes with nothing. */
-function toRhymeKey(sound: string): string | null {
+export function toRhymeKey(sound: string): string | null {
   return isSound(sound) ? (SAME_SOUND[sound] ?? sound) : null;
 }
 
@@ -273,7 +273,7 @@ export function soundOf(syllable: EditableRhymeSyllable): string {
   return syllable.sound ?? guessSound(syllable.word);
 }
 
-export function countRhymingEnd(sounds: string[], others: string[]): number {
+function countRhymingEnd(sounds: string[], others: string[]): number {
   let count = 0;
   while (count < sounds.length && count < others.length) {
     const key = toRhymeKey(sounds.at(-1 - count)!);

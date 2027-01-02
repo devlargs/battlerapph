@@ -2,7 +2,12 @@ import { useMemo, useState } from 'react';
 import { Button, Checkbox, Group, Modal, Stack, Text } from '@mantine/core';
 import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import { MultiSoundsNotice } from '@/pages/Verses/components/MultiSoundsNotice';
-import { colorDrafts, type ColoredDraft, type DraftMulti } from '@/pages/Verses/lib/find-multis';
+import {
+  colorDrafts,
+  updateDraft,
+  type ColoredDraft,
+  type DraftMulti,
+} from '@/pages/Verses/lib/find-multis';
 import { toHyphenPhrase } from '@/pages/Verses/lib/multis';
 import {
   getRhymeColorHex,
@@ -35,7 +40,7 @@ function ReviewList({
   const indexById = useMemo(() => new Map(lines.map((line, index) => [line.id, index])), [lines]);
 
   const update = (id: string, patch: Partial<DraftMulti>) =>
-    onChange(drafts.map((draft) => (draft.id === id ? { ...draft, ...patch } : draft)));
+    onChange(updateDraft(drafts, id, patch));
 
   const renderItem = ({ draft, tag, match }: ColoredDraft) => {
     const index = indexById.get(draft.lineId);
@@ -45,6 +50,14 @@ function ReviewList({
     }
     const number = index! + 1;
     const phrase = toHyphenPhrase(draft.syllables);
+    const describeMatch = (found: typeof match) => {
+      if (!found) {
+        return 'rhymes with no other multi';
+      }
+      return found.tag.lineId === draft.lineId
+        ? `rhymes with “${toHyphenPhrase(found.tag.syllables)}” in this line`
+        : `rhymes with line ${indexById.get(found.tag.lineId)! + 1}`;
+    };
     const isCorrecting = correctingId === draft.id;
 
     return (
@@ -79,17 +92,14 @@ function ReviewList({
               <span className={classes.sounds}>
                 {draft.syllables.map((syllable) => syllable.sound).join('-')}
               </span>{' '}
-              ·{' '}
-              {match
-                ? `rhymes with line ${indexById.get(match.tag.lineId)! + 1}`
-                : 'rhymes with no other multi'}
+              · {describeMatch(match)}
             </Text>
           </div>
           <Button
             size="compact-xs"
             variant="subtle"
             aria-expanded={isCorrecting}
-            aria-label={`Correct line ${number}`}
+            aria-label={`Correct line ${number}, ${phrase}`}
             onClick={() => setCorrectingId(isCorrecting ? null : draft.id)}
           >
             Correct

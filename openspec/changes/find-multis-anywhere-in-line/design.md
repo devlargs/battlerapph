@@ -14,6 +14,8 @@ There are only three distinct vowel sounds (A, E/I, O/U), so short matches insid
 | Phrase ends 3, elsewhere 4 with all three sounds | 74 | 5 | 59% | 0.96 | 49% |
 | **Phrase ends 3, elsewhere 5 with all three sounds** | 74 | 5 | 55% | 0.81 | 42% |
 
+The finished finder, which places matches in pairs, measured the same way: 74 tags found (5 inside a line), 52% of lines flagged, 0.73 drafts per line, every draft with a partner. The largest battle (897 lines) is searched in 21 ms and its 552 drafts coloured in 57 ms.
+
 ## Goals / Non-Goals
 
 **Goals:** find multis at the start, middle and end of a line, and several in one line, without flooding the review.

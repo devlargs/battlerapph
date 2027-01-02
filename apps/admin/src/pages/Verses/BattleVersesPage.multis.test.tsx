@@ -222,7 +222,7 @@ describe('reviewing drafts', () => {
 
   it('shows corrected syllables and sounds, and approves them', async () => {
     await openReview();
-    await press('Correct line 2');
+    await press('Correct line 2, pa-kun-ti-an');
     const field = screen.getByRole('textbox', { name: /Sounds like/ });
     fireEvent.change(field, { target: { value: 'E-O-E-O' } });
     await press('Use this');
@@ -243,7 +243,7 @@ describe('reviewing drafts', () => {
       );
     const [first, second] = colors();
     expect(second).toEqual(first);
-    await press('Correct line 2');
+    await press('Correct line 2, pa-kun-ti-an');
     fireEvent.change(screen.getByRole('textbox', { name: /Sounds like/ }), {
       target: { value: 'E-O-E-O' },
     });
@@ -284,7 +284,7 @@ describe('reviewing drafts', () => {
     };
     await tabTo(screen.getByRole('checkbox', { name: 'Line 1, daw-tong-Kee-lan' }));
     await user.keyboard(' ');
-    await tabTo(screen.getByRole('button', { name: 'Correct line 2' }));
+    await tabTo(screen.getByRole('button', { name: 'Correct line 2, pa-kun-ti-an' }));
     await user.keyboard('{Enter}');
     expect(screen.getByRole('textbox', { name: 'Syllables' })).toHaveFocus();
     await user.keyboard('{Enter}');
@@ -299,6 +299,45 @@ describe('reviewing drafts', () => {
     await press('Approve 2 and save');
     expect(tagLines()).toBe('1,2');
     expect(screen.getByText(/changed somewhere else/)).toBeInTheDocument();
+  });
+});
+
+describe('several drafts on one line', () => {
+  const LINE = 'ifliflex mabuti, until best pa huli';
+  const rows = () => [...review()!.querySelectorAll('li')].map((row) => row.textContent);
+
+  it('lists each one and says what it rhymes with in the line', async () => {
+    openEditor([LINE]);
+    await press('find all');
+    expect(rows()).toEqual([
+      expect.stringContaining('rhymes with “til-best-pa-hu-li” in this line'),
+      expect.stringContaining('rhymes with “lif-lex-ma-bu-ti” in this line'),
+    ]);
+  });
+
+  it('leaves out one and still drafts the rest of the line later', async () => {
+    openEditor([LINE, 'wala']);
+    await press('find all');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Line 1, til-best-pa-hu-li' }));
+    await press('Approve 1 and save');
+    expect(savedTags()).toHaveLength(1);
+
+    type(2, 'threat sa loonie');
+    await press('Save');
+    expect(rows()).toEqual([expect.stringContaining('threat-sa-loo-nie')]);
+  });
+
+  it('unticks a draft that a correction covers', async () => {
+    openEditor([LINE]);
+    await press('find all');
+    await press('Correct line 1, til-best-pa-hu-li');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Syllables' }), {
+      target: { value: 'bu-ti-un-til-best-pa-hu-li' },
+    });
+    await press('Use this');
+    expect(screen.getByRole('checkbox', { name: 'Line 1, lif-lex-ma-bu-ti' })).not.toBeChecked();
+    await press('Approve 1 and save');
+    expect(savedTags()[0].syllables).toHaveLength(8);
   });
 });
 
