@@ -441,6 +441,13 @@ Speaker colours follow the result, not the listing order: `resolveVoiceOutcomes`
 (`@battlerapph/data`) gives each voice won (`mc-1`, blue), lost (`mc-2`, red) or
 none (neutral: undecided, or Hide results on). `mcIndex` is only the filter key.
 
+Verse group chips (`ReferenceChipList`, through `verse-group-link.ts`) stay in the
+tab: a group of the same battle is a jump, one of another battle goes through
+`useOpenBattleMoment`, which stores the current time in the entry being left (for
+Back) and sets `playOnArrival` in the history state, never in the address. Opening
+it in a new tab instead would leave the video blocked: browsers only start sound in
+a page the visitor has clicked in. Other chips open a new tab.
+
 The watch page is `noindex`, so its server HTML stays under 50 KB: the route
 renders only `WatchLoadingFrame` (title, video area, links to the battle page)
 until the browser takes over, and its loader drops the battle from the server's

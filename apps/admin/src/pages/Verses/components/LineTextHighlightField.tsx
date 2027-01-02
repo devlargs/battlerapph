@@ -3,6 +3,7 @@ import { MdDelete, MdErrorOutline, MdLink } from 'react-icons/md';
 import { Alert, Button, Group, Popover, Text, Textarea } from '@mantine/core';
 import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
+import { useVerseGroupNameOf } from '@/pages/Verses/hooks/useVerseGroupNameOf';
 import {
   createReferenceId,
   findSameEmceeReference,
@@ -99,6 +100,11 @@ export function LineTextHighlightField({
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [draftReference, setDraftReference] = useState<EditableVerseReference | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+
+  const verseGroupNameOf = useVerseGroupNameOf(verseGroups, [
+    ...lineReferences,
+    ...highlightReferences,
+  ]);
 
   const readSelection = useCallback(() => {
     const element = textareaRef.current;
@@ -382,10 +388,7 @@ export function LineTextHighlightField({
                     ? `Line ${String(index + 1).padStart(2, '0')}`
                     : `Line ${lineId}`;
                 },
-                groupLabel: (groupId) => {
-                  const group = verseGroups.find((item) => item.id === groupId);
-                  return group?.label || groupId.slice(0, 8);
-                },
+                groupLabel: verseGroupNameOf,
               })}
             </Button>
           ))}
@@ -409,7 +412,7 @@ export function LineTextHighlightField({
                 data-highlight-reference-chip
                 onClick={() => openEditPopover(reference)}
               >
-                {label} · {formatReferenceSummary(reference)}
+                {label} · {formatReferenceSummary(reference, { groupLabel: verseGroupNameOf })}
               </Button>
             );
           })}

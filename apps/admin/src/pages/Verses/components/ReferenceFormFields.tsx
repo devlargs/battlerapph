@@ -57,6 +57,7 @@ export function ReferenceFormFields({
   const localGroupOptions = verseGroups.map((group, index) => ({
     id: group.id,
     label: group.label || `Group ${index + 1}`,
+    speaker: group.speaker,
   }));
 
   const handleKindChange = (value: string | null) => {

@@ -1,7 +1,7 @@
-import { FC, useMemo, useState } from 'react';
-import { battleRoundName } from '@battlerapph/utils';
-import { useDebouncedValue } from '@mantine/hooks';
-import { useSearchVerseGroupsQuery } from '@/api/battles';
+import { FC, useMemo } from 'react';
+import { ComboboxItem, OptionsFilter } from '@mantine/core';
+import { useVerseGroupNamesQuery } from '@/api/battles';
+import { hasEveryWord, nameVerseGroup } from '@/pages/Verses/lib/verse-group-names';
 import { AsyncSelect } from '../AsyncSelect/AsyncSelect';
 
 type VerseGroupSearchSelectProps = {
@@ -11,7 +11,8 @@ type VerseGroupSearchSelectProps = {
   error?: string;
   placeholder?: string;
   currentBattleId?: string;
-  localGroups?: Array<{ id: string; label: string }>;
+  /** The open battle's groups as they are in the editor, saved or not. */
+  localGroups?: Array<{ id: string; label: string; speaker: string }>;
   comboboxProps?: React.ComponentProps<typeof AsyncSelect>['comboboxProps'];
 };
 
@@ -20,47 +21,38 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
   onChange,
   label = 'Target verse group',
   error,
-  placeholder = 'Search verse groups across battles',
+  placeholder = 'Search by name, emcee or battle',
   currentBattleId,
   localGroups = [],
   comboboxProps,
 }) => {
-  const [searchText, setSearchText] = useState('');
-  const [debouncedSearchText] = useDebouncedValue(searchText, 300);
+  const { data, isLoading, isError } = useVerseGroupNamesQuery();
 
-  const { data, isFetching } = useSearchVerseGroupsQuery(
-    {
-      query: debouncedSearchText || undefined,
-      limit: 20,
-    },
-    {
-      enabled: Boolean(debouncedSearchText) || Boolean(value),
-    }
-  );
+  const { options, filter } = useMemo(() => {
+    const groups = [
+      ...localGroups.map((group) => ({
+        value: group.id,
+        label: group.label,
+        searched: `${group.label} ${group.speaker}`,
+      })),
+      ...(data ?? [])
+        .filter((group) => group.battleId !== currentBattleId)
+        .map((group) => {
+          const name = nameVerseGroup(group);
+          return { value: group.id, label: name, searched: `${name} ${group.speaker}` };
+        }),
+    ];
+    const searchedById = new Map(groups.map((group) => [group.value, group.searched]));
+    const keepMatches: OptionsFilter = ({ options: shown, search }) =>
+      shown.filter((option) =>
+        hasEveryWord(searchedById.get((option as ComboboxItem).value) ?? '', search)
+      );
 
-  const options = useMemo(() => {
-    const unique = new Map<string, string>();
-
-    for (const group of localGroups) {
-      unique.set(group.id, group.label);
-    }
-
-    for (const group of data ?? []) {
-      const groupLabel =
-        group.label?.trim() || `${battleRoundName(group.roundNumber)} · ${group.speaker}`;
-      const battleLabel = group.battleName?.trim() || group.battleId || 'Unknown battle';
-      const prefix =
-        currentBattleId && group.battleId === currentBattleId ? '' : `${battleLabel} · `;
-      unique.set(group.id, `${prefix}${groupLabel}`);
-    }
-
-    return Array.from(unique.entries()).map(([optionValue, optionLabel]) => ({
-      value: optionValue,
-      label: optionLabel,
-    }));
+    return {
+      options: groups.map((group) => ({ value: group.value, label: group.label })),
+      filter: keepMatches,
+    };
   }, [currentBattleId, data, localGroups]);
-
-  const isSearching = isFetching || searchText !== debouncedSearchText;
 
   return (
     <AsyncSelect
@@ -68,15 +60,15 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
       placeholder={placeholder}
       name="targetVerseGroupId"
       required={false}
-      error={error}
+      error={error ?? (isError ? 'The verse groups of other battles did not load.' : undefined)}
       value={value}
       onChange={onChange}
       onBlur={() => {}}
       data={options}
-      searchValue={searchText}
-      onSearchChange={setSearchText}
+      filter={filter}
       comboboxProps={comboboxProps}
-      loading={isSearching}
+      loading={isLoading}
+      resolving={isLoading}
     />
   );
 };

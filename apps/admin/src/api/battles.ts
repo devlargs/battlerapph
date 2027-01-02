@@ -100,8 +100,7 @@ export const battleKeys = {
   options: (search: string, limit: number) => ['battles', 'options', search, limit] as const,
   detail: (id: string) => ['battles', 'detail', id] as const,
   verses: (id: string) => ['battles', 'verses', id] as const,
-  verseGroupSearch: (query: string, battleId: string | undefined, limit: number) =>
-    ['battles', 'verseGroupSearch', query, battleId ?? '', limit] as const,
+  verseGroupNames: ['battles', 'verseGroupNames'] as const,
 };
 
 /** New Uploads leaves out the videos battles use, so it follows them. */
@@ -984,31 +983,41 @@ export function useSaveBattleVerses() {
 }
 
 /** Verse groups by label, newest first, with their battle's name (reference pickers). */
-export async function searchVerseGroups(params: {
-  query?: string;
-  battleId?: string;
-  limit?: number;
-}): Promise<VerseGroup[]> {
-  let query = supabase.from('verse_groups').select('*, battle:battles(name)');
-  if (params.battleId) {
-    query = query.eq('battle_id', params.battleId);
-  }
-  if (params.query?.trim()) {
-    query = query.ilike('label', `%${params.query.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-  }
+export type VerseGroupName = Pick<
+  VerseGroup,
+  'id' | 'battleId' | 'battleName' | 'label' | 'roundNumber' | 'speaker'
+>;
+
+/** PostgREST returns no more rows than this in one answer. */
+const VERSE_GROUP_NAMES_LIMIT = 1000;
+
+/** The verse groups of every battle, latest first, with only what it takes to find and name them. */
+export async function fetchVerseGroupNames(): Promise<VerseGroupName[]> {
   const rows = unwrap(
-    await query.order('updated_at', { ascending: false }).limit(params.limit ?? 20)
-  ) as unknown as (VerseGroupRow & { battle: { name: string } | null })[];
-  return rows.map(toVerseGroup);
+    await supabase
+      .from('verse_groups')
+      .select('id, battle_id, label, round_number, speaker, battle:battles(name)')
+      .order('updated_at', { ascending: false })
+      .limit(VERSE_GROUP_NAMES_LIMIT)
+  ) as unknown as (Pick<
+    VerseGroupRow,
+    'id' | 'battle_id' | 'label' | 'round_number' | 'speaker'
+  > & { battle: { name: string } | null })[];
+
+  return rows.map((row) => ({
+    id: row.id,
+    battleId: row.battle_id,
+    battleName: row.battle?.name ?? null,
+    label: row.label,
+    roundNumber: row.round_number,
+    speaker: row.speaker,
+  }));
 }
 
-export function useSearchVerseGroupsQuery(
-  params: { query?: string; battleId?: string; limit?: number },
-  options?: { enabled?: boolean }
-) {
+export function useVerseGroupNamesQuery(options?: { enabled?: boolean }) {
   return useQuery({
-    queryKey: battleKeys.verseGroupSearch(params.query ?? '', params.battleId, params.limit ?? 20),
-    queryFn: () => searchVerseGroups(params),
+    queryKey: battleKeys.verseGroupNames,
+    queryFn: fetchVerseGroupNames,
     ...options,
   });
 }

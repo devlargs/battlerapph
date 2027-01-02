@@ -101,6 +101,10 @@ vi.mock('@tanstack/react-virtual', () => ({
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 
+vi.mock('@/pages/Verses/hooks/useVerseGroupNameOf', () => ({
+  useVerseGroupNameOf: () => () => 'Verse group',
+}));
+
 let currentLines: EditableVerseLine[] = [];
 let currentTags: EditableLineRhymeTag[] = [];
 let currentGroups: EditableVerseGroup[] = [];

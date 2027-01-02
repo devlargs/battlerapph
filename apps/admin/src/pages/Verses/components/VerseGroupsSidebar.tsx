@@ -11,6 +11,7 @@ import {
   Stack,
   Text,
 } from '@mantine/core';
+import { useVerseGroupNameOf } from '@/pages/Verses/hooks/useVerseGroupNameOf';
 import {
   formatReferenceSummary,
   getReferencesForVerseGroup,
@@ -46,6 +47,8 @@ export function VerseGroupsSidebar({
   onOpenReferences,
   onDeleteGroup,
 }: VerseGroupsSidebarProps) {
+  const verseGroupNameOf = useVerseGroupNameOf(verseGroups, references);
+
   return (
     <Paper
       w={300}
@@ -87,10 +90,7 @@ export function VerseGroupsSidebar({
                     ? `Line ${String(lineIndex + 1).padStart(2, '0')}`
                     : `Line ${lineId}`;
                 },
-                groupLabel: (groupId: string) => {
-                  const targetGroup = verseGroups.find((item) => item.id === groupId);
-                  return targetGroup?.label || groupId.slice(0, 8);
-                },
+                groupLabel: verseGroupNameOf,
               };
 
               return (

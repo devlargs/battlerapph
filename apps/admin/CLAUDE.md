@@ -279,6 +279,11 @@ An emcee is referenced once per battle: the highlight reference form refuses a s
 (`findSameEmceeReference`). Saving does not check it, because older battles have repeats and
 a refused save would stop every edit there.
 
+Verse groups of other battles are found and named from one light read of every group
+(`useVerseGroupNamesQuery`, newest 1,000; past that, move the search into the database).
+The open battle's own groups always come from the editor, which may be ahead of what is
+saved. Show a referenced group through `useVerseGroupNameOf`, never its id.
+
 What stops a save is found in `lib/save-problem.ts`, always with the line or verse group it
 is in. **Save** and the status's **Show me** go there through `showProblemRef`; an automatic
 save never moves the editor. What a reference still needs comes only from `getMissingTargets`:

@@ -37,6 +37,7 @@ import {
   type LineItem,
   type McFilter,
   type ReferenceDisplayContext,
+  type VerseGroupTarget,
   type VoiceOutcome,
 } from '@battlerapph/data'
 import { useAuthStore } from "#/store/useAuthStore";
@@ -44,6 +45,7 @@ import { LyricsNavigationBar } from "#/components/watch-sidebar/LyricsNavigation
 import { PlainLyricsContent } from "#/components/watch-sidebar/PlainLyricsContent";
 import { SidebarSettings } from "#/components/watch-sidebar/SidebarSettings";
 import { VerseGroupCard } from "#/components/watch-sidebar/VerseGroupCard";
+import { VerseGroupLinkProvider } from "#/components/watch-sidebar/verse-group-link";
 import { Button } from "#/components/watch-sidebar/ui/button";
 import { useLinePosition } from "#/hooks/watch/use-line-position";
 import { useLyricsSize } from "#/hooks/watch/use-lyrics-size";
@@ -74,6 +76,7 @@ interface WatchLyricsSidebarProps {
   videoSlot: ReactNode;
   onBack: () => void;
   onSeek: (seconds: number) => void;
+  onOpenBattle: (battleKey: string, seconds?: number) => void;
   getCurrentTime: () => number;
   subscribeToTimeUpdates: (callback: (time: number) => void) => () => void;
   isVideoPlaying: boolean;
@@ -87,6 +90,7 @@ export function WatchLyricsSidebar({
   videoSlot,
   onBack,
   onSeek,
+  onOpenBattle,
   getCurrentTime,
   subscribeToTimeUpdates,
   isVideoPlaying,
@@ -300,6 +304,31 @@ export function WatchLyricsSidebar({
       setJump({ lineIndex });
     },
     [handleSeek, video.lines],
+  );
+
+  const handleOpenVerseGroup = useCallback(
+    ({ groupId, battleKey, isSameBattle, timestamp }: VerseGroupTarget) => {
+      if (!isSameBattle) {
+        setMcFilter("all");
+        onOpenBattle(battleKey, timestamp);
+        return;
+      }
+      const group = video.verseGroups.find(({ id }) => id === groupId);
+      const lineIndex = video.lines.findIndex(({ id }) => id === group?.startLineId);
+      const line = video.lines[lineIndex];
+      if (!line) return;
+      if (!isLineVisibleForMcFilter(line, mcFilter, speakerMetaMap)) setMcFilter("all");
+      handleJumpToLine(lineIndex);
+    },
+    [
+      handleJumpToLine,
+      mcFilter,
+      onOpenBattle,
+      setMcFilter,
+      speakerMetaMap,
+      video.lines,
+      video.verseGroups,
+    ],
   );
 
   useEffect(() => {
@@ -591,7 +620,7 @@ export function WatchLyricsSidebar({
   );
 
   return (
-    <>
+    <VerseGroupLinkProvider value={handleOpenVerseGroup}>
       <header
         className={sidebarThemeClass(
           theme,
@@ -718,6 +747,6 @@ export function WatchLyricsSidebar({
       >
         Tap a line to jump · highlighter to annotate
       </footer>
-    </>
+    </VerseGroupLinkProvider>
   );
 }

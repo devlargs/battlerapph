@@ -1,6 +1,7 @@
 import { MdAdd, MdDelete } from 'react-icons/md';
 import { ActionIcon, Button, Group, Stack, Text } from '@mantine/core';
 import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
+import { useVerseGroupNameOf } from '@/pages/Verses/hooks/useVerseGroupNameOf';
 import {
   createReferenceId,
   formatReferenceSummary,
@@ -54,6 +55,8 @@ export function ReferencesEditor({
 
     return true;
   });
+
+  const verseGroupNameOf = useVerseGroupNameOf(verseGroups, scopedReferences);
 
   const addReference = () => {
     const defaultKind = REFERENCE_KINDS_BY_SCOPE[scope][0];
@@ -121,10 +124,7 @@ export function ReferencesEditor({
                       ? `Line ${String(index + 1).padStart(2, '0')}`
                       : `Line ${lineId}`;
                   },
-                  groupLabel: (groupId) => {
-                    const group = verseGroups.find((item) => item.id === groupId);
-                    return group?.label || groupId.slice(0, 8);
-                  },
+                  groupLabel: verseGroupNameOf,
                 })}
               </Text>
               <ActionIcon

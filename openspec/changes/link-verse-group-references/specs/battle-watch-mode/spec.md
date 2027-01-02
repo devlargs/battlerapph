@@ -22,6 +22,13 @@ Clicking the chip of a referenced verse group of the battle being watched SHALL 
 - **WHEN** a visitor clicks the chip of a group that starts at 2:45 of the same battle
 - **THEN** the video plays from 2:45 and that line is in view
 
+### Requirement: A single-emcee filter never hides an opened group
+Opening a verse group from its chip SHALL turn the single-emcee filter off when the group is in another battle, or when the filter hides the group's first line.
+
+#### Scenario: Filtered to the other emcee
+- **WHEN** a visitor follows only Onaks and clicks the chip of a group of Mhot in the same battle
+- **THEN** the filter goes back to All and the video plays from the group
+
 ### Requirement: Verse group chip names the battle
 The chip of a referenced verse group SHALL show the group's name, followed by the battle's name when the group is in another battle.
 

@@ -70,7 +70,11 @@ function loadYoutubeIframeApi(): Promise<void> {
   return apiLoadPromise
 }
 
-export function useYoutubePlayer(videoId: string, initialTime?: number) {
+export function useYoutubePlayer(
+  videoId: string,
+  initialTime?: number,
+  playWhenReady = false,
+) {
   const reactId = useId()
   const containerIdRef = useRef(`yt-player-${reactId.replace(/:/g, '')}`)
   const playerRef = useRef<YtPlayer | null>(null)
@@ -79,6 +83,7 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
   const pendingSeekRef = useRef<PendingSeek | null>(null)
   const [duration, setDuration] = useState(0)
   const durationRef = useRef(0)
+  const playWhenReadyRef = useRef(playWhenReady)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isReady, setIsReady] = useState(false)
 
@@ -178,6 +183,7 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
               event.target.seekTo(initialTime, true)
               notifySubscribers(initialTime)
             }
+            if (playWhenReadyRef.current) event.target.playVideo()
           },
           onStateChange: (event) => {
             if (destroyed) return

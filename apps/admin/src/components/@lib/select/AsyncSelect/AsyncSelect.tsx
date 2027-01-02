@@ -35,6 +35,8 @@ interface AsyncSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'>
   resolving?: boolean;
   /** Adds an "add new" option at the end of the list. */
   createOption?: CreateOption;
+  /** Replaces the default filter, which keeps the labels that contain the typed text. */
+  filter?: OptionsFilter;
 }
 
 export const AsyncSelect: FC<AsyncSelectProps> = ({
@@ -55,6 +57,7 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
   loading = false,
   resolving = false,
   createOption,
+  filter,
 }) => {
   const [localSearchText, setLocalSearchText] = useState<string>(searchValue);
 
@@ -127,7 +130,7 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
       onChange={handleChange}
       onBlur={onBlur}
       disabled={disabled}
-      filter={createOption ? keepCreateOption : undefined}
+      filter={createOption ? keepCreateOption : filter}
       searchable={searchable}
       searchValue={localSearchText}
       onSearchChange={handleSearchChange}
