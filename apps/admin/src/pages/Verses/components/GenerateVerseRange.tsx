@@ -118,6 +118,7 @@ function RangeForm({ lines, failed, onSubmit }: RangeFormProps) {
 type GenerateVerseRangeProps = {
   battleId: string;
   youtubeId: string;
+  emceeAliases: string[];
   lines: EditableVerseLine[];
   /**
    * Puts the lines, in time order, in place of those in the range, as one edit.
@@ -130,6 +131,7 @@ type GenerateVerseRangeProps = {
 export function GenerateVerseRange({
   battleId,
   youtubeId,
+  emceeAliases,
   lines,
   onReplace,
 }: GenerateVerseRangeProps) {
@@ -219,7 +221,7 @@ export function GenerateVerseRange({
             failed={failed}
             onSubmit={(range) => {
               setOpened(false);
-              void startVerseRange(battleId, youtubeId, range);
+              void startVerseRange(battleId, youtubeId, emceeAliases, range);
             }}
           />
         )}

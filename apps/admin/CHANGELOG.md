@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: **Generate Verse** and **Generate verse range** now spell the names of the battle's own emcees right when they were misheard, such as "O Nax" for Onaks or "Mott" for Mhot. Lines you already have are not changed
 - fix: on the Battles page, promo battles now show **Judging** greyed out instead of leaving it out, so the buttons line up from row to row
 - feat: the verse editor has a **Collapse all** button that folds every speaker's lines into one row each, so you can see the whole battle at a glance. Press it again (**Expand all**) to open them. The toolbar is also tidier: undo, **Add line**, **Generate verse range** and search are on the first row; collapsing, the columns to show and the multi tools are on the second. The two **Manage** buttons are now gear icons beside **Speakers** and **Rounds**
 - feat: on the Battles page, every action is now a button in the row, each with its own colour, so there is no **More** menu to open. **Edit verses** is now called **Verses**. **Mark verses complete** moved to the verse editor, next to **Save**

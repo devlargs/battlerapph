@@ -416,7 +416,18 @@ verse groups (`removeLinesFromVerseGroups`). They are never saved by the job.
 Keep `-mc 0` on `whisper-cli`: with its own text as context, one repeated line
 can go on until the video ends, and the cleaning then merges the repeats, so the
 draft just looks short. `findVerseGaps` reports a minute or more without a line,
-whatever the cause.
+whatever the cause. It also makes whisper.cpp ignore `--prompt` without a warning. A
+prompt with the emcees' names was measured and made more words wrong (openspec change
+`transcription-emcee-names`, `design.md`).
+
+`src/lib/emceeNames.ts` (pure) then puts the names of the battle's own emcees right in the
+generated lines, only where the sound is the same (`soundKey`), never by near spelling.
+
+Measure before and after any change to the transcription: `dev/score-transcription.mjs`
+(usage at its top) transcribes finished battles with the same arguments and line code and
+counts wrong words and names against their corrected lines. Add a battle to its list when
+its lines are finished, with only the rounds that are. The references began as Whisper
+drafts of the present setup, so they favour it somewhat.
 
 The buttons, the queue and that code exist only behind `import.meta.env.DEV`
 in `BattleRowActions.tsx`, `BlocksSyncEditorWorkspace.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:

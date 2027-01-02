@@ -6,6 +6,7 @@
 import { formatTimestamp } from '@battlerapph/utils';
 import { generateLineUid } from '@/api/verse-normalization';
 import type { VerseLineJson } from '@/types/database';
+import { correctEmceeNames } from './emceeNames';
 
 /** Times are milliseconds from the start of the video. */
 export interface WhisperOffsets {
@@ -27,6 +28,8 @@ export interface WhisperSegment {
 export interface GeneratedVerseOptions {
   /** The longest a line may be, in characters. A single longer word stays whole. */
   maxLength?: number;
+  /** The battle's emcees, to spell their names right. */
+  names?: string[];
   newUid?: () => string;
 }
 
@@ -140,7 +143,7 @@ const toSeconds = (milliseconds: number) => Math.round(milliseconds / 10) / 100;
 
 export function segmentsToVerseLines(
   segments: WhisperSegment[],
-  { maxLength = barLengthLimit(), newUid = generateLineUid }: GeneratedVerseOptions = {}
+  { maxLength = barLengthLimit(), names = [], newUid = generateLineUid }: GeneratedVerseOptions = {}
 ): VerseLineJson[] {
   const lines: VerseLineJson[] = [];
   let previousText = '';
@@ -190,7 +193,7 @@ export function segmentsToVerseLines(
         timestamp: previousTime,
         roundNumber: null,
         speaker: GENERATED_SPEAKER,
-        text: bar.join(' '),
+        text: correctEmceeNames(bar.join(' '), names),
       });
     });
   }

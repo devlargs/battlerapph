@@ -81,6 +81,7 @@ interface GeneratedLines {
 
 async function requestLines(
   youtubeId: string,
+  names: string[],
   { onStep, signal }: GenerateVerseOptions,
   range?: VerseRange
 ): Promise<GeneratedLines> {
@@ -104,6 +105,7 @@ async function requestLines(
       } else if (line.step === 'done') {
         const verses = segmentsToVerseLines(line.segments ?? [], {
           maxLength: barLengthLimit(line.maxLength ?? WHISPER_MAX_LENGTH),
+          names,
         });
         if (verses.length === 0) {
           throw new GenerateVerseError(
@@ -174,7 +176,11 @@ export async function generateBattleVerse(
     );
   }
 
-  const { verses, gaps } = await requestLines(current.youtubeId, options);
+  const { verses, gaps } = await requestLines(
+    current.youtubeId,
+    current.emcees.map(({ alias }) => alias),
+    options
+  );
 
   options.signal?.throwIfAborted();
   options.onStep?.('saving');
@@ -189,10 +195,11 @@ export async function generateBattleVerse(
 
 /**
  * Transcribes a part of a video and saves nothing: the lines, timed from the
- * start of the video, are for the open editor. Rejects like `generateBattleVerse`.
+ * start of the video, are for the open editor. `names` are the battle's emcees. Rejects like `generateBattleVerse`.
  */
 export const generateVerseRange = (
   youtubeId: string,
+  names: string[],
   range: VerseRange,
   options: GenerateVerseOptions = {}
-) => requestLines(youtubeId, options, range);
+) => requestLines(youtubeId, names, options, range);

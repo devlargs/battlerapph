@@ -39,6 +39,7 @@ function Editor() {
       <GenerateVerseRange
         battleId="btl_1"
         youtubeId="qTxu9t8edV8"
+        emceeAliases={['Poison13', 'Keelan']}
         lines={lines}
         onReplace={(added, range) => {
           const result = replaceLinesInRange(lines, added, range);
@@ -98,6 +99,7 @@ describe('GenerateVerseRange', () => {
     await submit();
     expect(generateVerseRange).toHaveBeenCalledWith(
       'qTxu9t8edV8',
+      ['Poison13', 'Keelan'],
       { start: 1076, end: null },
       expect.anything()
     );
@@ -127,7 +129,7 @@ describe('GenerateVerseRange', () => {
     type('Start time', '1:00');
     type('End time', '2:00');
     await submit();
-    expect(vi.mocked(generateVerseRange).mock.calls[0][1]).toEqual({ start: 60, end: 120 });
+    expect(vi.mocked(generateVerseRange).mock.calls[0][2]).toEqual({ start: 60, end: 120 });
   });
 
   it('adds the lines when the editor is opened again', async () => {
@@ -155,7 +157,7 @@ describe('GenerateVerseRange', () => {
     fireEvent.click(screen.getByRole('button', { name: /Downloading audio/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
 
-    expect(vi.mocked(generateVerseRange).mock.calls[0][2]?.signal?.aborted).toBe(true);
+    expect(vi.mocked(generateVerseRange).mock.calls[0][3]?.signal?.aborted).toBe(true);
     await answer(generated(500));
     expect(texts()).toEqual(['first', 'last']);
   });

@@ -1468,6 +1468,7 @@ export function BlocksSyncEditorWorkspace({
                   <GenerateVerseRange
                     battleId={battleId}
                     youtubeId={youtubeId}
+                    emceeAliases={emceeAliases}
                     lines={lines}
                     onReplace={handleReplaceRange}
                   />

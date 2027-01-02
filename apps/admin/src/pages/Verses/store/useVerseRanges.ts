@@ -32,7 +32,12 @@ function setJob(battleId: string, job: VerseRangeJob | null) {
   }));
 }
 
-export async function startVerseRange(battleId: string, youtubeId: string, range: VerseRange) {
+export async function startVerseRange(
+  battleId: string,
+  youtubeId: string,
+  names: string[],
+  range: VerseRange
+) {
   if (useVerseRanges.getState().jobs[battleId]?.status === 'running') {
     return;
   }
@@ -45,7 +50,7 @@ export async function startVerseRange(battleId: string, youtubeId: string, range
   onStep('downloading');
 
   try {
-    const { verses, gaps } = await generateVerseRange(youtubeId, range, {
+    const { verses, gaps } = await generateVerseRange(youtubeId, names, range, {
       onStep,
       signal: abort.signal,
     });

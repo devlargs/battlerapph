@@ -62,6 +62,9 @@ const positiveInt = (value, fallback) => {
   return Number.isInteger(number) && number > 0 ? String(number) : String(fallback);
 };
 
+/** Where Whisper cuts a long run of words (`--max-len`), as an argument. */
+const maxLengthOf = (env) => positiveInt(env.whisperMaxLen, 60);
+
 /** The range a request asks for, or null when its times make no sense. No end means the video's. */
 export function parseRange({ start, end }) {
   const range = { start: start ?? 0, end: end ?? null, isPart: start != null || end != null };
@@ -98,6 +101,42 @@ function keepAwake() {
 }
 
 /**
+ * The arguments of `whisper-cli` for one WAV file. Also used by
+ * `score-transcription.mjs`, so a score is about what the button does.
+ */
+export function whisperArgs({ env, wav, output }) {
+  // No `-nt`: it stops Whisper from timing its segments, and the line times
+  // then drift by many seconds. `-ml` with `-sow` cuts long runs at a word.
+  // `-mc 0`: with its own last words as context, Whisper that repeats a line
+  // once can go on repeating it until the video ends. It also makes whisper.cpp
+  // ignore `--prompt`, without a warning. A prompt with the emcees' names was
+  // tried with room for it: more names right, but clearly more wrong words.
+  return [
+    '-m',
+    env.whisperModelPath,
+    '-f',
+    wav,
+    '-l',
+    env.whisperLanguage || 'tl',
+    '-t',
+    positiveInt(env.whisperThreads, 4),
+    '-bs',
+    '5',
+    '-bo',
+    '5',
+    '-mc',
+    '0',
+    '-ml',
+    maxLengthOf(env),
+    '-sow',
+    '-ojf',
+    '-of',
+    output,
+    '-np',
+  ];
+}
+
+/**
  * @param {{
  *   whisperCliPath?: string, whisperModelPath?: string, whisperLanguage?: string,
  *   whisperThreads?: string, whisperMaxLen?: string, ytDlpPath?: string,
@@ -107,7 +146,7 @@ function keepAwake() {
 export function generateVersePlugin(env = {}) {
   const ytDlp = env.ytDlpPath || 'yt-dlp';
   const ffmpeg = env.ffmpegPath || 'ffmpeg';
-  const maxLength = positiveInt(env.whisperMaxLen, 60);
+  const maxLength = maxLengthOf(env);
 
   let busy = false;
   /** Ranges waiting for the running job, oldest first. They go before the queue's next battle. */
@@ -282,33 +321,7 @@ export function generateVersePlugin(env = {}) {
 
     send({ step: 'transcribing' });
     const output = join(job.dir, 'transcript');
-    // No `-nt`: it stops Whisper from timing its segments, and the line times
-    // then drift by many seconds. `-ml` with `-sow` cuts long runs at a word.
-    // `-mc 0`: with its own last words as context, Whisper that repeats a line
-    // once can go on repeating it until the video ends.
-    await run(job, 'transcribe', env.whisperCliPath, [
-      '-m',
-      env.whisperModelPath,
-      '-f',
-      wav,
-      '-l',
-      env.whisperLanguage || 'tl',
-      '-t',
-      positiveInt(env.whisperThreads, 4),
-      '-bs',
-      '5',
-      '-bo',
-      '5',
-      '-mc',
-      '0',
-      '-ml',
-      maxLength,
-      '-sow',
-      '-ojf',
-      '-of',
-      output,
-      '-np',
-    ]);
+    await run(job, 'transcribe', env.whisperCliPath, whisperArgs({ env, wav, output }));
 
     let transcription;
     try {
