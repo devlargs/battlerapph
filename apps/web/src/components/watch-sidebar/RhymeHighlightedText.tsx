@@ -1,4 +1,7 @@
+import type { CSSProperties } from "react";
+
 import { buildRhymeHighlightSegments, getRhymeColorHex } from '@battlerapph/data'
+import { rhymeMarkDelays, type SpokenLine } from "#/lib/rhyme-marker";
 import { cn } from "#/lib/utils";
 import type { RhymeSyllable } from "#/types/watch/battle";
 
@@ -6,6 +9,7 @@ interface RhymeHighlightedTextProps {
   text: string;
   syllables: RhymeSyllable[] | undefined;
   enabled: boolean;
+  spoken?: SpokenLine;
   className?: string;
 }
 
@@ -13,6 +17,7 @@ export function RhymeHighlightedText({
   text,
   syllables,
   enabled,
+  spoken,
   className,
 }: RhymeHighlightedTextProps) {
   if (!enabled || !syllables?.length) {
@@ -20,6 +25,7 @@ export function RhymeHighlightedText({
   }
 
   const segments = buildRhymeHighlightSegments(text, syllables);
+  const markDelays = spoken ? rhymeMarkDelays(segments, spoken) : [];
 
   return (
     <span className={className}>
@@ -29,19 +35,23 @@ export function RhymeHighlightedText({
         }
 
         const color = getRhymeColorHex(segment.color);
+        const markDelay = markDelays[index] ?? null;
 
         return (
           <span
             key={index}
+            data-marked={markDelay === null ? undefined : ""}
             className={cn(
+              "rhyme-mark",
               "rounded-none px-[0.08em] font-semibold",
               "box-decoration-clone",
             )}
-            style={{
-              color,
-              backgroundColor: `color-mix(in oklab, ${color} 14%, transparent)`,
-              boxShadow: `inset 0 -0.12em 0 ${color}`,
-            }}
+            style={
+              {
+                "--mark": color,
+                transitionDelay: markDelay ? `${markDelay}ms` : undefined,
+              } as CSSProperties
+            }
           >
             {segment.text}
           </span>

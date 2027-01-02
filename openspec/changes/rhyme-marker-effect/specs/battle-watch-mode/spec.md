@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Rhymes are marked as they are said
-In synced view with rhyme highlights on, each rhyme highlight of the line being said SHALL fill with its colour from left to right, like a marker, in the order the rhymes come in the line, at a time estimated from the line's start and the next line's start. Highlights of lines already said SHALL stay filled and those of later lines SHALL keep the light highlight. Pausing SHALL stop further rhymes from filling, and seeking back SHALL clear the ones not said yet. With reduced motion set on the device, the fill SHALL appear without the sweep. Plain view SHALL keep the light highlight.
+In synced view with rhyme highlights on, each rhyme of the line being said SHALL fill with its colour from left to right, like a marker, in order and at a time estimated from the line's start and the next line's. Rhymes already said SHALL stay filled; later ones SHALL keep the light highlight, also after pausing or seeking back. With reduced motion set, the fill SHALL appear without the sweep. Plain view SHALL keep the light highlight.
 
 #### Scenario: Line being said
 - **WHEN** playback is halfway through a line with a rhyme at its start and one at its end

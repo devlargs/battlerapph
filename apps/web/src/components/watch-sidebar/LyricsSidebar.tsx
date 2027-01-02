@@ -62,6 +62,7 @@ import {
   sidebarThemeClass,
 } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
+import { spokenLineAt } from "#/lib/rhyme-marker";
 import { findLineAfterBreak } from "#/lib/verse-break";
 import type { BattleContext } from "#/types/watch/battle-context";
 import type { BattleVideo } from "#/types/watch/battle";
@@ -476,6 +477,16 @@ export function WatchLyricsSidebar({
           annotationCount={countForLine(line.id)}
           rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
           showRhymeHighlights={showRhymeHighlights}
+          spoken={
+            index === effectiveActiveIndex
+              ? spokenLineAt({
+                  lines: video.lines,
+                  index,
+                  currentTime,
+                  isPlaying: isVideoPlaying,
+                })
+              : undefined
+          }
           lineReferences={getLineScopedReferencesForLine(battleReferences, line.id)}
           highlightReferences={getHighlightReferencesForLine(battleReferences, line.id)}
           referenceContext={referenceContext}

@@ -6,6 +6,7 @@ import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList"
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { RhymeHighlightedText } from "#/components/watch-sidebar/RhymeHighlightedText";
 import { lineDistanceStep } from "#/lib/line-action-target";
+import type { SpokenLine } from "#/lib/rhyme-marker";
 import { sidebarSubtleText } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
@@ -25,6 +26,7 @@ interface LyricLineRowProps {
   annotationCount: number;
   rhymeSyllables?: RhymeSyllable[];
   showRhymeHighlights: boolean;
+  spoken?: SpokenLine;
   lineReferences?: VerseReference[];
   highlightReferences?: VerseReference[];
   referenceContext?: ReferenceDisplayContext;
@@ -45,6 +47,7 @@ export function LyricLineRow({
   annotationCount,
   rhymeSyllables,
   showRhymeHighlights,
+  spoken,
   lineReferences = [],
   highlightReferences = [],
   referenceContext,
@@ -119,6 +122,7 @@ export function LyricLineRow({
               text={line.text}
               syllables={rhymeSyllables}
               enabled={showRhymeHighlights}
+              spoken={spoken}
             />
           </span>
           <LineCorrectionNote correction={correction} />
