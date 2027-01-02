@@ -400,7 +400,7 @@ Lines moved to judging SHALL get one speaker: the one they already share when th
 - **THEN** they are in Judging and still have the speaker "Loonie"
 
 ### Requirement: Line button plays and pauses
-For battles with a video, each line's play button in the editor SHALL be a play/pause toggle. The button of the line being said SHALL pause the video; the button of the line it is paused on SHALL resume from where it stopped, or play from the line's time when the video was moved or ended since. The button of every other line SHALL play from that line's time.
+For battles with a video, each line's play button in the editor SHALL be a play/pause toggle. The button of the line being said SHALL pause the video. Every other play button, including the one of the line the video is paused on, SHALL play from that line's time.
 
 #### Scenario: Pausing
 - **WHEN** the video is playing the 14:10 line and the admin clicks that line's button
@@ -408,7 +408,7 @@ For battles with a video, each line's play button in the editor SHALL be a play/
 
 #### Scenario: Resuming
 - **WHEN** the video was paused at 14:12 on the 14:10 line and the admin clicks that line's button
-- **THEN** the video goes on from 14:12 and the button shows a pause icon
+- **THEN** the video plays from 14:10 and the button shows a pause icon
 
 #### Scenario: Another line
 - **WHEN** the 14:10 line is playing or paused and the admin clicks the button of the 15:02 line
