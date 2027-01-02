@@ -122,8 +122,6 @@ const type = (lineId: number, value: string) =>
   fireEvent.change(screen.getByLabelText(`Text ${lineId}`), { target: { value } });
 const press = (name: string | RegExp) =>
   act(async () => void fireEvent.click(screen.getByRole('button', { name })));
-const pressUnderReview = (name: string) =>
-  act(async () => void fireEvent.click(screen.getByRole('button', { name, hidden: true })));
 const review = () => screen.queryByRole('dialog', { name: 'Draft multis' });
 const drafts = () => screen.getByTestId('drafts').textContent;
 const tagLines = () => screen.getByTestId('tags').textContent;
@@ -170,12 +168,43 @@ describe('drafts after a save', () => {
     }
   });
 
-  it('leaves unchanged lines alone', async () => {
+  it('reviews the whole battle, also what was transcribed in an earlier visit', async () => {
+    openEditor([KEELAN, KUNTIAN, 'wala', 'iba', 'bago']);
+    expect(drafts()).toBe('2');
+    expect(review()).toBeNull();
+
+    type(5, 'threat sa loonie');
+    type(4, 'best pa huli');
+    await press('Save');
+    const labels = within(review()!)
+      .getAllByRole('checkbox')
+      .map((box) => box.getAttribute('aria-label'));
+    expect(labels).toEqual([
+      'Line 1, daw-tong-Kee-lan',
+      'Line 2, pa-kun-ti-an',
+      'Line 4, best-pa-hu-li',
+      'Line 5, threat-sa-loo-nie',
+    ]);
+  });
+
+  it('opens nothing after Save when only unchanged lines have drafts', async () => {
     openEditor([KEELAN, KUNTIAN, 'wala', 'iba', 'bago']);
     type(5, 'bago pa');
     await press('Save');
-    expect(drafts()).toBe('0');
+    expect(drafts()).toBe('2');
     expect(review()).toBeNull();
+
+    await press('review');
+    expect(within(review()!).getAllByRole('checkbox')).toHaveLength(2);
+  });
+
+  it('does not offer again what was decided in this visit', async () => {
+    openEditor([KEELAN, KUNTIAN, 'wala', 'iba', 'bago']);
+    await press('review');
+    await press('Discard all');
+    type(5, 'bago pa');
+    await press('Save');
+    expect(drafts()).toBe('0');
   });
 });
 
@@ -376,13 +405,20 @@ describe('possible multis', () => {
 });
 
 describe('Find multis', () => {
-  it('drafts only the given lines', async () => {
-    openEditor([KEELAN, KUNTIAN]);
-    await press('find in line 1');
-    expect(within(review()!).getAllByRole('checkbox')).toHaveLength(1);
-    await pressUnderReview('find all');
-    expect(within(review()!).getAllByRole('checkbox')).toHaveLength(2);
-  });
+  it.each(['Approve 1 and save', 'Discard all'])(
+    'reviews only the given lines and keeps the others waiting after %s',
+    async (action) => {
+      openEditor([KEELAN, KUNTIAN]);
+      await press('find in line 1');
+      expect(within(review()!).getAllByRole('checkbox')).toHaveLength(1);
+      await press(action);
+      expect(review()).toBeNull();
+      expect(drafts()).toBe('1');
+
+      await press('review');
+      expect(screen.getByRole('checkbox', { name: 'Line 2, pa-kun-ti-an' })).toBeChecked();
+    }
+  );
 
   it('says when there is none', async () => {
     const show = vi.spyOn(notifications, 'show').mockReturnValue('');

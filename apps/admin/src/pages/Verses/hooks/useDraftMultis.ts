@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   colorDrafts,
   findMultis,
@@ -27,7 +27,16 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
     setDraftsState(next);
   }, []);
 
-  /** Lines by uid, as they were when they were last reviewed or loaded. */
+  /** The lines under review; null for the whole battle. */
+  const [scope, setScope] = useState<ReadonlySet<string> | null>(null);
+  const reviewDrafts = useMemo(
+    () => (scope ? drafts.filter((draft) => scope.has(draft.lineUid)) : drafts),
+    [drafts, scope]
+  );
+
+  /** Lines by uid, as they were when they were loaded, or reviewed since. */
+  const loadedRef = useRef(new Map<string, string>());
+  /** Lines as they were when their drafts were decided on; the others are still to be reviewed. */
   const reviewedRef = useRef(new Map<string, string>());
   const searchedRef = useRef(new Map<string, string>());
   /** The parts left out of each line, as the line was then. */
@@ -35,15 +44,20 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
   /** Lines asked for with Find multis, changed or not. */
   const requestedRef = useRef(new Set<string>());
 
+  const [loadCount, setLoadCount] = useState(0);
   const setLoadedLines = useCallback((lines: EditableVerseLine[]) => {
-    reviewedRef.current = signLines(lines);
+    loadedRef.current = signLines(lines);
+    reviewedRef.current = new Map();
+    leftOutRef.current.clear();
+    requestedRef.current.clear();
+    setLoadCount((count) => count + 1);
   }, []);
 
   const refresh = useCallback(() => {
     const { lines, rhymeTags } = getEditor();
     const signatures = signLines(lines);
     searchedRef.current = signatures;
-    const isChanged = ({ uid = '' }: EditableVerseLine) =>
+    const isUndecided = ({ uid = '' }: EditableVerseLine) =>
       reviewedRef.current.get(uid) !== signatures.get(uid);
     const isRequested = ({ uid = '' }: EditableVerseLine) => requestedRef.current.has(uid);
 
@@ -51,7 +65,7 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
       lines,
       tags: rhymeTags,
       book,
-      canDraft: (line, other) => isRequested(line) || isChanged(line) || isChanged(other),
+      canDraft: (line, other) => isRequested(line) || isUndecided(line) || isUndecided(other),
       getLeftOut: (line) => {
         const leftOut = leftOutRef.current.get(line.uid ?? '');
         return leftOut && !isRequested(line) && leftOut.signature === signatures.get(line.uid ?? '')
@@ -64,7 +78,38 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
     return next;
   }, [book, getEditor, setDrafts]);
 
-  /** Looks at these lines, or all of them, and returns how many drafts they have. */
+  // Also when the multi sounds have loaded, which changes how lines are read.
+  useEffect(() => {
+    if (loadCount > 0) {
+      refresh();
+    }
+  }, [loadCount, refresh]);
+
+  /** Starts a review of the whole battle and returns how many drafts it has. */
+  const review = useCallback(() => {
+    setScope(null);
+    return refresh().length;
+  }, [refresh]);
+
+  /** Whether the last search made a draft on a line that changed since it was loaded. */
+  const hasDraftOnChangedLine = useCallback(
+    () =>
+      draftsRef.current.some(
+        ({ lineUid }) => loadedRef.current.get(lineUid) !== searchedRef.current.get(lineUid)
+      ),
+    []
+  );
+
+  /** The review changed its drafts; those outside its scope stay as they are. */
+  const changeReviewDrafts = useCallback(
+    (changed: DraftMulti[]) => {
+      const byId = new Map(changed.map((draft) => [draft.id, draft]));
+      setDrafts(draftsRef.current.map((draft) => byId.get(draft.id) ?? draft));
+    },
+    [setDrafts]
+  );
+
+  /** Starts a review of these lines, or of all, again with what was left out before. */
   const request = useCallback(
     (lineIds: ReadonlySet<number> | null) => {
       const { lines } = getEditor();
@@ -72,6 +117,7 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
         lines.filter((line) => lineIds?.has(line.id) ?? true).map((line) => line.uid ?? '')
       );
       uids.forEach((uid) => requestedRef.current.add(uid));
+      setScope(lineIds ? uids : null);
       const found = refresh().filter((draft) => uids.has(draft.lineUid)).length;
       if (found === 0) {
         uids.forEach((uid) => requestedRef.current.delete(uid));
@@ -85,9 +131,11 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
   const finish = useCallback(
     (isApproved: boolean): EditableLineRhymeTag[] => {
       const { lines, rhymeTags } = getEditor();
+      const isInScope = (draft: DraftMulti) => scope?.has(draft.lineUid) ?? true;
+      const decided = draftsRef.current.filter(isInScope);
       // The lines can have changed under the open review, for example by a generated range.
       const usable = mergeDrafts(
-        draftsRef.current.map((draft) => ({ ...draft, isCorrected: true })),
+        decided.map((draft) => ({ ...draft, isCorrected: true })),
         [],
         rhymeTags,
         lines
@@ -97,7 +145,7 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
             .filter(({ draft }) => draft.isTicked)
             .map(({ tag }) => tag)
         : [];
-      for (const draft of draftsRef.current) {
+      for (const draft of decided) {
         if (!isApproved || !draft.isTicked) {
           const signature = searchedRef.current.get(draft.lineUid) ?? '';
           const before = leftOutRef.current.get(draft.lineUid);
@@ -110,13 +158,27 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
           });
         }
       }
-      reviewedRef.current = searchedRef.current;
-      requestedRef.current.clear();
-      setDrafts([]);
+      for (const uid of scope ?? searchedRef.current.keys()) {
+        const signature = searchedRef.current.get(uid) ?? '';
+        reviewedRef.current.set(uid, signature);
+        loadedRef.current.set(uid, signature);
+        requestedRef.current.delete(uid);
+      }
+      setDrafts(draftsRef.current.filter((draft) => !isInScope(draft)));
       return approved;
     },
-    [getEditor, setDrafts]
+    [getEditor, scope, setDrafts]
   );
 
-  return { drafts, setDrafts, setLoadedLines, refresh, request, finish };
+  return {
+    drafts,
+    reviewDrafts,
+    changeReviewDrafts,
+    setLoadedLines,
+    refresh,
+    review,
+    hasDraftOnChangedLine,
+    request,
+    finish,
+  };
 }

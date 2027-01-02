@@ -317,9 +317,12 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
   const { book } = useMultiSounds();
   const {
     drafts,
-    setDrafts,
+    reviewDrafts,
+    changeReviewDrafts,
     setLoadedLines,
     refresh: refreshDrafts,
+    review: reviewBattle,
+    hasDraftOnChangedLine,
     request: requestDrafts,
     finish: finishDrafts,
   } = useDraftMultis(
@@ -654,13 +657,13 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
   };
 
   const openReview = () => {
-    if (refreshDrafts().length > 0) {
+    if (reviewBattle() > 0) {
       setReviewing(true);
     }
   };
 
   const handleSave = async () => {
-    if (await saveNow()) {
+    if ((await saveNow()) && hasDraftOnChangedLine()) {
       openReview();
     }
   };
@@ -780,11 +783,11 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         />
       </Paper>
       <ReviewMultisModal
-        opened={isReviewing && drafts.length > 0}
-        drafts={drafts}
+        opened={isReviewing && reviewDrafts.length > 0}
+        drafts={reviewDrafts}
         tags={rhymeTags}
         lines={lines}
-        onChange={setDrafts}
+        onChange={changeReviewDrafts}
         onApprove={handleApproveMultis}
         onDiscard={handleDiscardMultis}
         onClose={() => setReviewing(false)}

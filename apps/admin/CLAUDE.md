@@ -303,11 +303,13 @@ Fix a wrongly read word with an entry, not with a spelling rule: a rule for Engl
 Tagalog words. `toPhraseKey` mirrors the generated column `multi_sounds.phrase_key`; change
 both together. Saved multis never follow an entry.
 
-**Draft multis.** After each successful save `hooks/useDraftMultis.ts` looks for multis in
-the lines changed in this visit (**Find multis** does it for any line). Drafts live in that
-hook only: never put one in `rhymeTags`, because the website shows every rhyme tag. They
+**Draft multis.** `hooks/useDraftMultis.ts` looks for multis in the whole battle when the
+editor opens and after each successful save. Lines decided on in this visit stay away until
+they change (**Find multis** offers them again, and on a selection reviews only those
+lines). Drafts live in that hook only: never put one in `rhymeTags`, because the website shows every rhyme tag. They
 become tags in `handleApproveMultis`, after an admin approved them in `ReviewMultisModal`.
-Only the Save button opens the review; an automatic save just updates the count.
+Only the Save button opens the review, and only when a line changed since loading has a
+draft; an automatic save just updates the count. **Review multis** always opens it.
 `lib/find-multis.ts` (pure) holds the matching rule: any part of a line can rhyme with
 another part of it or of a line at most `DRAFT_LINE_DISTANCE` away. Where both parts end a
 phrase, `SHORTEST_DRAFT` syllables are enough; elsewhere it takes
